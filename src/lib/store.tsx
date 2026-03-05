@@ -14,19 +14,31 @@ export type AppView =
 
 export type UserRole = 'user' | 'admin' | null;
 
-export interface Project {
+export interface Client {
   id: string;
   name: string;
-  clientName: string;
+  description: string;
+  projectCount: number;
+}
+
+export interface Project {
+  id: string;
+  clientId: string;
+  name: string;
+  schemeName: string;
   schemeType: 'DB' | 'DC' | 'Hybrid';
+  lastBuild: string;
+  totalTokens: string;
 }
 
 export interface Document {
   id: string;
+  projectId: string;
   name: string;
-  tag: 'Trust Deed' | 'Factor Booklet' | 'BBS' | 'Scheme Proforma' | 'Member Booklet';
-  status: 'Uploaded' | 'Parsed' | 'Embedded' | 'Ready' | 'Error';
+  tag: 'Trust Deed' | 'Factor Manual' | 'BBS' | 'Scheme Proforma' | 'ASI' | 'SKD';
+  status: 'Uploaded' | 'Processing' | 'Indexed' | 'Ready' | 'Error';
   pages: number;
+  uploadTime: string;
 }
 
 interface AppState {
@@ -40,6 +52,7 @@ interface AppState {
   setIsAdminConsoleOpen: (val: boolean) => void;
   selectedProject: Project | null;
   setSelectedProject: (project: Project | null) => void;
+  clients: Client[];
   projects: Project[];
   documents: Document[];
   setDocuments: React.Dispatch<React.SetStateAction<Document[]>>;
@@ -62,17 +75,23 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
   const [selectedCitation, setSelectedCitation] = useState<{ docName: string; page: number; text: string } | null>(null);
   const [hasResults, setHasResults] = useState(false);
   
+  const clients: Client[] = [
+    { id: 'c1', name: 'Aptia Corporate', description: 'Internal testing and benchmarking', projectCount: 2 },
+    { id: 'c2', name: 'Scheme A Holdings', description: 'Legacy DB schemes', projectCount: 1 },
+  ];
+
   const projects: Project[] = [
-    { id: '1', name: 'Global Pension Plan', clientName: 'Scheme A', schemeType: 'DB' },
-    { id: '2', name: 'Local Retirement Trust', clientName: 'Scheme B', schemeType: 'DC' },
-    { id: '3', name: 'Master Trust 2024', clientName: 'Corporate', schemeType: 'Hybrid' },
+    { id: '1', clientId: 'c2', name: 'Global Pension Plan', schemeName: 'GPP-2024', schemeType: 'DB', lastBuild: '2h ago', totalTokens: '142k' },
+    { id: '2', clientId: 'c1', name: 'Local Retirement Trust', schemeName: 'LRT-V2', schemeType: 'DC', lastBuild: '1d ago', totalTokens: '88k' },
+    { id: '3', clientId: 'c1', name: 'Master Trust 2024', schemeName: 'MT-Alpha', schemeType: 'Hybrid', lastBuild: 'Never', totalTokens: '0' },
   ];
 
   const [selectedProject, setSelectedProject] = useState<Project | null>(projects[0]);
 
   const [documents, setDocuments] = useState<Document[]>([
-    { id: 'd1', name: 'Trust Deed 2023.pdf', tag: 'Trust Deed', status: 'Ready', pages: 142 },
-    { id: 'd2', name: 'Early Retirement Factors.pdf', tag: 'Factor Booklet', status: 'Ready', pages: 24 },
+    { id: 'd1', projectId: '1', name: 'Trust Deed 2023.pdf', tag: 'Trust Deed', status: 'Ready', pages: 142, uploadTime: '2024-05-20 10:00' },
+    { id: 'd2', projectId: '1', name: 'Early Retirement Factors.pdf', tag: 'Factor Manual', status: 'Ready', pages: 24, uploadTime: '2024-05-20 11:30' },
+    { id: 'd3', projectId: '2', name: 'BBS Rules.pdf', tag: 'BBS', status: 'Uploaded', pages: 12, uploadTime: '2024-05-21 09:00' },
   ]);
 
   return (
@@ -82,6 +101,7 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
       activeView, setActiveView,
       isAdminConsoleOpen, setIsAdminConsoleOpen,
       selectedProject, setSelectedProject, 
+      clients,
       projects,
       documents, setDocuments,
       isPaneCOpen, setIsPaneCOpen,
