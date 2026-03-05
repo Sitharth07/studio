@@ -40,7 +40,7 @@ export function Header() {
       <div className="flex items-center gap-6 flex-1">
         <div className="flex items-center gap-3">
           <div className="w-8 h-8 bg-primary rounded-md flex items-center justify-center text-white font-bold text-xl select-none">
-            a
+            A
           </div>
           <span className="text-xl font-bold tracking-tight text-[#1a2b3c]">Aptia</span>
         </div>

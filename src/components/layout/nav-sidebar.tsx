@@ -29,7 +29,7 @@ export function NavSidebar() {
       {/* Brand Section */}
       <div className="p-6 flex items-center gap-3 mb-4">
         <div className="w-8 h-8 bg-primary rounded-md flex items-center justify-center text-white shadow-lg font-bold text-xl select-none">
-          a
+          A
         </div>
         <span className="text-lg font-bold tracking-tight text-white">Aptia</span>
       </div>

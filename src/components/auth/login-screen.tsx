@@ -37,7 +37,7 @@ export function LoginScreen() {
         <div className="bg-primary h-1.5 w-full" />
         <CardHeader className="space-y-4 pt-10 pb-8 text-center">
           <div className="mx-auto w-16 h-16 bg-primary/10 rounded-2xl flex items-center justify-center text-primary font-bold text-5xl select-none">
-            a
+            A
           </div>
           <div className="space-y-1">
             <CardTitle className="text-3xl font-bold tracking-tight text-[#1a2b3c]">Aptia</CardTitle>
