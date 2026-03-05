@@ -55,7 +55,8 @@ export function QuestionPane() {
 
   return (
     <div className="w-[340px] border-r bg-white h-full flex flex-col shadow-none z-10 transition-all duration-300 shrink-0 overflow-hidden">
-      <div className="p-6 border-b space-y-5">
+      {/* Fixed Header Area */}
+      <div className="p-6 border-b space-y-5 bg-white">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2 font-bold text-[#1a2b3c] text-sm uppercase tracking-wider">
             <ListFilter className="w-4 h-4 text-primary" />
@@ -69,7 +70,7 @@ export function QuestionPane() {
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
           <Input 
             placeholder="Search questions..." 
-            className="pl-9 bg-muted/30 border-none h-11 text-xs rounded-xl" 
+            className="pl-9 bg-muted/30 border-none h-11 text-xs rounded-xl focus-visible:ring-1 focus-visible:ring-primary/20" 
             value={search}
             onChange={(e) => setSearch(e.target.value)}
           />
@@ -84,6 +85,7 @@ export function QuestionPane() {
         </div>
       </div>
 
+      {/* Scrollable List Area */}
       <ScrollArea className="flex-1 px-4 py-4">
         <Accordion type="multiple" defaultValue={['SCHEME INFORMATION']} className="space-y-1">
           {categories.map((cat) => {
@@ -135,13 +137,14 @@ export function QuestionPane() {
         </Accordion>
       </ScrollArea>
 
-      <div className="p-6 bg-white border-t">
+      {/* Fixed Footer Area */}
+      <div className="p-6 bg-white border-t shadow-[0_-4px_12px_-4px_rgba(0,0,0,0.05)] z-20">
         <Button 
-          className="w-full bg-primary hover:bg-primary/90 text-white shadow-xl h-14 text-sm font-bold rounded-full transition-all flex items-center justify-between px-8 group"
+          className="w-full bg-primary hover:bg-primary/90 text-white shadow-lg h-14 text-sm font-bold rounded-full transition-all flex items-center justify-between px-8 group active:scale-95"
           disabled={selected.length === 0}
           onClick={handleRunExtraction}
         >
-          <span>Run Extraction ({selected.length})</span>
+          <span>Run AI Extraction ({selected.length})</span>
           <ArrowRight className="w-5 h-5 transition-transform group-hover:translate-x-1" />
         </Button>
       </div>

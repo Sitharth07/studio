@@ -18,8 +18,7 @@ import {
   MessageSquare,
   AlertTriangle,
   History,
-  ShieldCheck,
-  Search
+  ShieldCheck
 } from 'lucide-react';
 import { useApp } from '@/lib/store';
 import { cn } from '@/lib/utils';
@@ -31,7 +30,7 @@ import {
 } from "@/components/ui/tooltip";
 
 export function AnalysisPane() {
-  const { setIsPaneCOpen, setSelectedCitation, isPaneCOpen, userRole, hasResults, setHasResults } = useApp();
+  const { setIsPaneCOpen, setSelectedCitation, userRole, hasResults, setHasResults } = useApp();
   const [customQuery, setCustomQuery] = useState('');
 
   const handleCitationClick = () => {
@@ -51,12 +50,12 @@ export function AnalysisPane() {
 
   return (
     <div className="flex-1 flex flex-col h-full bg-[#f4f7f9] relative overflow-hidden">
-      {/* Scrollable Conversation History */}
+      {/* Independent Scrollable Conversation History */}
       <ScrollArea className="flex-1">
-        <div className="max-w-4xl mx-auto space-y-10 px-10 py-10 pb-32">
+        <div className="max-w-4xl mx-auto space-y-10 px-10 py-10 pb-10">
           
           {!hasResults ? (
-            <div className="flex flex-col items-center justify-center py-20 text-center animate-in fade-in duration-700">
+            <div className="flex flex-col items-center justify-center py-20 text-center animate-in fade-in duration-700 h-full min-h-[400px]">
               <div className="w-20 h-20 bg-primary/10 rounded-[2rem] flex items-center justify-center mb-6">
                 <ShieldCheck className="w-10 h-10 text-primary" />
               </div>
@@ -181,7 +180,7 @@ export function AnalysisPane() {
                         Mark Conflict
                       </Button>
                     </div>
-                    <Button className="h-9 px-6 rounded-xl text-[10px] font-bold bg-primary hover:bg-primary/90 text-white shadow-md">
+                    <Button className="h-9 px-6 rounded-xl text-[10px] font-bold bg-primary hover:bg-primary/90 text-white shadow-md active:scale-95 transition-all">
                       Resolve Answer
                     </Button>
                   </div>
@@ -192,18 +191,18 @@ export function AnalysisPane() {
         </div>
       </ScrollArea>
 
-      {/* Fixed Chat Input Bar */}
-      <div className="p-8 bg-gradient-to-t from-[#f4f7f9] via-[#f4f7f9] to-transparent">
+      {/* Permanently Fixed Chat Input Bar */}
+      <div className="p-8 bg-gradient-to-t from-[#f4f7f9] via-[#f4f7f9] to-transparent border-t border-border/50 shadow-[0_-4px_12px_-4px_rgba(0,0,0,0.05)] z-20">
         <div className="max-w-4xl mx-auto relative group">
           <Input 
-            className="pl-8 pr-16 py-8 bg-white border-none shadow-2xl rounded-3xl text-sm placeholder:text-muted-foreground/50 transition-all focus:ring-2 focus:ring-primary/20 h-16"
+            className="pl-8 pr-16 py-8 bg-white border-none shadow-2xl rounded-3xl text-sm placeholder:text-muted-foreground/50 transition-all focus-visible:ring-2 focus-visible:ring-primary/20 h-16"
             placeholder={userRole === 'admin' ? "Admin: Query the scheme knowledge base..." : "Ask a custom compliance question..."}
             value={customQuery}
             onChange={(e) => setCustomQuery(e.target.value)}
             onKeyDown={(e) => e.key === 'Enter' && handleRunCustomQuery()}
           />
           <Button 
-            className="absolute right-3 top-1/2 -translate-y-1/2 h-11 w-11 p-0 rounded-2xl bg-primary hover:bg-primary/90 text-white shadow-lg transition-all"
+            className="absolute right-3 top-1/2 -translate-y-1/2 h-11 w-11 p-0 rounded-2xl bg-primary hover:bg-primary/90 text-white shadow-lg transition-all active:scale-90 disabled:bg-muted-foreground/20"
             disabled={!customQuery.trim()}
             onClick={handleRunCustomQuery}
           >
