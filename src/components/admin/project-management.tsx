@@ -1,4 +1,3 @@
-
 "use client";
 
 import React, { useState } from 'react';
@@ -48,9 +47,8 @@ import {
   ChevronRight,
   Clock,
 } from 'lucide-react';
-import { useApp, Project, Client, Document } from '@/lib/store';
+import { useApp, Project, Document } from '@/lib/store';
 import { useToast } from '@/hooks/use-toast';
-import { cn } from '@/lib/utils';
 
 export function ProjectManagement() {
   const { toast } = useToast();
@@ -63,8 +61,11 @@ export function ProjectManagement() {
   // Form states
   const [newClient, setNewClient] = useState({ name: '', description: '' });
   const [newProject, setNewProject] = useState({ name: '', clientId: '', schemeName: '', schemeType: 'DB' as Project['schemeType'] });
+  const [newDocument, setNewDocument] = useState<{ name: string; tag: Document['tag'] }>({ name: '', tag: 'Trust Deed' });
+  
   const [isClientModalOpen, setIsClientModalOpen] = useState(false);
   const [isProjectModalOpen, setIsProjectModalOpen] = useState(false);
+  const [isUploadModalOpen, setIsUploadModalOpen] = useState(false);
 
   const selectedProject = projects.find(p => p.id === selectedProjectId);
   const projectDocs = documents.filter(d => d.projectId === selectedProjectId);
@@ -115,7 +116,6 @@ export function ProjectManagement() {
   const handleAddProject = () => {
     if (!newProject.name || !newProject.clientId) return;
     const id = `${projects.length + 1}`;
-    const clientName = clients.find(c => c.id === newProject.clientId)?.name || '';
     
     setProjects(prev => [...prev, { 
       ...newProject, 
@@ -133,6 +133,29 @@ export function ProjectManagement() {
     toast({
       title: "Project Created",
       description: `${newProject.name} is ready for ingestion.`,
+    });
+  };
+
+  const handleUploadDocument = () => {
+    if (!newDocument.name || !selectedProjectId) return;
+    
+    const id = `d${documents.length + 1}`;
+    const doc: Document = {
+      id,
+      projectId: selectedProjectId,
+      name: newDocument.name.endsWith('.pdf') ? newDocument.name : `${newDocument.name}.pdf`,
+      tag: newDocument.tag,
+      status: 'Uploaded',
+      pages: Math.floor(Math.random() * 100) + 10,
+      uploadTime: new Date().toISOString().replace('T', ' ').substring(0, 16)
+    };
+
+    setDocuments(prev => [...prev, doc]);
+    setNewDocument({ name: '', tag: 'Trust Deed' });
+    setIsUploadModalOpen(false);
+    toast({
+      title: "Document Uploaded",
+      description: `${doc.name} has been added to the project.`,
     });
   };
 
@@ -178,18 +201,65 @@ export function ProjectManagement() {
               <p className="text-muted-foreground text-sm font-medium">Scheme: {selectedProject.schemeName}</p>
             </div>
           </div>
-          <Button 
-            className="bg-primary hover:bg-primary/90 rounded-full h-12 px-8 font-bold shadow-lg gap-2 text-white"
-            onClick={handleBuildKB}
-            disabled={isProcessing}
-          >
-            {isProcessing ? (
-              <Loader2 className="w-5 h-5 animate-spin" />
-            ) : (
-              <Database className="w-5 h-5" />
-            )}
-            Build Knowledge Base
-          </Button>
+          <div className="flex items-center gap-3">
+            <Dialog open={isUploadModalOpen} onOpenChange={setIsUploadModalOpen}>
+              <DialogTrigger asChild>
+                <Button variant="outline" className="rounded-full h-12 px-6 font-bold border-primary/20 text-primary bg-white shadow-sm gap-2">
+                  <UploadCloud className="w-5 h-5" />
+                  Add Documents
+                </Button>
+              </DialogTrigger>
+              <DialogContent className="max-w-md">
+                <DialogHeader>
+                  <DialogTitle className="text-xl font-bold">Upload to {selectedProject.name}</DialogTitle>
+                </DialogHeader>
+                <div className="space-y-6 py-4">
+                  <div className="space-y-2">
+                    <Label className="text-xs font-bold uppercase tracking-widest text-muted-foreground">Document Name</Label>
+                    <Input 
+                      value={newDocument.name} 
+                      onChange={(e) => setNewDocument({ ...newDocument, name: e.target.value })} 
+                      placeholder="e.g. 2024 Trust Deed" 
+                      className="h-11 rounded-xl"
+                    />
+                  </div>
+                  <div className="space-y-2">
+                    <Label className="text-xs font-bold uppercase tracking-widest text-muted-foreground">Category Tag</Label>
+                    <Select value={newDocument.tag} onValueChange={(v: any) => setNewDocument({ ...newDocument, tag: v })}>
+                      <SelectTrigger className="h-11 rounded-xl border-muted-foreground/20">
+                        <SelectValue placeholder="Select type..." />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="Trust Deed">Trust Deed</SelectItem>
+                        <SelectItem value="Factor Manual">Factor Manual</SelectItem>
+                        <SelectItem value="BBS">BBS</SelectItem>
+                        <SelectItem value="Scheme Proforma">Scheme Proforma</SelectItem>
+                        <SelectItem value="ASI">ASI</SelectItem>
+                        <SelectItem value="SKD">SKD</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </div>
+                </div>
+                <DialogFooter>
+                  <Button variant="ghost" className="rounded-xl" onClick={() => setIsUploadModalOpen(false)}>Cancel</Button>
+                  <Button className="bg-primary text-white rounded-xl px-8" onClick={handleUploadDocument}>Upload Document</Button>
+                </DialogFooter>
+              </DialogContent>
+            </Dialog>
+
+            <Button 
+              className="bg-primary hover:bg-primary/90 rounded-full h-12 px-8 font-bold shadow-lg gap-2 text-white"
+              onClick={handleBuildKB}
+              disabled={isProcessing}
+            >
+              {isProcessing ? (
+                <Loader2 className="w-5 h-5 animate-spin" />
+              ) : (
+                <Database className="w-5 h-5" />
+              )}
+              Build Knowledge Base
+            </Button>
+          </div>
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
@@ -242,22 +312,35 @@ export function ProjectManagement() {
                     </TableRow>
                   </TableHeader>
                   <TableBody>
-                    {projectDocs.map(doc => (
-                      <TableRow key={doc.id} className="hover:bg-muted/5 group border-b-muted/30">
-                        <TableCell className="px-8 py-4 font-bold text-sm text-[#1a2b3c]">{doc.name}</TableCell>
-                        <TableCell>
-                          <Badge variant="outline" className="bg-muted/20 border-none text-[9px] font-bold uppercase tracking-widest px-2">
-                            {doc.tag}
-                          </Badge>
-                        </TableCell>
-                        <TableCell>{renderStatusBadge(doc.status)}</TableCell>
-                        <TableCell className="px-8 text-right">
-                          <Button variant="ghost" size="icon" className="h-8 w-8 text-muted-foreground hover:text-destructive">
-                            <Trash2 className="w-4 h-4" />
-                          </Button>
+                    {projectDocs.length === 0 ? (
+                      <TableRow>
+                        <TableCell colSpan={4} className="text-center py-12 text-muted-foreground">
+                          No documents uploaded yet.
                         </TableCell>
                       </TableRow>
-                    ))}
+                    ) : (
+                      projectDocs.map(doc => (
+                        <TableRow key={doc.id} className="hover:bg-muted/5 group border-b-muted/30">
+                          <TableCell className="px-8 py-4 font-bold text-sm text-[#1a2b3c]">{doc.name}</TableCell>
+                          <TableCell>
+                            <Badge variant="outline" className="bg-muted/20 border-none text-[9px] font-bold uppercase tracking-widest px-2">
+                              {doc.tag}
+                            </Badge>
+                          </TableCell>
+                          <TableCell>{renderStatusBadge(doc.status)}</TableCell>
+                          <TableCell className="px-8 text-right">
+                            <Button 
+                              variant="ghost" 
+                              size="icon" 
+                              className="h-8 w-8 text-muted-foreground hover:text-destructive"
+                              onClick={() => setDocuments(prev => prev.filter(d => d.id !== doc.id))}
+                            >
+                              <Trash2 className="w-4 h-4" />
+                            </Button>
+                          </TableCell>
+                        </TableRow>
+                      ))
+                    )}
                   </TableBody>
                 </Table>
               </CardContent>

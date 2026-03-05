@@ -1,26 +1,15 @@
-
 "use client";
 
 import React from 'react';
 import { useApp } from '@/lib/store';
-import { 
-  Select, 
-  SelectContent, 
-  SelectItem, 
-  SelectTrigger, 
-  SelectValue 
-} from '@/components/ui/select';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
-import { Download, Bell, Search, Command, Settings2, LayoutDashboard, ShieldCheck } from 'lucide-react';
+import { Download, Bell, Search, Settings2, LayoutDashboard, ShieldCheck } from 'lucide-react';
 import { Input } from '@/components/ui/input';
 import { cn } from '@/lib/utils';
 
 export function Header() {
   const { 
-    selectedProject, 
-    setSelectedProject, 
-    projects, 
     userRole, 
     isAdminConsoleOpen, 
     setIsAdminConsoleOpen,
@@ -48,27 +37,6 @@ export function Header() {
         </div>
 
         <div className="h-6 w-px bg-border mx-2" />
-
-        <div className="flex items-center gap-2">
-          <Select 
-            value={selectedProject?.id} 
-            onValueChange={(id) => setSelectedProject(projects.find(p => p.id === id) || null)}
-          >
-            <SelectTrigger className="w-auto min-w-[240px] bg-muted/30 border-none h-10 font-bold text-[11px] rounded-xl gap-3 px-4 transition-all hover:bg-muted/50">
-              <div className="flex items-center gap-3">
-                <div className="w-2 h-2 bg-primary rounded-full ring-4 ring-primary/10" />
-                <SelectValue placeholder="Select Project" />
-              </div>
-            </SelectTrigger>
-            <SelectContent>
-              {projects.map((p) => (
-                <SelectItem key={p.id} value={p.id} className="text-xs font-bold">
-                  {p.clientName} - {p.name}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-        </div>
 
         {!isAdminConsoleOpen && (
           <div className="relative max-w-sm w-full ml-4">
