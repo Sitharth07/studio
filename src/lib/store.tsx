@@ -5,6 +5,7 @@ import React, { createContext, useContext, useState, ReactNode } from 'react';
 
 export type AppMode = 'user' | 'admin';
 export type AdminView = 'projects' | 'ingestion' | 'tuning' | 'operations' | 'team';
+export type UserRole = 'user' | 'admin' | null;
 
 export interface Project {
   id: string;
@@ -24,6 +25,8 @@ export interface Document {
 interface AppState {
   isAuthenticated: boolean;
   setIsAuthenticated: (val: boolean) => void;
+  userRole: UserRole;
+  setUserRole: (role: UserRole) => void;
   mode: AppMode;
   setMode: (mode: AppMode) => void;
   adminView: AdminView;
@@ -43,6 +46,7 @@ const AppContext = createContext<AppState | undefined>(undefined);
 
 export const AppProvider = ({ children }: { children: ReactNode }) => {
   const [isAuthenticated, setIsAuthenticated] = useState(false);
+  const [userRole, setUserRole] = useState<UserRole>(null);
   const [mode, setMode] = useState<AppMode>('user');
   const [adminView, setAdminView] = useState<AdminView>('tuning');
   const [isPaneCOpen, setIsPaneCOpen] = useState(false);
@@ -64,6 +68,7 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
   return (
     <AppContext.Provider value={{ 
       isAuthenticated, setIsAuthenticated,
+      userRole, setUserRole,
       mode, setMode, 
       adminView, setAdminView,
       selectedProject, setSelectedProject, 

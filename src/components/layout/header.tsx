@@ -16,12 +16,12 @@ import { ShieldCheck, Download, Bell } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
 export function Header() {
-  const { mode, setMode, selectedProject, setSelectedProject, projects } = useApp();
+  const { mode, setMode, selectedProject, setSelectedProject, projects, userRole } = useApp();
 
   return (
     <header className={cn(
       "h-16 border-b bg-white flex items-center justify-between px-6 sticky top-0 z-50 transition-all",
-      mode === 'admin' ? "ml-[240px]" : "ml-0"
+      (mode === 'admin' && userRole === 'admin') ? "ml-[240px]" : "ml-0"
     )}>
       <div className="flex items-center gap-8">
         <div className="flex items-center gap-3">
@@ -61,26 +61,29 @@ export function Header() {
           </Button>
         )}
 
-        <div className="flex p-1 bg-muted/40 rounded-full border border-border/50 h-10">
-          <button 
-            onClick={() => setMode('user')}
-            className={cn(
-              "px-6 text-[10px] font-bold rounded-full transition-all uppercase tracking-widest",
-              mode === 'user' ? "bg-white text-primary shadow-sm" : "text-muted-foreground hover:text-foreground"
-            )}
-          >
-            User
-          </button>
-          <button 
-            onClick={() => setMode('admin')}
-            className={cn(
-              "px-6 text-[10px] font-bold rounded-full transition-all uppercase tracking-widest",
-              mode === 'admin' ? "bg-white text-primary shadow-sm" : "text-muted-foreground hover:text-foreground"
-            )}
-          >
-            Admin
-          </button>
-        </div>
+        {/* Only show the toggle if the user is an admin */}
+        {userRole === 'admin' && (
+          <div className="flex p-1 bg-muted/40 rounded-full border border-border/50 h-10">
+            <button 
+              onClick={() => setMode('user')}
+              className={cn(
+                "px-6 text-[10px] font-bold rounded-full transition-all uppercase tracking-widest",
+                mode === 'user' ? "bg-white text-primary shadow-sm" : "text-muted-foreground hover:text-foreground"
+              )}
+            >
+              User
+            </button>
+            <button 
+              onClick={() => setMode('admin')}
+              className={cn(
+                "px-6 text-[10px] font-bold rounded-full transition-all uppercase tracking-widest",
+                mode === 'admin' ? "bg-white text-primary shadow-sm" : "text-muted-foreground hover:text-foreground"
+              )}
+            >
+              Admin
+            </button>
+          </div>
+        )}
 
         <div className="flex items-center gap-5 pl-5 border-l h-9">
           <Button variant="ghost" size="icon" className="h-9 w-9 rounded-full text-muted-foreground">
@@ -89,14 +92,16 @@ export function Header() {
           
           <div className="flex items-center gap-3">
             <div className="text-right">
-              <p className="text-xs font-bold text-[#1a2b3c] leading-tight">Sarah M.</p>
+              <p className="text-xs font-bold text-[#1a2b3c] leading-tight">
+                {userRole === 'admin' ? 'Sarah M.' : 'Analyst'}
+              </p>
               <p className="text-[9px] text-muted-foreground uppercase font-bold tracking-[0.1em] mt-0.5">
                 {mode === 'user' ? 'USER WORKSPACE' : 'ADMIN CONSOLE'}
               </p>
             </div>
             <Avatar className="w-9 h-9 border bg-muted shadow-sm ring-2 ring-transparent hover:ring-primary/20 transition-all cursor-pointer">
-              <AvatarImage src="https://picsum.photos/seed/sarah/40/40" />
-              <AvatarFallback className="font-bold text-xs">SM</AvatarFallback>
+              <AvatarImage src={`https://picsum.photos/seed/${userRole === 'admin' ? 'sarah' : 'analyst'}/40/40`} />
+              <AvatarFallback className="font-bold text-xs">{userRole === 'admin' ? 'SM' : 'AN'}</AvatarFallback>
             </Avatar>
           </div>
         </div>

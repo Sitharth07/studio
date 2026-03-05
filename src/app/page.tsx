@@ -12,7 +12,10 @@ import { LoginScreen } from '@/components/auth/login-screen';
 import { useApp } from '@/lib/store';
 
 export function AdminViewSwitcher() {
-  const { adminView } = useApp();
+  const { adminView, userRole } = useApp();
+
+  // Guard against unauthorized access to admin views
+  if (userRole !== 'admin') return <UserWorkspace />;
 
   switch (adminView) {
     case 'projects':
@@ -31,7 +34,7 @@ export function AdminViewSwitcher() {
 }
 
 export default function Home() {
-  const { mode, isAuthenticated } = useApp();
+  const { mode, isAuthenticated, userRole } = useApp();
 
   if (!isAuthenticated) {
     return <LoginScreen />;
@@ -39,11 +42,12 @@ export default function Home() {
 
   return (
     <div className="min-h-screen bg-[#f4f7f9]">
-      {mode === 'admin' && <NavSidebar />}
+      {/* Side nav only visible for admin role and in admin mode */}
+      {userRole === 'admin' && mode === 'admin' && <NavSidebar />}
       <Header />
       
       <main className="relative">
-        {mode === 'user' ? (
+        {mode === 'user' || userRole !== 'admin' ? (
           <UserWorkspace />
         ) : (
           <AdminViewSwitcher />
