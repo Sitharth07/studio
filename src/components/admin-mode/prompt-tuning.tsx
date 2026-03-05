@@ -15,11 +15,9 @@ import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { 
   Plus, 
-  Search, 
   Edit3,
   Trash2,
   Settings2,
-  ChevronDown,
   ListFilter
 } from 'lucide-react';
 import { EXTRACTION_FIELDS, ExtractionField } from '@/lib/mock-data';
@@ -44,7 +42,6 @@ import { cn } from '@/lib/utils';
 
 export function PromptTuning() {
   const { toast } = useToast();
-  const [search, setSearch] = useState('');
   const [fields, setFields] = useState<ExtractionField[]>(EXTRACTION_FIELDS);
   
   // Dialog states
@@ -61,17 +58,10 @@ export function PromptTuning() {
     handlingLogic: ''
   });
 
-  const filteredFields = fields.filter(f => {
-    const fieldName = (f.fieldName || '').toLowerCase();
-    const category = (f.category || '').toLowerCase();
-    const searchTerm = search.toLowerCase();
-    return fieldName.includes(searchTerm) || category.includes(searchTerm);
-  });
-
   // Group fields by category
   const categories = Array.from(new Set(fields.map(f => f.category)));
   const groupedFields = categories.reduce((acc, cat) => {
-    const catFields = filteredFields.filter(f => f.category === cat);
+    const catFields = fields.filter(f => f.category === cat);
     if (catFields.length > 0) {
       acc[cat] = catFields;
     }
@@ -172,16 +162,6 @@ export function PromptTuning() {
           </div>
 
           <div className="flex items-center gap-4">
-            <div className="relative w-72">
-              <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-              <Input 
-                placeholder="Search table..." 
-                className="pl-11 bg-white border-none h-11 rounded-xl shadow-sm focus:ring-1 focus:ring-primary/20" 
-                value={search}
-                onChange={(e) => setSearch(e.target.value)}
-              />
-            </div>
-
             <Dialog open={isAddModalOpen} onOpenChange={setIsAddModalOpen}>
               <DialogTrigger asChild>
                 <Button onClick={resetForm} className="bg-primary hover:bg-primary/90 shadow-lg h-11 px-8 rounded-xl font-bold gap-2 text-white">
@@ -318,7 +298,7 @@ export function PromptTuning() {
         </Dialog>
 
         <div className="space-y-6">
-          <Accordion type="multiple" defaultValue={Object.keys(groupedFields)} className="space-y-4">
+          <Accordion type="multiple" className="space-y-4">
             {Object.entries(groupedFields).map(([category, catFields]) => (
               <AccordionItem key={category} value={category} className="bg-white rounded-3xl border-none shadow-sm overflow-hidden px-5">
                 <AccordionTrigger className="hover:no-underline py-6">
@@ -400,10 +380,10 @@ export function PromptTuning() {
           {Object.keys(groupedFields).length === 0 && (
             <div className="py-24 text-center space-y-4 bg-white rounded-3xl shadow-sm">
               <div className="bg-muted/30 w-16 h-16 rounded-3xl flex items-center justify-center mx-auto mb-2">
-                <Search className="w-7 h-7 text-muted-foreground/30" />
+                <ListFilter className="w-7 h-7 text-muted-foreground/30" />
               </div>
               <p className="text-lg font-bold text-[#1a2b3c]">No results found</p>
-              <p className="text-sm text-muted-foreground">Adjust your search or add a new extraction field.</p>
+              <p className="text-sm text-muted-foreground">Adjust your configuration or add a new extraction field.</p>
             </div>
           )}
         </div>
