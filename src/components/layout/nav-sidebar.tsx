@@ -3,7 +3,6 @@
 import React from 'react';
 import { cn } from '@/lib/utils';
 import { 
-  ShieldCheck, 
   FolderKanban, 
   Settings2, 
   History, 
@@ -29,8 +28,8 @@ export function NavSidebar() {
     <div className="w-[260px] h-screen bg-[#1a2b3c] flex flex-col fixed left-0 top-0 z-40 text-white/70 shadow-xl border-r border-white/5">
       {/* Brand Section */}
       <div className="p-6 flex items-center gap-3 mb-4">
-        <div className="w-8 h-8 bg-primary rounded-md flex items-center justify-center text-white shadow-lg">
-          <ShieldCheck className="w-5 h-5" />
+        <div className="w-8 h-8 bg-primary rounded-md flex items-center justify-center text-white shadow-lg font-bold text-xl select-none">
+          a
         </div>
         <span className="text-lg font-bold tracking-tight text-white">Aptia</span>
       </div>

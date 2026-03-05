@@ -5,11 +5,11 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { ShieldCheck, Lock, AlertCircle } from 'lucide-react';
+import { Lock, AlertCircle } from 'lucide-react';
 import { useApp } from '@/lib/store';
 
 export function LoginScreen() {
-  const { setIsAuthenticated, setUserRole, setMode } = useApp();
+  const { setIsAuthenticated, setUserRole, setActiveView } = useApp();
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
@@ -21,11 +21,11 @@ export function LoginScreen() {
     if (username === 'admin' && password === 'admin') {
       setUserRole('admin');
       setIsAuthenticated(true);
-      setMode('admin');
+      setActiveView('compliance');
     } else if (username === 'user' && password === 'user') {
       setUserRole('user');
       setIsAuthenticated(true);
-      setMode('user');
+      setActiveView('compliance');
     } else {
       setError('Invalid username or password. Please use admin/admin or user/user.');
     }
@@ -36,8 +36,8 @@ export function LoginScreen() {
       <Card className="w-full max-w-md border-none shadow-2xl rounded-2xl overflow-hidden bg-white">
         <div className="bg-primary h-1.5 w-full" />
         <CardHeader className="space-y-4 pt-10 pb-8 text-center">
-          <div className="mx-auto w-16 h-16 bg-primary/10 rounded-2xl flex items-center justify-center">
-            <ShieldCheck className="w-10 h-10 text-primary" />
+          <div className="mx-auto w-16 h-16 bg-primary/10 rounded-2xl flex items-center justify-center text-primary font-bold text-5xl select-none">
+            a
           </div>
           <div className="space-y-1">
             <CardTitle className="text-3xl font-bold tracking-tight text-[#1a2b3c]">Aptia</CardTitle>
