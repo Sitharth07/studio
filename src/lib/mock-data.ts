@@ -8,6 +8,7 @@ export interface ComplianceQuestion {
 }
 
 export interface ExtractionField extends ComplianceQuestion {
+  fieldName: string;
   description: string;
   validValues: string;
 }
@@ -148,8 +149,9 @@ export const COMPLIANCE_QUESTIONS: ComplianceQuestion[] = [
 
 export const EXTRACTION_FIELDS: ExtractionField[] = COMPLIANCE_QUESTIONS.map(q => ({
   ...q,
+  fieldName: q.question,
   description: `Automated extraction for ${q.question}`,
-  validValues: q.predefinedOptions?.join(', ') || 'Free text'
+  validValues: q.predefinedOptions?.join(', ') || 'Any value'
 }));
 
 export const AUDIT_LOGS = [

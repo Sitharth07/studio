@@ -35,10 +35,12 @@ export function PromptTuning() {
   const [search, setSearch] = useState('');
   const [fields, setFields] = useState<ExtractionField[]>(EXTRACTION_FIELDS);
 
-  const filteredFields = fields.filter(f => 
-    f.fieldName.toLowerCase().includes(search.toLowerCase()) ||
-    f.category.toLowerCase().includes(search.toLowerCase())
-  );
+  const filteredFields = fields.filter(f => {
+    const fieldName = f.fieldName?.toLowerCase() || '';
+    const category = f.category?.toLowerCase() || '';
+    const searchTerm = search.toLowerCase();
+    return fieldName.includes(searchTerm) || category.includes(searchTerm);
+  });
 
   return (
     <div className="ml-[240px] p-10 bg-[#f4f7f9] min-h-[calc(100vh-64px)]">
@@ -62,7 +64,7 @@ export function PromptTuning() {
 
             <Dialog>
               <DialogTrigger asChild>
-                <Button className="bg-primary hover:bg-primary/90 shadow-lg h-11 px-8 rounded-xl font-bold gap-2">
+                <Button className="bg-primary hover:bg-primary/90 shadow-lg h-11 px-8 rounded-xl font-bold gap-2 text-white">
                   <Plus className="w-5 h-5" />
                   Add New Field
                 </Button>
@@ -95,7 +97,7 @@ export function PromptTuning() {
                 </div>
                 <DialogFooter className="gap-3">
                   <Button variant="ghost" className="rounded-xl font-bold h-11 px-6">Cancel</Button>
-                  <Button className="bg-primary rounded-xl font-bold h-11 px-8">Save Extraction Field</Button>
+                  <Button className="bg-primary rounded-xl font-bold h-11 px-8 text-white">Save Extraction Field</Button>
                 </DialogFooter>
               </DialogContent>
             </Dialog>
