@@ -1,45 +1,37 @@
+
 "use client";
 
-import React, { useState } from 'react';
+import React from 'react';
 import { NavSidebar } from '@/components/layout/nav-sidebar';
 import { Header } from '@/components/layout/header';
-import { QuestionSidebar } from '@/components/compliance/question-sidebar';
-import { AnalysisWorkspace } from '@/components/user-mode/analysis-workspace';
+import { UserWorkspace } from '@/components/user/workspace';
+import { ProjectManagement } from '@/components/admin/project-management';
 import { PromptTuning } from '@/components/admin-mode/prompt-tuning';
+import { OperationsLog } from '@/components/admin/operations-log';
+import { LoginScreen } from '@/components/auth/login-screen';
 import { useApp } from '@/lib/store';
-import { useToast } from '@/hooks/use-toast';
 
 export default function Home() {
-  const { mode } = useApp();
-  const { toast } = useToast();
-  const [isAnalysisRunning, setIsAnalysisRunning] = useState(false);
+  const { mode, isAuthenticated } = useApp();
 
-  const handleRunCheck = (count: number) => {
-    setIsAnalysisRunning(true);
-    toast({
-      title: "Analysis Started",
-      description: `Processing ${count} compliance questions using AI...`,
-    });
-    
-    // Simulate API delay
-    setTimeout(() => {
-      // Logic to actually finish or stream results would go here
-    }, 2000);
-  };
+  if (!isAuthenticated) {
+    return <LoginScreen />;
+  }
 
   return (
-    <div className="min-h-screen bg-background">
+    <div className="min-h-screen bg-[#f4f7f9]">
       {mode === 'admin' && <NavSidebar />}
       <Header />
       
       <main className="relative">
         {mode === 'user' ? (
-          <div className="flex">
-            <QuestionSidebar onRunCheck={handleRunCheck} />
-            <AnalysisWorkspace isRunning={isAnalysisRunning} />
-          </div>
+          <UserWorkspace />
         ) : (
-          <PromptTuning />
+          <div className="space-y-0">
+            {/* For the dev mockup, we default to Project Management. 
+                In a real app, these would be routed by URL. */}
+            <ProjectManagement />
+          </div>
         )}
       </main>
     </div>
