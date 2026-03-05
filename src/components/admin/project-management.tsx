@@ -8,6 +8,7 @@ import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import { Badge } from '@/components/ui/badge';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Textarea } from '@/components/ui/textarea';
 import { 
   Select, 
   SelectContent, 
@@ -23,6 +24,14 @@ import {
   TableHeader, 
   TableRow 
 } from '@/components/ui/table';
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+  DialogFooter,
+} from '@/components/ui/dialog';
 import { 
   UploadCloud, 
   FileText, 
@@ -38,25 +47,37 @@ import {
   Layers,
   ChevronRight,
   Clock,
-  ExternalLink
 } from 'lucide-react';
 import { useApp, Project, Client, Document } from '@/lib/store';
+import { useToast } from '@/hooks/use-toast';
 import { cn } from '@/lib/utils';
 
 export function ProjectManagement() {
-  const { documents, setDocuments, projects, clients } = useApp();
-  const [activeTab, setActiveTab] = useState('clients');
+  const { toast } = useToast();
+  const { documents, setDocuments, projects, setProjects, clients, setClients } = useApp();
+  const [activeTab, setActiveTab] = useState('projects');
   const [selectedProjectId, setSelectedProjectId] = useState<string | null>(null);
   const [isProcessing, setIsProcessing] = useState(false);
+  const [projectSearch, setProjectSearch] = useState('');
+
+  // Form states
+  const [newClient, setNewClient] = useState({ name: '', description: '' });
+  const [newProject, setNewProject] = useState({ name: '', clientId: '', schemeName: '', schemeType: 'DB' as Project['schemeType'] });
+  const [isClientModalOpen, setIsClientModalOpen] = useState(false);
+  const [isProjectModalOpen, setIsProjectModalOpen] = useState(false);
 
   const selectedProject = projects.find(p => p.id === selectedProjectId);
   const projectDocs = documents.filter(d => d.projectId === selectedProjectId);
+
+  const filteredProjects = projects.filter(p => 
+    p.name.toLowerCase().includes(projectSearch.toLowerCase()) ||
+    p.schemeName.toLowerCase().includes(projectSearch.toLowerCase())
+  );
 
   const handleBuildKB = () => {
     if (!selectedProjectId) return;
     setIsProcessing(true);
     
-    // Simulate pipeline progression
     setDocuments(prev => prev.map(d => 
       d.projectId === selectedProjectId ? { ...d, status: 'Processing' } : d
     ));
@@ -71,8 +92,48 @@ export function ProjectManagement() {
           d.projectId === selectedProjectId ? { ...d, status: 'Ready' } : d
         ));
         setIsProcessing(false);
+        toast({
+          title: "Knowledge Base Built",
+          description: "All documents have been successfully indexed.",
+        });
       }, 2000);
     }, 2000);
+  };
+
+  const handleAddClient = () => {
+    if (!newClient.name) return;
+    const id = `c${clients.length + 1}`;
+    setClients(prev => [...prev, { ...newClient, id, projectCount: 0 }]);
+    setNewClient({ name: '', description: '' });
+    setIsClientModalOpen(false);
+    toast({
+      title: "Client Added",
+      description: `${newClient.name} has been created.`,
+    });
+  };
+
+  const handleAddProject = () => {
+    if (!newProject.name || !newProject.clientId) return;
+    const id = `${projects.length + 1}`;
+    const clientName = clients.find(c => c.id === newProject.clientId)?.name || '';
+    
+    setProjects(prev => [...prev, { 
+      ...newProject, 
+      id, 
+      lastBuild: 'Never', 
+      totalTokens: '0' 
+    }]);
+    
+    setClients(prev => prev.map(c => 
+      c.id === newProject.clientId ? { ...c, projectCount: c.projectCount + 1 } : c
+    ));
+
+    setNewProject({ name: '', clientId: '', schemeName: '', schemeType: 'DB' });
+    setIsProjectModalOpen(false);
+    toast({
+      title: "Project Created",
+      description: `${newProject.name} is ready for ingestion.`,
+    });
   };
 
   const renderStatusBadge = (status: Document['status']) => {
@@ -131,9 +192,8 @@ export function ProjectManagement() {
           </Button>
         </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-          {/* Left Column: Metadata & Ingestion */}
-          <div className="lg:col-span-1 space-y-8">
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+          <div className="space-y-8">
             <Card className="border-none shadow-sm rounded-3xl overflow-hidden bg-white">
               <CardHeader className="border-b">
                 <CardTitle className="text-lg">Project Dashboard</CardTitle>
@@ -164,104 +224,35 @@ export function ProjectManagement() {
                 </div>
               </CardContent>
             </Card>
-
-            <Card className="border-none shadow-sm rounded-3xl overflow-hidden bg-white">
-              <CardHeader className="border-b">
-                <CardTitle className="text-lg">Metadata</CardTitle>
-              </CardHeader>
-              <CardContent className="p-8 space-y-6">
-                <div className="space-y-2">
-                  <Label className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider">Scheme Type</Label>
-                  <Input defaultValue={selectedProject.schemeType} className="bg-muted/30 border-none rounded-xl h-11" readOnly />
-                </div>
-                <div className="space-y-2">
-                  <Label className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider">Scheme Name</Label>
-                  <Input defaultValue={selectedProject.schemeName} className="bg-muted/30 border-none rounded-xl h-11" readOnly />
-                </div>
-              </CardContent>
-            </Card>
           </div>
 
-          {/* Right Column: Ingestion Pipeline */}
-          <div className="lg:col-span-2 space-y-8">
+          <div className="space-y-8">
             <Card className="border-none shadow-sm rounded-3xl overflow-hidden bg-white">
-              <CardHeader className="border-b p-8">
-                <div className="flex items-center justify-between">
-                  <div>
-                    <CardTitle className="text-xl">Documents & Ingestion</CardTitle>
-                    <CardDescription>Manage your project's knowledge source files</CardDescription>
-                  </div>
-                  <Button variant="outline" className="rounded-xl font-bold h-11 px-6 border-primary/20 text-primary hover:bg-primary/5 gap-2">
-                    <Plus className="w-4 h-4" />
-                    New Upload
-                  </Button>
-                </div>
+              <CardHeader className="border-b">
+                <CardTitle className="text-xl">Documents & Ingestion</CardTitle>
               </CardHeader>
               <CardContent className="p-0">
-                <div className="p-8 border-b bg-muted/5">
-                  <div className="border-2 border-dashed border-muted-foreground/20 rounded-3xl p-10 flex flex-col items-center justify-center bg-white group hover:border-primary/40 transition-all cursor-pointer">
-                    <div className="w-14 h-14 bg-primary/5 rounded-2xl flex items-center justify-center mb-4">
-                      <UploadCloud className="w-7 h-7 text-primary" />
-                    </div>
-                    <h4 className="font-bold text-sm mb-1">Upload Pipeline</h4>
-                    <p className="text-xs text-muted-foreground mb-6">Drop PDF or Word files to start ingestion</p>
-                    
-                    <div className="flex items-center gap-3 w-full max-w-md">
-                      <Select>
-                        <SelectTrigger className="h-11 rounded-xl bg-muted/30 border-none text-xs font-bold">
-                          <SelectValue placeholder="Category *" />
-                        </SelectTrigger>
-                        <SelectContent>
-                          <SelectItem value="Trust Deed">Trust Deed *</SelectItem>
-                          <SelectItem value="Factor Manual">Factor Manual *</SelectItem>
-                          <SelectItem value="BBS">BBS</SelectItem>
-                          <SelectItem value="Scheme Proforma">Scheme Proforma</SelectItem>
-                          <SelectItem value="ASI">ASI</SelectItem>
-                          <SelectItem value="SKD">SKD</SelectItem>
-                        </SelectContent>
-                      </Select>
-                      <Button className="h-11 rounded-xl bg-[#1a2b3c] px-8 font-bold text-white shadow-md">Upload</Button>
-                    </div>
-                  </div>
-                </div>
-
                 <Table>
                   <TableHeader className="bg-muted/10">
                     <TableRow className="hover:bg-transparent">
                       <TableHead className="px-8 text-[10px] font-bold uppercase tracking-widest py-5">File Name</TableHead>
                       <TableHead className="text-[10px] font-bold uppercase tracking-widest">Category</TableHead>
                       <TableHead className="text-[10px] font-bold uppercase tracking-widest">Status</TableHead>
-                      <TableHead className="text-[10px] font-bold uppercase tracking-widest">Uploaded</TableHead>
                       <TableHead className="px-8 text-right text-[10px] font-bold uppercase tracking-widest">Actions</TableHead>
                     </TableRow>
                   </TableHeader>
                   <TableBody>
                     {projectDocs.map(doc => (
                       <TableRow key={doc.id} className="hover:bg-muted/5 group border-b-muted/30">
-                        <TableCell className="px-8 py-4">
-                          <div className="flex items-center gap-3">
-                            <div className="w-8 h-8 rounded-lg bg-muted/30 flex items-center justify-center border">
-                              <FileText className="w-4 h-4 text-muted-foreground" />
-                            </div>
-                            <div>
-                              <p className="text-sm font-bold text-[#1a2b3c]">{doc.name}</p>
-                              <p className="text-[10px] text-muted-foreground font-medium">{doc.pages} pages</p>
-                            </div>
-                          </div>
-                        </TableCell>
+                        <TableCell className="px-8 py-4 font-bold text-sm text-[#1a2b3c]">{doc.name}</TableCell>
                         <TableCell>
                           <Badge variant="outline" className="bg-muted/20 border-none text-[9px] font-bold uppercase tracking-widest px-2">
                             {doc.tag}
                           </Badge>
                         </TableCell>
-                        <TableCell>
-                          {renderStatusBadge(doc.status)}
-                        </TableCell>
-                        <TableCell className="text-xs text-muted-foreground font-medium">
-                          {doc.uploadTime}
-                        </TableCell>
+                        <TableCell>{renderStatusBadge(doc.status)}</TableCell>
                         <TableCell className="px-8 text-right">
-                          <Button variant="ghost" size="icon" className="h-8 w-8 text-muted-foreground hover:text-destructive opacity-0 group-hover:opacity-100 transition-opacity">
+                          <Button variant="ghost" size="icon" className="h-8 w-8 text-muted-foreground hover:text-destructive">
                             <Trash2 className="w-4 h-4" />
                           </Button>
                         </TableCell>
@@ -269,12 +260,6 @@ export function ProjectManagement() {
                     ))}
                   </TableBody>
                 </Table>
-                {projectDocs.length === 0 && (
-                  <div className="py-20 text-center space-y-2">
-                    <p className="text-sm font-bold text-muted-foreground">No documents indexed yet.</p>
-                    <p className="text-xs text-muted-foreground/60">Upload files above to build the knowledge base.</p>
-                  </div>
-                )}
               </CardContent>
             </Card>
           </div>
@@ -294,14 +279,109 @@ export function ProjectManagement() {
           <p className="text-muted-foreground font-medium">Manage Clients, Projects, and Ingestion Pipeline</p>
         </div>
         <div className="flex items-center gap-3">
-          <Button variant="outline" className="rounded-full h-12 px-6 font-bold border-primary/20 text-primary bg-white shadow-sm gap-2">
-            <Building2 className="w-5 h-5" />
-            Add New Client
-          </Button>
-          <Button className="bg-primary hover:bg-primary/90 rounded-full h-12 px-8 font-bold shadow-lg gap-2 text-white">
-            <Plus className="w-5 h-5" />
-            New Project
-          </Button>
+          <Dialog open={isClientModalOpen} onOpenChange={setIsClientModalOpen}>
+            <DialogTrigger asChild>
+              <Button variant="outline" className="rounded-full h-12 px-6 font-bold border-primary/20 text-primary bg-white shadow-sm gap-2">
+                <Building2 className="w-5 h-5" />
+                Add New Client
+              </Button>
+            </DialogTrigger>
+            <DialogContent className="max-w-md">
+              <DialogHeader>
+                <DialogTitle className="text-xl font-bold">New Client Profile</DialogTitle>
+              </DialogHeader>
+              <div className="space-y-6 py-4">
+                <div className="space-y-2">
+                  <Label className="text-xs font-bold uppercase tracking-widest text-muted-foreground">Client Name</Label>
+                  <Input 
+                    value={newClient.name} 
+                    onChange={(e) => setNewClient({ ...newClient, name: e.target.value })} 
+                    placeholder="e.g. Acme Pension Holdings" 
+                    className="h-11 rounded-xl"
+                  />
+                </div>
+                <div className="space-y-2">
+                  <Label className="text-xs font-bold uppercase tracking-widest text-muted-foreground">Description</Label>
+                  <Textarea 
+                    value={newClient.description} 
+                    onChange={(e) => setNewClient({ ...newClient, description: e.target.value })} 
+                    placeholder="Brief overview of the client organization..." 
+                    className="rounded-xl resize-none h-24"
+                  />
+                </div>
+              </div>
+              <DialogFooter>
+                <Button variant="ghost" className="rounded-xl" onClick={() => setIsClientModalOpen(false)}>Cancel</Button>
+                <Button className="bg-primary text-white rounded-xl px-8" onClick={handleAddClient}>Save Client</Button>
+              </DialogFooter>
+            </DialogContent>
+          </Dialog>
+
+          <Dialog open={isProjectModalOpen} onOpenChange={setIsProjectModalOpen}>
+            <DialogTrigger asChild>
+              <Button className="bg-primary hover:bg-primary/90 rounded-full h-12 px-8 font-bold shadow-lg gap-2 text-white">
+                <Plus className="w-5 h-5" />
+                New Project
+              </Button>
+            </DialogTrigger>
+            <DialogContent className="max-w-md">
+              <DialogHeader>
+                <DialogTitle className="text-xl font-bold">Create Extraction Project</DialogTitle>
+              </DialogHeader>
+              <div className="space-y-6 py-4">
+                <div className="space-y-2">
+                  <Label className="text-xs font-bold uppercase tracking-widest text-muted-foreground">Project Name</Label>
+                  <Input 
+                    value={newProject.name} 
+                    onChange={(e) => setNewProject({ ...newProject, name: e.target.value })} 
+                    placeholder="e.g. 2024 Compliance Review" 
+                    className="h-11 rounded-xl"
+                  />
+                </div>
+                <div className="space-y-2">
+                  <Label className="text-xs font-bold uppercase tracking-widest text-muted-foreground">Assign Client</Label>
+                  <Select value={newProject.clientId} onValueChange={(v) => setNewProject({ ...newProject, clientId: v })}>
+                    <SelectTrigger className="h-11 rounded-xl border-muted-foreground/20">
+                      <SelectValue placeholder="Select Organization..." />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {clients.map(c => (
+                        <SelectItem key={c.id} value={c.id}>{c.name}</SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
+                <div className="grid grid-cols-2 gap-4">
+                  <div className="space-y-2">
+                    <Label className="text-xs font-bold uppercase tracking-widest text-muted-foreground">Scheme Name</Label>
+                    <Input 
+                      value={newProject.schemeName} 
+                      onChange={(e) => setNewProject({ ...newProject, schemeName: e.target.value })} 
+                      placeholder="e.g. Alpha Trust" 
+                      className="h-11 rounded-xl"
+                    />
+                  </div>
+                  <div className="space-y-2">
+                    <Label className="text-xs font-bold uppercase tracking-widest text-muted-foreground">Scheme Type</Label>
+                    <Select value={newProject.schemeType} onValueChange={(v: any) => setNewProject({ ...newProject, schemeType: v })}>
+                      <SelectTrigger className="h-11 rounded-xl border-muted-foreground/20">
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="DB">DB</SelectItem>
+                        <SelectItem value="DC">DC</SelectItem>
+                        <SelectItem value="Hybrid">Hybrid</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </div>
+                </div>
+              </div>
+              <DialogFooter>
+                <Button variant="ghost" className="rounded-xl" onClick={() => setIsProjectModalOpen(false)}>Cancel</Button>
+                <Button className="bg-primary text-white rounded-xl px-8" onClick={handleAddProject}>Create Project</Button>
+              </DialogFooter>
+            </DialogContent>
+          </Dialog>
         </div>
       </div>
 
@@ -314,7 +394,7 @@ export function ProjectManagement() {
         <TabsContent value="clients" className="space-y-6">
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             {clients.map(client => (
-              <Card key={client.id} className="border-none shadow-sm rounded-3xl overflow-hidden group hover:shadow-md transition-all cursor-pointer bg-white">
+              <Card key={client.id} className="border-none shadow-sm rounded-3xl overflow-hidden group hover:shadow-md transition-all bg-white">
                 <CardHeader className="pb-4">
                   <div className="flex items-center justify-between">
                     <div className="w-12 h-12 bg-primary/10 rounded-2xl flex items-center justify-center">
@@ -328,7 +408,14 @@ export function ProjectManagement() {
                   <CardDescription className="line-clamp-2">{client.description}</CardDescription>
                 </CardHeader>
                 <CardContent className="pt-0 pb-6 flex justify-end">
-                  <Button variant="ghost" className="text-primary font-bold text-xs gap-2 hover:bg-primary/5">
+                  <Button 
+                    variant="ghost" 
+                    className="text-primary font-bold text-xs gap-2 hover:bg-primary/5"
+                    onClick={() => {
+                      setProjectSearch(client.name);
+                      setActiveTab('projects');
+                    }}
+                  >
                     Manage Client
                     <ChevronRight className="w-4 h-4" />
                   </Button>
@@ -344,10 +431,15 @@ export function ProjectManagement() {
               <div className="flex items-center justify-between">
                 <div className="relative w-72">
                   <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
-                  <Input placeholder="Search projects..." className="pl-10 h-10 rounded-xl bg-muted/30 border-none text-xs" />
+                  <Input 
+                    placeholder="Search projects..." 
+                    value={projectSearch}
+                    onChange={(e) => setProjectSearch(e.target.value)}
+                    className="pl-10 h-10 rounded-xl bg-muted/30 border-none text-xs" 
+                  />
                 </div>
                 <div className="flex items-center gap-2">
-                  <p className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest">Total Projects: {projects.length}</p>
+                  <p className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest">Total Projects: {filteredProjects.length}</p>
                 </div>
               </div>
             </CardHeader>
@@ -363,7 +455,7 @@ export function ProjectManagement() {
                   </TableRow>
                 </TableHeader>
                 <TableBody>
-                  {projects.map(project => (
+                  {filteredProjects.map(project => (
                     <TableRow key={project.id} className="hover:bg-muted/5 group border-b-muted/30">
                       <TableCell className="px-8 py-5">
                         <div className="flex items-center gap-3">

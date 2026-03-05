@@ -53,7 +53,9 @@ interface AppState {
   selectedProject: Project | null;
   setSelectedProject: (project: Project | null) => void;
   clients: Client[];
+  setClients: React.Dispatch<React.SetStateAction<Client[]>>;
   projects: Project[];
+  setProjects: React.Dispatch<React.SetStateAction<Project[]>>;
   documents: Document[];
   setDocuments: React.Dispatch<React.SetStateAction<Document[]>>;
   isPaneCOpen: boolean;
@@ -69,22 +71,22 @@ const AppContext = createContext<AppState | undefined>(undefined);
 export const AppProvider = ({ children }: { children: ReactNode }) => {
   const [isAuthenticated, setIsAuthenticated] = useState(false);
   const [userRole, setUserRole] = useState<UserRole>(null);
-  const [activeView, setActiveView] = useState<AppView>('compliance');
+  const [activeView, setActiveView] = useState('compliance');
   const [isAdminConsoleOpen, setIsAdminConsoleOpen] = useState(false);
   const [isPaneCOpen, setIsPaneCOpen] = useState(false);
   const [selectedCitation, setSelectedCitation] = useState<{ docName: string; page: number; text: string } | null>(null);
   const [hasResults, setHasResults] = useState(false);
   
-  const clients: Client[] = [
+  const [clients, setClients] = useState<Client[]>([
     { id: 'c1', name: 'Aptia Corporate', description: 'Internal testing and benchmarking', projectCount: 2 },
     { id: 'c2', name: 'Scheme A Holdings', description: 'Legacy DB schemes', projectCount: 1 },
-  ];
+  ]);
 
-  const projects: Project[] = [
+  const [projects, setProjects] = useState<Project[]>([
     { id: '1', clientId: 'c2', name: 'Global Pension Plan', schemeName: 'GPP-2024', schemeType: 'DB', lastBuild: '2h ago', totalTokens: '142k' },
     { id: '2', clientId: 'c1', name: 'Local Retirement Trust', schemeName: 'LRT-V2', schemeType: 'DC', lastBuild: '1d ago', totalTokens: '88k' },
     { id: '3', clientId: 'c1', name: 'Master Trust 2024', schemeName: 'MT-Alpha', schemeType: 'Hybrid', lastBuild: 'Never', totalTokens: '0' },
-  ];
+  ]);
 
   const [selectedProject, setSelectedProject] = useState<Project | null>(projects[0]);
 
@@ -101,8 +103,8 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
       activeView, setActiveView,
       isAdminConsoleOpen, setIsAdminConsoleOpen,
       selectedProject, setSelectedProject, 
-      clients,
-      projects,
+      clients, setClients,
+      projects, setProjects,
       documents, setDocuments,
       isPaneCOpen, setIsPaneCOpen,
       selectedCitation, setSelectedCitation,
