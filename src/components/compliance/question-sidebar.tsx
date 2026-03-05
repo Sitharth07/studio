@@ -10,7 +10,7 @@ import {
   AccordionItem, 
   AccordionTrigger 
 } from '@/components/ui/accordion';
-import { Search, Library, CheckCircle2 } from 'lucide-react';
+import { Search, ListFilter, X, ArrowRight } from 'lucide-react';
 import { COMPLIANCE_QUESTIONS } from '@/lib/mock-data';
 
 interface QuestionSidebarProps {
@@ -42,66 +42,62 @@ export function QuestionSidebar({ onRunCheck }: QuestionSidebarProps) {
   );
 
   return (
-    <div className="w-[380px] border-r bg-white h-[calc(100vh-64px)] flex flex-col fixed left-0 top-16 shadow-sm z-10">
-      <div className="p-6 border-b space-y-4 bg-muted/5">
+    <div className="w-[340px] border-r bg-white h-[calc(100vh-64px)] flex flex-col fixed left-0 top-16 shadow-none z-10">
+      <div className="p-5 border-b space-y-4">
         <div className="flex items-center justify-between">
-          <div className="flex items-center gap-2 font-bold text-primary tracking-tight">
-            <Library className="w-5 h-5" />
-            <span>Questions Library</span>
+          <div className="flex items-center gap-2 font-bold text-[#1a2b3c] text-sm">
+            <ListFilter className="w-4 h-4 text-primary" />
+            <span>Compliance Questions</span>
           </div>
-          <Button 
-            variant="link" 
-            size="sm" 
-            className="h-auto p-0 text-[10px] font-bold uppercase tracking-wider text-accent hover:text-accent/80"
-            onClick={toggleSelectAll}
-          >
-            {selected.length === COMPLIANCE_QUESTIONS.length ? 'Deselect All' : 'Select All'}
+          <Button variant="ghost" size="icon" className="h-6 w-6 text-muted-foreground">
+            <X className="w-4 h-4" />
           </Button>
         </div>
         <div className="relative">
           <Search className="absolute left-3 top-2.5 h-4 w-4 text-muted-foreground" />
           <Input 
             placeholder="Search questions..." 
-            className="pl-9 bg-white border-muted shadow-sm h-10 text-sm" 
+            className="pl-9 bg-muted/20 border-none h-10 text-xs rounded-lg" 
             value={search}
             onChange={(e) => setSearch(e.target.value)}
           />
         </div>
+        <div className="flex items-center gap-2 group cursor-pointer" onClick={toggleSelectAll}>
+          <Checkbox 
+            checked={selected.length === COMPLIANCE_QUESTIONS.length && selected.length > 0}
+            className="rounded border-muted-foreground/30 h-5 w-5 data-[state=checked]:bg-primary data-[state=checked]:border-primary"
+          />
+          <span className="text-xs font-semibold text-[#1a2b3c]">Select All Questions</span>
+        </div>
       </div>
 
-      <div className="flex-1 overflow-y-auto p-4 bg-white">
-        <Accordion type="multiple" defaultValue={categories} className="space-y-2">
+      <div className="flex-1 overflow-y-auto p-4 custom-scrollbar">
+        <Accordion type="multiple" defaultValue={['Scheme Type']} className="space-y-1">
           {categories.map((cat) => {
             const catQuestions = filteredQuestions.filter(q => q.category === cat);
             if (catQuestions.length === 0) return null;
             
-            const catSelectedCount = catQuestions.filter(q => selected.includes(q.id)).length;
-            
             return (
-              <AccordionItem key={cat} value={cat} className="border border-muted rounded-xl overflow-hidden shadow-sm">
-                <AccordionTrigger className="hover:no-underline hover:bg-muted/30 px-4 py-3 text-sm font-bold text-foreground">
-                  <div className="flex items-center justify-between w-full pr-4">
-                    <span className="truncate">{cat}</span>
-                    {catSelectedCount > 0 && (
-                      <span className="ml-2 bg-accent/10 text-accent text-[10px] px-2 py-0.5 rounded-full font-bold">
-                        {catSelectedCount}
-                      </span>
-                    )}
+              <AccordionItem key={cat} value={cat} className="border-none">
+                <AccordionTrigger className="hover:no-underline px-2 py-2 text-xs font-bold text-[#1a2b3c] flex-row-reverse justify-end gap-3 [&[data-state=open]>svg]:rotate-180">
+                  <div className="flex items-center gap-2 w-full">
+                    <Checkbox className="rounded border-muted-foreground/30 data-[state=checked]:bg-primary data-[state=checked]:border-primary" />
+                    <span>{cat}</span>
                   </div>
                 </AccordionTrigger>
-                <AccordionContent className="pt-1 px-4 pb-4">
-                  <div className="space-y-3 pt-2">
+                <AccordionContent className="pb-2 pl-9">
+                  <div className="space-y-3 pt-1">
                     {catQuestions.map((q) => (
-                      <div key={q.id} className="flex items-start gap-3 group">
+                      <div key={q.id} className="flex items-start gap-3">
                         <Checkbox 
                           id={q.id} 
                           checked={selected.includes(q.id)}
                           onCheckedChange={() => toggleQuestion(q.id)}
-                          className="mt-0.5 border-muted-foreground data-[state=checked]:bg-accent data-[state=checked]:border-accent"
+                          className="mt-0.5 rounded border-muted-foreground/30 data-[state=checked]:bg-primary data-[state=checked]:border-primary"
                         />
                         <label 
                           htmlFor={q.id} 
-                          className="text-xs leading-relaxed text-muted-foreground group-hover:text-foreground cursor-pointer transition-colors"
+                          className="text-[11px] leading-relaxed text-muted-foreground cursor-pointer hover:text-[#1a2b3c] transition-colors"
                         >
                           {q.question}
                         </label>
@@ -115,14 +111,14 @@ export function QuestionSidebar({ onRunCheck }: QuestionSidebarProps) {
         </Accordion>
       </div>
 
-      <div className="p-6 border-t bg-muted/5">
+      <div className="p-5">
         <Button 
-          className="w-full bg-[#10b981] hover:bg-[#059669] text-white shadow-lg h-12 text-sm font-bold rounded-xl transition-all duration-200"
+          className="w-full bg-primary hover:bg-primary/90 text-white shadow-md h-12 text-sm font-bold rounded-full transition-all flex items-center justify-between px-6"
           disabled={selected.length === 0}
           onClick={() => onRunCheck(selected.length)}
         >
-          <CheckCircle2 className="w-5 h-5 mr-2" />
-          Run Compliance Check ({selected.length})
+          <span>Run Compliance Check ({selected.length})</span>
+          <ArrowRight className="w-4 h-4" />
         </Button>
       </div>
     </div>

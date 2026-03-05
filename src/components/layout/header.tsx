@@ -9,19 +9,9 @@ import {
   SelectTrigger, 
   SelectValue 
 } from '@/components/ui/select';
-import { Switch } from '@/components/ui/switch';
-import { Label } from '@/components/ui/label';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
-import { 
-  DropdownMenu, 
-  DropdownMenuContent, 
-  DropdownMenuItem, 
-  DropdownMenuLabel, 
-  DropdownMenuSeparator, 
-  DropdownMenuTrigger 
-} from '@/components/ui/dropdown-menu';
-import { Bell, ChevronDown, UserCircle, ShieldCheck } from 'lucide-react';
-import { Button } from '../ui/button';
+import { ChevronDown } from 'lucide-react';
+import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 
 export function Header() {
@@ -29,26 +19,25 @@ export function Header() {
 
   return (
     <header className={cn(
-      "h-16 border-b bg-white/80 backdrop-blur-md sticky top-0 z-30 flex items-center justify-between px-8 transition-all duration-300",
+      "h-16 border-b bg-white flex items-center justify-between px-6 sticky top-0 z-50 transition-all",
       mode === 'admin' ? "ml-64" : "ml-0"
     )}>
-      <div className="flex items-center gap-6">
-        {mode === 'user' && (
-          <div className="flex items-center gap-3 mr-4">
-            <div className="bg-primary p-1.5 rounded-lg">
-              <ShieldCheck className="text-white w-5 h-5" />
-            </div>
-            <span className="text-xl font-bold tracking-tight text-primary">AptiaOne</span>
+      <div className="flex items-center gap-4">
+        <div className="flex items-center gap-2">
+          <div className="w-8 h-8 bg-primary rounded flex items-center justify-center text-white font-bold text-lg">
+            A
           </div>
-        )}
+          <span className="text-xl font-bold tracking-tight text-[#1a2b3c]">AptiaOne</span>
+        </div>
         
-        <div className="w-72">
+        <div className="ml-4 flex items-center">
           <Select 
             value={selectedProject?.id} 
             onValueChange={(id) => setSelectedProject(projects.find(p => p.id === id) || null)}
           >
-            <SelectTrigger className="w-full bg-muted/30 border-none h-10 font-medium text-sm">
-              <SelectValue placeholder="Select Project / Scheme" />
+            <SelectTrigger className="w-[140px] bg-muted/30 border-none h-8 font-medium text-xs rounded-full gap-2">
+              <div className="w-2 h-2 bg-primary rounded-full" />
+              <SelectValue placeholder="demo" />
             </SelectTrigger>
             <SelectContent>
               {projects.map((p) => (
@@ -59,48 +48,37 @@ export function Header() {
         </div>
       </div>
 
-      <div className="flex items-center gap-8">
-        <div className="flex items-center gap-3 bg-muted/30 px-4 py-1.5 rounded-full border border-border">
-          <Label htmlFor="mode-toggle" className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
-            {mode === 'admin' ? 'Admin Mode' : 'User Mode'}
-          </Label>
-          <Switch 
-            id="mode-toggle" 
-            checked={mode === 'admin'} 
-            onCheckedChange={(checked) => setMode(checked ? 'admin' : 'user')} 
-          />
+      <div className="flex items-center gap-6">
+        <div className="flex p-1 bg-muted/40 rounded-full border border-border/50 h-9">
+          <button 
+            onClick={() => setMode('user')}
+            className={cn(
+              "px-4 text-[11px] font-bold rounded-full transition-all",
+              mode === 'user' ? "bg-white text-primary shadow-sm" : "text-muted-foreground"
+            )}
+          >
+            User
+          </button>
+          <button 
+            onClick={() => setMode('admin')}
+            className={cn(
+              "px-4 text-[11px] font-bold rounded-full transition-all",
+              mode === 'admin' ? "bg-white text-primary shadow-sm" : "text-muted-foreground"
+            )}
+          >
+            Admin
+          </button>
         </div>
 
-        <div className="flex items-center gap-4">
-          <Button variant="ghost" size="icon" className="relative text-muted-foreground hover:bg-muted/50 rounded-full">
-            <Bell className="w-5 h-5" />
-            <span className="absolute top-2.5 right-2.5 w-2 h-2 bg-destructive rounded-full border-2 border-white" />
-          </Button>
-
-          <DropdownMenu>
-            <DropdownMenuTrigger asChild>
-              <Button variant="ghost" className="flex items-center gap-3 px-2 hover:bg-muted/50 rounded-full transition-colors">
-                <Avatar className="w-8 h-8 border shadow-sm">
-                  <AvatarImage src="https://picsum.photos/seed/user/40/40" />
-                  <AvatarFallback><UserCircle className="w-6 h-6" /></AvatarFallback>
-                </Avatar>
-                <div className="text-left hidden sm:block">
-                  <p className="text-sm font-semibold leading-none">James Wilson</p>
-                  <p className="text-[10px] text-muted-foreground uppercase font-bold mt-1">Pension Analyst</p>
-                </div>
-                <ChevronDown className="w-4 h-4 text-muted-foreground" />
-              </Button>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent align="end" className="w-56">
-              <DropdownMenuLabel>My Account</DropdownMenuLabel>
-              <DropdownMenuSeparator />
-              <DropdownMenuItem>Profile Settings</DropdownMenuItem>
-              <DropdownMenuItem>Security</DropdownMenuItem>
-              <DropdownMenuItem>Activity Log</DropdownMenuItem>
-              <DropdownMenuSeparator />
-              <DropdownMenuItem className="text-destructive">Log out</DropdownMenuItem>
-            </DropdownMenuContent>
-          </DropdownMenu>
+        <div className="flex items-center gap-3 pl-4 border-l h-8">
+          <div className="text-right">
+            <p className="text-xs font-bold text-[#1a2b3c]">Sarah M.</p>
+            <p className="text-[9px] text-muted-foreground uppercase font-bold tracking-wider">User Mode</p>
+          </div>
+          <Avatar className="w-9 h-9 border bg-muted shadow-sm">
+            <AvatarImage src="https://picsum.photos/seed/sarah/40/40" />
+            <AvatarFallback>SM</AvatarFallback>
+          </Avatar>
         </div>
       </div>
     </header>
