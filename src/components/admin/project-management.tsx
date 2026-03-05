@@ -212,7 +212,7 @@ export function ProjectManagement() {
               className="rounded-full bg-white shadow-sm border"
               onClick={() => setSelectedProjectId(null)}
             >
-              <ArrowLeft className="w-4 h-4" />
+              <X className="w-4 h-4" />
             </Button>
             <div className="space-y-1">
               <div className="flex items-center gap-3">
@@ -227,7 +227,7 @@ export function ProjectManagement() {
           <div className="flex items-center gap-3">
             <Dialog open={isUploadModalOpen} onOpenChange={setIsUploadModalOpen}>
               <DialogTrigger asChild>
-                <Button variant="outline" className="rounded-full h-12 px-6 font-bold border-primary/20 text-primary bg-white shadow-sm gap-2">
+                <Button variant="outline" className="rounded-full h-12 px-6 font-bold border-primary/20 text-primary bg-white shadow-sm gap-2 transition-all hover:bg-primary/5">
                   <UploadCloud className="w-5 h-5" />
                   Add Documents
                 </Button>
@@ -305,7 +305,7 @@ export function ProjectManagement() {
             </Dialog>
 
             <Button 
-              className="bg-primary hover:bg-primary/90 rounded-full h-12 px-8 font-bold shadow-lg gap-2 text-white"
+              className="bg-primary hover:bg-primary/90 rounded-full h-12 px-8 font-bold shadow-lg gap-2 text-white transition-all transform hover:scale-[1.02] active:scale-[0.98]"
               onClick={handleBuildKB}
               disabled={isProcessing}
             >
@@ -320,89 +320,91 @@ export function ProjectManagement() {
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
-          <div className="space-y-8">
-            <Card className="border-none shadow-sm rounded-3xl overflow-hidden bg-white">
-              <CardHeader className="border-b">
-                <CardTitle className="text-lg">Project Dashboard</CardTitle>
-                <CardDescription>Knowledge Base Summary</CardDescription>
-              </CardHeader>
-              <CardContent className="p-8 space-y-8">
-                <div className="grid grid-cols-2 gap-4">
-                  <div className="p-4 bg-muted/20 rounded-2xl border">
-                    <p className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider mb-1">Documents</p>
-                    <p className="text-2xl font-black">{projectDocs.length}</p>
-                  </div>
-                  <div className="p-4 bg-muted/20 rounded-2xl border">
-                    <p className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider mb-1">Tokens</p>
-                    <p className="text-2xl font-black">{selectedProject.totalTokens}</p>
-                  </div>
+          <Card className="border-none shadow-sm rounded-3xl overflow-hidden bg-white">
+            <CardHeader className="border-b px-8 py-6">
+              <CardTitle className="text-lg font-bold">Project Details</CardTitle>
+              <CardDescription className="text-xs font-medium">Core metadata and knowledge base summary</CardDescription>
+            </CardHeader>
+            <CardContent className="p-8 space-y-8">
+              <div className="grid grid-cols-2 gap-6">
+                <div className="p-5 bg-muted/20 rounded-2xl border border-border/30">
+                  <p className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest mb-1">Total Documents</p>
+                  <p className="text-3xl font-black text-[#1a2b3c]">{projectDocs.length}</p>
                 </div>
-                <div className="space-y-2">
-                  <div className="flex items-center justify-between text-xs">
-                    <span className="text-muted-foreground font-medium">Last Build</span>
-                    <span className="font-bold text-[#1a2b3c]">{selectedProject.lastBuild}</span>
-                  </div>
-                  <div className="flex items-center justify-between text-xs">
-                    <span className="text-muted-foreground font-medium">Pipeline Status</span>
-                    <span className="font-bold text-emerald-600 flex items-center gap-1.5">
-                      <CheckCircle2 className="w-3 h-3" /> Operational
-                    </span>
-                  </div>
+                <div className="p-5 bg-muted/20 rounded-2xl border border-border/30">
+                  <p className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest mb-1">Knowledge Tokens</p>
+                  <p className="text-3xl font-black text-[#1a2b3c]">{selectedProject.totalTokens}</p>
                 </div>
-              </CardContent>
-            </Card>
-          </div>
+              </div>
+              <div className="space-y-4 pt-4 border-t border-border/30">
+                <div className="flex items-center justify-between">
+                  <span className="text-xs font-bold text-muted-foreground uppercase tracking-tight">Last Build Time</span>
+                  <span className="text-xs font-bold text-[#1a2b3c]">{selectedProject.lastBuild}</span>
+                </div>
+                <div className="flex items-center justify-between">
+                  <span className="text-xs font-bold text-muted-foreground uppercase tracking-tight">Indexing Engine</span>
+                  <Badge variant="outline" className="text-[10px] font-bold border-primary/20 text-primary px-2">v2.4-stable</Badge>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
 
-          <div className="space-y-8">
-            <Card className="border-none shadow-sm rounded-3xl overflow-hidden bg-white">
-              <CardHeader className="border-b">
-                <CardTitle className="text-xl">Documents & Ingestion</CardTitle>
-              </CardHeader>
-              <CardContent className="p-0">
-                <Table>
-                  <TableHeader className="bg-muted/10">
-                    <TableRow className="hover:bg-transparent">
-                      <TableHead className="px-8 text-[10px] font-bold uppercase tracking-widest py-5">File Name</TableHead>
-                      <TableHead className="text-[10px] font-bold uppercase tracking-widest">Category</TableHead>
-                      <TableHead className="text-[10px] font-bold uppercase tracking-widest">Status</TableHead>
-                      <TableHead className="px-8 text-right text-[10px] font-bold uppercase tracking-widest">Actions</TableHead>
+          <Card className="border-none shadow-sm rounded-3xl overflow-hidden bg-white">
+            <CardHeader className="border-b px-8 py-6">
+              <CardTitle className="text-lg font-bold">Documents & Ingestion</CardTitle>
+              <CardDescription className="text-xs font-medium">Manage document categories and ingestion status</CardDescription>
+            </CardHeader>
+            <CardContent className="p-0">
+              <Table>
+                <TableHeader className="bg-muted/10">
+                  <TableRow className="hover:bg-transparent">
+                    <TableHead className="px-8 text-[10px] font-bold uppercase tracking-widest py-5">File Name</TableHead>
+                    <TableHead className="text-[10px] font-bold uppercase tracking-widest">Category</TableHead>
+                    <TableHead className="text-[10px] font-bold uppercase tracking-widest">Status</TableHead>
+                    <TableHead className="px-8 text-right text-[10px] font-bold uppercase tracking-widest">Action</TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {projectDocs.length === 0 ? (
+                    <TableRow>
+                      <TableCell colSpan={4} className="text-center py-16 text-muted-foreground text-sm font-medium">
+                        No documents assigned to this project yet.
+                      </TableCell>
                     </TableRow>
-                  </TableHeader>
-                  <TableBody>
-                    {projectDocs.length === 0 ? (
-                      <TableRow>
-                        <TableCell colSpan={4} className="text-center py-12 text-muted-foreground">
-                          No documents uploaded yet.
+                  ) : (
+                    projectDocs.map(doc => (
+                      <TableRow key={doc.id} className="hover:bg-muted/5 group border-b-muted/30">
+                        <TableCell className="px-8 py-4">
+                          <div className="flex items-center gap-3">
+                            <div className="w-8 h-8 rounded-lg bg-primary/5 flex items-center justify-center border border-primary/10">
+                              <FileText className="w-4 h-4 text-primary" />
+                            </div>
+                            <span className="text-sm font-bold text-[#1a2b3c]">{doc.name}</span>
+                          </div>
+                        </TableCell>
+                        <TableCell>
+                          <Badge variant="secondary" className="bg-muted text-muted-foreground border-none text-[9px] font-bold uppercase tracking-widest px-2">
+                            {doc.tag}
+                          </Badge>
+                        </TableCell>
+                        <TableCell>{renderStatusBadge(doc.status)}</TableCell>
+                        <TableCell className="px-8 text-right">
+                          <Button 
+                            variant="ghost" 
+                            size="icon" 
+                            className="h-8 w-8 text-muted-foreground hover:text-destructive rounded-lg transition-colors"
+                            onClick={() => setDocuments(prev => prev.filter(d => d.id !== doc.id))}
+                          >
+                            <Trash2 className="w-4 h-4" />
+                          </Button>
                         </TableCell>
                       </TableRow>
-                    ) : (
-                      projectDocs.map(doc => (
-                        <TableRow key={doc.id} className="hover:bg-muted/5 group border-b-muted/30">
-                          <TableCell className="px-8 py-4 font-bold text-sm text-[#1a2b3c]">{doc.name}</TableCell>
-                          <TableCell>
-                            <Badge variant="outline" className="bg-muted/20 border-none text-[9px] font-bold uppercase tracking-widest px-2">
-                              {doc.tag}
-                            </Badge>
-                          </TableCell>
-                          <TableCell>{renderStatusBadge(doc.status)}</TableCell>
-                          <TableCell className="px-8 text-right">
-                            <Button 
-                              variant="ghost" 
-                              size="icon" 
-                              className="h-8 w-8 text-muted-foreground hover:text-destructive"
-                              onClick={() => setDocuments(prev => prev.filter(d => d.id !== doc.id))}
-                            >
-                              <Trash2 className="w-4 h-4" />
-                            </Button>
-                          </TableCell>
-                        </TableRow>
-                      ))
-                    )}
-                  </TableBody>
-                </Table>
-              </CardContent>
-            </Card>
-          </div>
+                    ))
+                  )}
+                </TableBody>
+              </Table>
+            </CardContent>
+          </Card>
         </div>
       </div>
     );
@@ -421,7 +423,7 @@ export function ProjectManagement() {
         <div className="flex items-center gap-3">
           <Dialog open={isClientModalOpen} onOpenChange={setIsClientModalOpen}>
             <DialogTrigger asChild>
-              <Button variant="outline" className="rounded-full h-12 px-6 font-bold border-primary/20 text-primary bg-white shadow-sm gap-2">
+              <Button variant="outline" className="rounded-full h-12 px-6 font-bold border-primary/20 text-primary bg-white shadow-sm gap-2 transition-all hover:bg-primary/5">
                 <Building2 className="w-5 h-5" />
                 Add New Client
               </Button>
@@ -437,7 +439,7 @@ export function ProjectManagement() {
                     value={newClient.name} 
                     onChange={(e) => setNewClient({ ...newClient, name: e.target.value })} 
                     placeholder="e.g. Acme Pension Holdings" 
-                    className="h-11 rounded-xl"
+                    className="h-11 rounded-xl focus:ring-primary/20"
                   />
                 </div>
                 <div className="space-y-2">
@@ -446,7 +448,7 @@ export function ProjectManagement() {
                     value={newClient.description} 
                     onChange={(e) => setNewClient({ ...newClient, description: e.target.value })} 
                     placeholder="Brief overview of the client organization..." 
-                    className="rounded-xl resize-none h-24"
+                    className="rounded-xl resize-none h-24 focus:ring-primary/20"
                   />
                 </div>
               </div>
@@ -459,7 +461,7 @@ export function ProjectManagement() {
 
           <Dialog open={isProjectModalOpen} onOpenChange={setIsProjectModalOpen}>
             <DialogTrigger asChild>
-              <Button className="bg-primary hover:bg-primary/90 rounded-full h-12 px-8 font-bold shadow-lg gap-2 text-white">
+              <Button className="bg-primary hover:bg-primary/90 rounded-full h-12 px-8 font-bold shadow-lg gap-2 text-white transition-all transform hover:scale-[1.02] active:scale-[0.98]">
                 <Plus className="w-5 h-5" />
                 New Project
               </Button>
@@ -475,7 +477,7 @@ export function ProjectManagement() {
                     value={newProject.name} 
                     onChange={(e) => setNewProject({ ...newProject, name: e.target.value })} 
                     placeholder="e.g. 2024 Compliance Review" 
-                    className="h-11 rounded-xl"
+                    className="h-11 rounded-xl focus:ring-primary/20"
                   />
                 </div>
                 <div className="space-y-4">
@@ -507,7 +509,7 @@ export function ProjectManagement() {
                       value={newProject.schemeName} 
                       onChange={(e) => setNewProject({ ...newProject, schemeName: e.target.value })} 
                       placeholder="e.g. Alpha Trust" 
-                      className="h-11 rounded-xl"
+                      className="h-11 rounded-xl focus:ring-primary/20"
                     />
                   </div>
                   <div className="space-y-2">
@@ -536,14 +538,14 @@ export function ProjectManagement() {
 
       <Tabs defaultValue="projects" onValueChange={setActiveTab} className="space-y-6">
         <TabsList className="bg-white p-1 rounded-2xl shadow-sm border h-12">
-          <TabsTrigger value="clients" className="rounded-xl px-8 font-bold text-xs uppercase tracking-tight data-[state=active]:bg-primary data-[state=active]:text-white">Clients</TabsTrigger>
-          <TabsTrigger value="projects" className="rounded-xl px-8 font-bold text-xs uppercase tracking-tight data-[state=active]:bg-primary data-[state=active]:text-white">Active Projects</TabsTrigger>
+          <TabsTrigger value="clients" className="rounded-xl px-8 font-bold text-xs uppercase tracking-tight data-[state=active]:bg-primary data-[state=active]:text-white transition-all">Clients</TabsTrigger>
+          <TabsTrigger value="projects" className="rounded-xl px-8 font-bold text-xs uppercase tracking-tight data-[state=active]:bg-primary data-[state=active]:text-white transition-all">Active Projects</TabsTrigger>
         </TabsList>
 
         <TabsContent value="clients" className="space-y-6">
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             {clients.map(client => (
-              <Card key={client.id} className="border-none shadow-sm rounded-3xl overflow-hidden group hover:shadow-md transition-all bg-white">
+              <Card key={client.id} className="border-none shadow-sm rounded-3xl overflow-hidden group hover:shadow-md transition-all bg-white hover:translate-y-[-2px]">
                 <CardHeader className="pb-4">
                   <div className="flex items-center justify-between">
                     <div className="w-12 h-12 bg-primary/10 rounded-2xl flex items-center justify-center">
@@ -553,13 +555,13 @@ export function ProjectManagement() {
                       {client.projectCount} Projects
                     </Badge>
                   </div>
-                  <CardTitle className="text-xl mt-4">{client.name}</CardTitle>
-                  <CardDescription className="line-clamp-2">{client.description}</CardDescription>
+                  <CardTitle className="text-xl mt-4 font-bold text-[#1a2b3c]">{client.name}</CardTitle>
+                  <CardDescription className="line-clamp-2 text-xs font-medium">{client.description}</CardDescription>
                 </CardHeader>
                 <CardContent className="pt-0 pb-6 flex justify-end">
                   <Button 
                     variant="ghost" 
-                    className="text-primary font-bold text-xs gap-2 hover:bg-primary/5"
+                    className="text-primary font-bold text-xs gap-2 hover:bg-primary/5 rounded-xl transition-all"
                     onClick={() => {
                       setProjectSearch(client.name);
                       setActiveTab('projects');
@@ -584,7 +586,7 @@ export function ProjectManagement() {
                     placeholder="Search projects..." 
                     value={projectSearch}
                     onChange={(e) => setProjectSearch(e.target.value)}
-                    className="pl-10 h-10 rounded-xl bg-muted/30 border-none text-xs" 
+                    className="pl-10 h-10 rounded-xl bg-muted/30 border-none text-xs focus:ring-primary/20" 
                   />
                 </div>
                 <div className="flex items-center gap-2">
@@ -605,11 +607,11 @@ export function ProjectManagement() {
                 </TableHeader>
                 <TableBody>
                   {filteredProjects.map(project => (
-                    <TableRow key={project.id} className="hover:bg-muted/5 group border-b-muted/30">
+                    <TableRow key={project.id} className="hover:bg-muted/5 group border-b-muted/30 transition-colors">
                       <TableCell className="px-8 py-5">
                         <div className="flex items-center gap-3">
-                          <div className="w-9 h-9 rounded-xl bg-primary/5 flex items-center justify-center border border-primary/10">
-                            <Layers className="w-4.5 h-4.5 text-primary" />
+                          <div className="w-10 h-10 rounded-xl bg-primary/5 flex items-center justify-center border border-primary/10 transition-colors group-hover:bg-primary/10">
+                            <Layers className="w-5 h-5 text-primary" />
                           </div>
                           <div>
                             <p className="text-sm font-bold text-[#1a2b3c]">{project.name}</p>
@@ -620,7 +622,7 @@ export function ProjectManagement() {
                       <TableCell>
                         <div className="flex flex-wrap gap-1">
                           {project.clientIds.map(cid => (
-                            <Badge key={cid} variant="outline" className="text-[10px] font-medium border-muted-foreground/10">
+                            <Badge key={cid} variant="outline" className="text-[10px] font-medium border-muted-foreground/10 bg-muted/5">
                               {clients.find(c => c.id === cid)?.name || 'Unknown'}
                             </Badge>
                           ))}

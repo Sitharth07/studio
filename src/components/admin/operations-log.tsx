@@ -1,4 +1,3 @@
-
 "use client";
 
 import React from 'react';
@@ -29,7 +28,7 @@ export function OperationsLog() {
             </h1>
             <p className="text-muted-foreground font-medium">Full traceability for compliance and AI-human interaction.</p>
           </div>
-          <Button variant="outline" className="rounded-full font-bold border-primary/20 text-primary bg-white h-11 px-6 shadow-sm gap-2">
+          <Button variant="outline" className="rounded-full font-bold border-primary/20 text-primary bg-white h-11 px-6 shadow-sm gap-2 transition-all hover:bg-primary/5">
             <Download className="w-4 h-4" />
             Export Audit Trail
           </Button>
@@ -40,10 +39,10 @@ export function OperationsLog() {
             <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
               <div className="relative flex-1 max-w-md">
                 <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
-                <Input placeholder="Search logs by user, question, or content..." className="pl-11 bg-muted/30 border-none rounded-xl h-11" />
+                <Input placeholder="Search logs by user, question, or content..." className="pl-11 bg-muted/30 border-none rounded-xl h-11 focus:ring-primary/20" />
               </div>
               <div className="flex items-center gap-3">
-                <Button variant="ghost" size="sm" className="font-bold text-xs gap-2">
+                <Button variant="ghost" size="sm" className="font-bold text-xs gap-2 rounded-xl">
                   <Filter className="w-3.5 h-3.5" />
                   Filter
                 </Button>
@@ -58,7 +57,7 @@ export function OperationsLog() {
             <Table>
               <TableHeader className="bg-muted/10">
                 <TableRow className="hover:bg-transparent">
-                  <TableHead className="px-8 font-bold text-[10px] uppercase tracking-widest">Timestamp</TableHead>
+                  <TableHead className="px-8 font-bold text-[10px] uppercase tracking-widest py-6">Timestamp</TableHead>
                   <TableHead className="font-bold text-[10px] uppercase tracking-widest">User</TableHead>
                   <TableHead className="font-bold text-[10px] uppercase tracking-widest">Action</TableHead>
                   <TableHead className="font-bold text-[10px] uppercase tracking-widest">Question Asked</TableHead>
@@ -77,24 +76,24 @@ export function OperationsLog() {
                       {log.user}
                     </TableCell>
                     <TableCell>
-                      <Badge variant="outline" className="text-[9px] font-bold uppercase tracking-widest bg-muted/50 border-none">
+                      <Badge variant="secondary" className="text-[9px] font-bold uppercase tracking-widest bg-muted/50 border-none px-2">
                         {log.actionType}
                       </Badge>
                     </TableCell>
                     <TableCell className="text-[12px] font-semibold text-[#1a2b3c]">
                       {log.questionAsked}
                     </TableCell>
-                    <TableCell className="text-[12px] text-muted-foreground italic">
+                    <TableCell className="text-[12px] text-muted-foreground italic font-serif">
                       "{log.aiAnswer}"
                     </TableCell>
                     <TableCell>
                       {log.humanEdit ? (
                         <div className="flex items-center gap-2">
-                          <span className="text-[10px] font-bold text-red-400 line-through">{log.aiAnswer}</span>
+                          <span className="text-[10px] font-bold text-red-400/60 line-through">{log.aiAnswer}</span>
                           <span className="text-[12px] font-bold text-primary">{log.humanEdit}</span>
                         </div>
                       ) : (
-                        <span className="text-[11px] text-muted-foreground/40">—</span>
+                        <span className="text-[11px] text-muted-foreground/30">—</span>
                       )}
                     </TableCell>
                     <TableCell className="px-8 text-right">
