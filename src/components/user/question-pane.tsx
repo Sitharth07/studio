@@ -11,7 +11,7 @@ import {
   AccordionItem, 
   AccordionTrigger 
 } from '@/components/ui/accordion';
-import { Search, ListFilter, ArrowRight, X } from 'lucide-react';
+import { Search, ListFilter, ArrowRight } from 'lucide-react';
 import { COMPLIANCE_QUESTIONS } from '@/lib/mock-data';
 import { Badge } from '@/components/ui/badge';
 import { useApp } from '@/lib/store';
@@ -54,7 +54,7 @@ export function QuestionPane() {
   };
 
   return (
-    <div className="w-[340px] border-r bg-white h-full flex flex-col shadow-none z-10 transition-all duration-300 shrink-0">
+    <div className="w-[340px] border-r bg-white h-full flex flex-col shadow-none z-10 transition-all duration-300 shrink-0 overflow-hidden">
       <div className="p-6 border-b space-y-5">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2 font-bold text-[#1a2b3c] text-sm uppercase tracking-wider">
