@@ -29,15 +29,15 @@ export default function Home() {
 
   return (
     <div className="min-h-screen bg-background">
-      <NavSidebar />
+      {mode === 'admin' && <NavSidebar />}
       <Header />
       
       <main className="relative">
         {mode === 'user' ? (
-          <>
+          <div className="flex">
             <QuestionSidebar onRunCheck={handleRunCheck} />
             <AnalysisWorkspace isRunning={isAnalysisRunning} />
-          </>
+          </div>
         ) : (
           <PromptTuning />
         )}
