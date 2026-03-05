@@ -8,9 +8,7 @@ export type AppView =
   | 'reports' 
   | 'projects' 
   | 'tuning' 
-  | 'operations' 
-  | 'team' 
-  | 'status';
+  | 'operations';
 
 export type UserRole = 'user' | 'admin' | null;
 
@@ -71,7 +69,7 @@ const AppContext = createContext<AppState | undefined>(undefined);
 export const AppProvider = ({ children }: { children: ReactNode }) => {
   const [isAuthenticated, setIsAuthenticated] = useState(false);
   const [userRole, setUserRole] = useState<UserRole>(null);
-  const [activeView, setActiveView] = useState('compliance');
+  const [activeView, setActiveView] = useState('compliance' as AppView);
   const [isAdminConsoleOpen, setIsAdminConsoleOpen] = useState(false);
   const [isPaneCOpen, setIsPaneCOpen] = useState(false);
   const [selectedCitation, setSelectedCitation] = useState<{ docName: string; page: number; text: string } | null>(null);

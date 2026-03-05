@@ -18,6 +18,7 @@ import {
   Search, 
   Edit3,
   Trash2,
+  Settings2
 } from 'lucide-react';
 import { EXTRACTION_FIELDS, ExtractionField } from '@/lib/mock-data';
 import { 
@@ -43,11 +44,14 @@ export function PromptTuning() {
   });
 
   return (
-    <div className="ml-[240px] p-10 bg-[#f4f7f9] min-h-[calc(100vh-64px)]">
+    <div className="p-10 bg-[#f4f7f9] min-h-[calc(100vh-64px)] w-full space-y-8 animate-in fade-in duration-300">
       <div className="max-w-7xl mx-auto space-y-8">
         <div className="flex items-end justify-between">
           <div className="space-y-1">
-            <h1 className="text-3xl font-bold text-[#1a2b3c]">Prompt Tuning</h1>
+            <h1 className="text-3xl font-bold text-[#1a2b3c] flex items-center gap-3">
+              <Settings2 className="w-8 h-8 text-primary" />
+              Prompt Tuning
+            </h1>
             <p className="text-sm text-muted-foreground font-medium">Manage extraction fields and compliance questions used for document analysis.</p>
           </div>
 

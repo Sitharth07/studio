@@ -8,8 +8,6 @@ import {
   FolderKanban, 
   Settings2, 
   History, 
-  Users2, 
-  Activity,
   ChevronRight,
 } from 'lucide-react';
 import { useApp, AppView } from '@/lib/store';
@@ -27,8 +25,6 @@ export function NavSidebar() {
     { id: 'projects', name: 'Projects & Ingestion', icon: FolderKanban },
     { id: 'tuning', name: 'Schema Tuning', icon: Settings2 },
     { id: 'operations', name: 'Operations Log', icon: History },
-    { id: 'team', name: 'Team Management', icon: Users2 },
-    { id: 'status', name: 'System Status', icon: Activity },
   ];
 
   return (

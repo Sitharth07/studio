@@ -22,10 +22,6 @@ export function AdminViewSwitcher() {
       return <PromptTuning />;
     case 'operations':
       return <OperationsLog />;
-    case 'team':
-      return <div className="p-10"><h1 className="text-3xl font-bold text-[#1a2b3c]">Team Management</h1><p className="text-muted-foreground mt-2 font-medium">Manage corporate roles and permissions.</p></div>;
-    case 'status':
-      return <div className="p-10"><h1 className="text-3xl font-bold text-[#1a2b3c]">System Status</h1><p className="text-muted-foreground mt-2 font-medium">Real-time health of AI extraction engines.</p></div>;
     default:
       return <ProjectManagement />;
   }
