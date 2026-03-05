@@ -13,6 +13,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { cn } from '@/lib/utils';
+import { AptiaLogo } from '@/components/ui/aptia-logo';
 
 export function Header() {
   const { 
@@ -38,12 +39,8 @@ export function Header() {
   return (
     <header className="h-16 border-b bg-white flex items-center justify-between px-6 sticky top-0 z-50 shadow-sm transition-all">
       <div className="flex items-center gap-6 flex-1">
-        <div className="flex items-center gap-3">
-          <div className="w-8 h-8 bg-primary rounded-md flex items-center justify-center text-white font-bold text-xl select-none">
-            A
-          </div>
-          <span className="text-xl font-bold tracking-tight text-[#1a2b3c]">Aptia</span>
-        </div>
+        <AptiaLogo size="sm" showText={false} className="p-1 rounded-lg" />
+        <span className="text-xl font-bold tracking-tight text-[#1a2b3c] -ml-4">Aptia</span>
 
         {/* Project Selector - Only visible in Workspace Mode */}
         {!isAdminConsoleOpen && (

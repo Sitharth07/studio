@@ -7,6 +7,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Lock, AlertCircle } from 'lucide-react';
 import { useApp } from '@/lib/store';
+import { AptiaLogo } from '@/components/ui/aptia-logo';
 
 export function LoginScreen() {
   const { setIsAuthenticated, setUserRole, setActiveView } = useApp();
@@ -34,14 +35,11 @@ export function LoginScreen() {
   return (
     <div className="min-h-screen w-full flex items-center justify-center bg-[#f4f7f9] p-4 font-body">
       <Card className="w-full max-w-md border-none shadow-2xl rounded-2xl overflow-hidden bg-white">
-        <div className="bg-primary h-1.5 w-full" />
+        <div className="bg-[#1a2b3c] h-1.5 w-full" />
         <CardHeader className="space-y-4 pt-10 pb-8 text-center">
-          <div className="mx-auto w-16 h-16 bg-primary/10 rounded-2xl flex items-center justify-center text-primary font-bold text-5xl select-none">
-            A
-          </div>
+          <AptiaLogo size="lg" className="mx-auto" />
           <div className="space-y-1">
-            <CardTitle className="text-3xl font-bold tracking-tight text-[#1a2b3c]">Aptia</CardTitle>
-            <CardDescription className="text-sm text-muted-foreground font-medium">Compliance Intelligence Platform</CardDescription>
+            <CardDescription className="text-sm text-muted-foreground font-medium uppercase tracking-widest pt-2">Compliance Intelligence Platform</CardDescription>
           </div>
         </CardHeader>
         <CardContent className="px-10 pb-10 space-y-6">
@@ -80,7 +78,7 @@ export function LoginScreen() {
 
             <Button 
               type="submit"
-              className="w-full h-12 bg-primary hover:bg-primary/90 text-white rounded-full font-bold shadow-md transition-all flex items-center justify-center gap-2 mt-2"
+              className="w-full h-12 bg-[#1a2b3c] hover:bg-[#1a2b3c]/90 text-white rounded-full font-bold shadow-md transition-all flex items-center justify-center gap-2 mt-2"
             >
               <Lock className="w-4 h-4" />
               Sign in with Single Sign-On
