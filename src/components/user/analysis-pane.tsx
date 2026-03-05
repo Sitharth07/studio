@@ -18,7 +18,9 @@ import {
   ThumbsUp,
   MessageSquare,
   AlertTriangle,
-  History
+  History,
+  ShieldCheck,
+  Search
 } from 'lucide-react';
 import { useApp } from '@/lib/store';
 import { cn } from '@/lib/utils';
@@ -30,7 +32,7 @@ import {
 } from "@/components/ui/tooltip";
 
 export function AnalysisPane() {
-  const { setIsPaneCOpen, setSelectedCitation, isPaneCOpen, userRole } = useApp();
+  const { setIsPaneCOpen, setSelectedCitation, isPaneCOpen, userRole, hasResults, setHasResults } = useApp();
   const [customQuery, setCustomQuery] = useState('');
 
   const handleCitationClick = () => {
@@ -42,13 +44,75 @@ export function AnalysisPane() {
     setIsPaneCOpen(true);
   };
 
+  const handleRunCustomQuery = () => {
+    if (customQuery.trim()) {
+      setHasResults(true);
+    }
+  };
+
+  if (!hasResults) {
+    return (
+      <div className="flex-1 flex flex-col items-center justify-center h-full bg-[#f4f7f9] p-10 text-center animate-in fade-in duration-700">
+        <div className="w-24 h-24 bg-primary/10 rounded-[2.5rem] flex items-center justify-center mb-8 shadow-inner shadow-primary/5">
+          <ShieldCheck className="w-12 h-12 text-primary" />
+        </div>
+        <h2 className="text-3xl font-black text-[#1a2b3c] mb-4 tracking-tight">Ready for Analysis</h2>
+        <p className="text-muted-foreground font-medium max-w-md leading-relaxed mb-10">
+          Select questions from the library on the left or type a custom query below to start the compliance check.
+        </p>
+        
+        <div className="w-full max-w-xl relative group">
+          <Input 
+            className="pl-12 pr-16 py-8 bg-white border-none shadow-2xl rounded-3xl text-sm placeholder:text-muted-foreground/50 transition-all focus:ring-2 focus:ring-primary/20 h-16"
+            placeholder="Ask a custom compliance question..."
+            value={customQuery}
+            onChange={(e) => setCustomQuery(e.target.value)}
+            onKeyDown={(e) => e.key === 'Enter' && handleRunCustomQuery()}
+          />
+          <Search className="absolute left-5 top-1/2 -translate-y-1/2 w-5 h-5 text-muted-foreground/40" />
+          <Button 
+            className="absolute right-3 top-1/2 -translate-y-1/2 h-11 w-11 p-0 rounded-2xl bg-primary hover:bg-primary/90 text-white shadow-lg transition-all"
+            disabled={!customQuery.trim()}
+            onClick={handleRunCustomQuery}
+          >
+            <ArrowRight className="w-5 h-5" />
+          </Button>
+        </div>
+
+        <div className="mt-20 grid grid-cols-3 gap-8 max-w-3xl w-full">
+          <div className="p-6 bg-white rounded-3xl shadow-sm border border-border/40 text-left">
+            <div className="w-10 h-10 bg-emerald-100 rounded-xl flex items-center justify-center mb-4">
+              <CheckCircle2 className="w-5 h-5 text-emerald-600" />
+            </div>
+            <p className="text-xs font-bold text-[#1a2b3c] mb-1">High Precision</p>
+            <p className="text-[10px] text-muted-foreground leading-normal">Optimized extraction from trust deeds and technical rules.</p>
+          </div>
+          <div className="p-6 bg-white rounded-3xl shadow-sm border border-border/40 text-left">
+            <div className="w-10 h-10 bg-primary/10 rounded-xl flex items-center justify-center mb-4">
+              <ExternalLink className="w-5 h-5 text-primary" />
+            </div>
+            <p className="text-xs font-bold text-[#1a2b3c] mb-1">Direct Citations</p>
+            <p className="text-[10px] text-muted-foreground leading-normal">Every answer is backed by verifiable document source text.</p>
+          </div>
+          <div className="p-6 bg-white rounded-3xl shadow-sm border border-border/40 text-left">
+            <div className="w-10 h-10 bg-orange-100 rounded-xl flex items-center justify-center mb-4">
+              <AlertCircle className="w-5 h-5 text-orange-600" />
+            </div>
+            <p className="text-xs font-bold text-[#1a2b3c] mb-1">Risk Detection</p>
+            <p className="text-[10px] text-muted-foreground leading-normal">Automatic flagging of non-standard responses for review.</p>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
   return (
-    <div className="flex-1 flex flex-col h-full bg-[#f4f7f9] relative transition-all duration-300">
-      <ScrollArea className="flex-1 px-10 py-10">
-        <div className="max-w-4xl mx-auto space-y-10 pb-40">
+    <div className="flex-1 flex flex-col h-full bg-[#f4f7f9] relative overflow-hidden">
+      <ScrollArea className="flex-1 h-full">
+        <div className="max-w-4xl mx-auto space-y-10 px-10 py-10 pb-40">
           
           {/* Answer Card 1: Standard Response */}
-          <Card className="border-none shadow-sm rounded-3xl bg-white overflow-hidden p-0 group hover:shadow-md transition-all">
+          <Card className="border-none shadow-sm rounded-3xl bg-white overflow-hidden p-0 group hover:shadow-md transition-all animate-in slide-in-from-bottom-4 duration-500">
             <div className="px-8 py-6 space-y-6">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-3">
@@ -122,7 +186,7 @@ export function AnalysisPane() {
           </Card>
 
           {/* Answer Card 2: Human Review Required */}
-          <Card className="border-none shadow-sm rounded-3xl bg-white overflow-hidden p-0 group hover:shadow-md transition-all">
+          <Card className="border-none shadow-sm rounded-3xl bg-white overflow-hidden p-0 group hover:shadow-md transition-all animate-in slide-in-from-bottom-4 delay-150 duration-500">
             <div className="bg-orange-500 px-8 py-2.5 flex items-center gap-2">
               <AlertCircle className="w-4 h-4 text-white" />
               <p className="text-[10px] font-bold text-white uppercase tracking-widest">Non-Standard Response: Human Review Required</p>
@@ -179,21 +243,20 @@ export function AnalysisPane() {
       )}>
         <div className="relative group">
           <Input 
-            className="pl-8 pr-16 py-8 bg-white border-none shadow-2xl rounded-3xl text-sm placeholder:text-muted-foreground/50 transition-all focus:ring-2 focus:ring-primary/20"
+            className="pl-8 pr-16 py-8 bg-white border-none shadow-2xl rounded-3xl text-sm placeholder:text-muted-foreground/50 transition-all focus:ring-2 focus:ring-primary/20 h-16"
             placeholder={userRole === 'admin' ? "Admin: Query the scheme knowledge base..." : "Ask a custom compliance question..."}
             value={customQuery}
             onChange={(e) => setCustomQuery(e.target.value)}
+            onKeyDown={(e) => e.key === 'Enter' && handleRunCustomQuery()}
           />
           <Button 
             className="absolute right-4 top-1/2 -translate-y-1/2 h-11 w-11 p-0 rounded-2xl bg-primary hover:bg-primary/90 text-white shadow-lg transition-all"
             disabled={!customQuery.trim()}
+            onClick={handleRunCustomQuery}
           >
             <ArrowRight className="w-5 h-5" />
           </Button>
         </div>
-        <p className="text-center text-[10px] text-muted-foreground mt-3 font-medium uppercase tracking-widest opacity-60">
-          AptiaOne extraction engine is optimized for Trust Deeds and factor booklets
-        </p>
       </div>
     </div>
   );

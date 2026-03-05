@@ -39,8 +39,8 @@ export function ProjectManagement() {
   };
 
   return (
-    <div className="ml-[260px] p-10 bg-[#f4f7f9] min-h-[calc(100vh-64px)]">
-      <div className="max-w-6xl mx-auto space-y-8">
+    <div className="p-10 bg-[#f4f7f9] min-h-[calc(100vh-64px)] w-full">
+      <div className="max-w-full mx-auto space-y-8">
         <div className="flex items-center justify-between">
           <div className="space-y-1">
             <h1 className="text-3xl font-bold text-[#1a2b3c] flex items-center gap-3">
@@ -63,18 +63,19 @@ export function ProjectManagement() {
           </Button>
         </div>
 
-        <Tabs defaultValue="overview" className="space-y-6">
+        <Tabs defaultValue="overview" className="space-y-6 w-full">
           <TabsList className="bg-white p-1 rounded-2xl shadow-sm border h-12">
             <TabsTrigger value="overview" className="rounded-xl px-8 font-bold text-xs uppercase tracking-tight">Scheme Overview</TabsTrigger>
             <TabsTrigger value="documents" className="rounded-xl px-8 font-bold text-xs uppercase tracking-tight">Documents & Ingestion</TabsTrigger>
             <TabsTrigger value="settings" className="rounded-xl px-8 font-bold text-xs uppercase tracking-tight">Client Settings</TabsTrigger>
           </TabsList>
 
-          <TabsContent value="overview" className="space-y-8">
-            <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-              <Card className="lg:col-span-1 border-none shadow-sm rounded-3xl overflow-hidden">
+          <TabsContent value="overview" className="space-y-8 w-full">
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 w-full">
+              <Card className="border-none shadow-sm rounded-3xl overflow-hidden h-full">
                 <CardHeader className="bg-white border-b pb-6">
                   <CardTitle className="text-lg">Project Details</CardTitle>
+                  <CardDescription>Basic configuration for the selected scheme.</CardDescription>
                 </CardHeader>
                 <CardContent className="p-8 space-y-6 bg-white">
                   <div className="space-y-2">
@@ -98,27 +99,37 @@ export function ProjectManagement() {
                       </SelectContent>
                     </Select>
                   </div>
-                  <Button variant="outline" className="w-full h-11 rounded-xl font-bold border-primary/20 text-primary">
+                  <Button variant="outline" className="w-full h-11 rounded-xl font-bold border-primary/20 text-primary mt-4">
                     Update Configuration
                   </Button>
                 </CardContent>
               </Card>
 
-              <Card className="lg:col-span-2 border-none shadow-sm rounded-3xl overflow-hidden bg-white p-8">
+              <Card className="border-none shadow-sm rounded-3xl overflow-hidden bg-white p-8 h-full">
                 <div className="flex flex-col h-full justify-between space-y-8">
                   <div className="space-y-2">
                     <h3 className="text-xl font-bold">Extraction Health</h3>
-                    <p className="text-sm text-muted-foreground">Overview of the current project's parsed data integrity.</p>
+                    <p className="text-sm text-muted-foreground">Overview of the current project's parsed data integrity and indexing status.</p>
                   </div>
                   
-                  <div className="grid grid-cols-2 gap-4">
-                    <div className="p-6 bg-primary/5 rounded-2xl border border-primary/10">
-                      <p className="text-[10px] font-bold text-primary uppercase tracking-widest mb-1">Source Files</p>
-                      <p className="text-3xl font-black">{documents.length}</p>
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div className="p-8 bg-primary/5 rounded-3xl border border-primary/10 flex flex-col justify-center">
+                      <p className="text-[10px] font-bold text-primary uppercase tracking-widest mb-2">Source Files</p>
+                      <p className="text-4xl font-black">{documents.length}</p>
+                      <p className="text-[10px] text-muted-foreground mt-2 font-medium italic">Verified & Processed</p>
                     </div>
-                    <div className="p-6 bg-emerald-50 rounded-2xl border border-emerald-100">
-                      <p className="text-[10px] font-bold text-emerald-600 uppercase tracking-widest mb-1">Knowledge Tokens</p>
-                      <p className="text-3xl font-black text-emerald-700">145k</p>
+                    <div className="p-8 bg-emerald-50 rounded-3xl border border-emerald-100 flex flex-col justify-center">
+                      <p className="text-[10px] font-bold text-emerald-600 uppercase tracking-widest mb-2">Knowledge Tokens</p>
+                      <p className="text-4xl font-black text-emerald-700">145k</p>
+                      <p className="text-[10px] text-emerald-600/60 mt-2 font-medium italic">+12% from last build</p>
+                    </div>
+                  </div>
+
+                  <div className="pt-4 space-y-3">
+                    <p className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest">Pipeline Status</p>
+                    <div className="flex items-center gap-4 text-xs font-bold text-emerald-600 bg-emerald-50/50 p-4 rounded-2xl border border-emerald-100">
+                      <div className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
+                      All systems operational. Vector embeddings updated 2h ago.
                     </div>
                   </div>
                 </div>

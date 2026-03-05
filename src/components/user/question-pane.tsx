@@ -15,8 +15,10 @@ import {
 import { Search, ListFilter, ArrowRight, X } from 'lucide-react';
 import { COMPLIANCE_QUESTIONS } from '@/lib/mock-data';
 import { Badge } from '@/components/ui/badge';
+import { useApp } from '@/lib/store';
 
 export function QuestionPane() {
+  const { setHasResults } = useApp();
   const [search, setSearch] = useState('');
   const [selected, setSelected] = useState<string[]>([]);
 
@@ -36,8 +38,12 @@ export function QuestionPane() {
     );
   };
 
+  const handleRunExtraction = () => {
+    setHasResults(true);
+  };
+
   return (
-    <div className="w-[340px] border-r bg-white h-full flex flex-col shadow-none z-10 transition-all duration-300">
+    <div className="w-[340px] border-r bg-white h-full flex flex-col shadow-none z-10 transition-all duration-300 shrink-0">
       <div className="p-6 border-b space-y-5">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2 font-bold text-[#1a2b3c] text-sm uppercase tracking-wider">
@@ -112,6 +118,7 @@ export function QuestionPane() {
         <Button 
           className="w-full bg-primary hover:bg-primary/90 text-white shadow-xl h-14 text-sm font-bold rounded-full transition-all flex items-center justify-between px-8 group"
           disabled={selected.length === 0}
+          onClick={handleRunExtraction}
         >
           <span>Run Extraction ({selected.length})</span>
           <ArrowRight className="w-5 h-5 transition-transform group-hover:translate-x-1" />

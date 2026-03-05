@@ -47,6 +47,8 @@ interface AppState {
   setIsPaneCOpen: (val: boolean) => void;
   selectedCitation: { docName: string; page: number; text: string } | null;
   setSelectedCitation: (val: { docName: string; page: number; text: string } | null) => void;
+  hasResults: boolean;
+  setHasResults: (val: boolean) => void;
 }
 
 const AppContext = createContext<AppState | undefined>(undefined);
@@ -58,6 +60,7 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
   const [isAdminConsoleOpen, setIsAdminConsoleOpen] = useState(false);
   const [isPaneCOpen, setIsPaneCOpen] = useState(false);
   const [selectedCitation, setSelectedCitation] = useState<{ docName: string; page: number; text: string } | null>(null);
+  const [hasResults, setHasResults] = useState(false);
   
   const projects: Project[] = [
     { id: '1', name: 'Global Pension Plan', clientName: 'Scheme A', schemeType: 'DB' },
@@ -82,7 +85,8 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
       projects,
       documents, setDocuments,
       isPaneCOpen, setIsPaneCOpen,
-      selectedCitation, setSelectedCitation
+      selectedCitation, setSelectedCitation,
+      hasResults, setHasResults
     }}>
       {children}
     </AppContext.Provider>
