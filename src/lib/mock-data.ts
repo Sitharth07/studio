@@ -15,144 +15,463 @@ export interface ExtractionField extends ComplianceQuestion {
 
 export const COMPLIANCE_QUESTIONS: ComplianceQuestion[] = [
   // Scheme Information
-  { id: 'si1', category: 'Scheme Information', question: 'Scheme Type', predefinedOptions: ['DB', 'DC', 'Hybrid'] },
-  { id: 'si2', category: 'Scheme Information', question: 'Scheme Status', predefinedOptions: ['Open', 'Closed', 'PUP'] },
-  { id: 'si3', category: 'Scheme Information', question: 'If PUP with Salary Link, how do we determine the group of members where the Salary Link still applies' },
-  { id: 'si4', category: 'Scheme Information', question: 'Contracted Out?', predefinedOptions: ['Yes', 'No'] },
-  { id: 'si5', category: 'Scheme Information', question: 'Date Accrual Ceased' },
+  { 
+    id: 'si5', 
+    category: 'SCHEME INFORMATION', 
+    question: 'Date Accrual Ceased',
+    handlingLogic: "Locate definitions related to the cessation of benefit accrual or the freezing of the Final Salary section. Extract the specific calendar date associated with the 'Freezing Date' or similar term."
+  },
 
   // Definitions
-  { id: 'def1', category: 'Definitions', question: 'Normal Retirement Age', predefinedOptions: ['60', '65', 'State Pension Age'] },
-  { id: 'def2', category: 'Definitions', question: 'Normal Retirement Age Before Equalisation: Males', predefinedOptions: ['60', '65'] },
-  { id: 'def3', category: 'Definitions', question: 'Normal Retirement Age Before Equalisation: Females', predefinedOptions: ['60', '65'] },
-  { id: 'def4', category: 'Definitions', question: 'Minimum Retirement Age', predefinedOptions: ['50', '55', '57'] },
-  { id: 'def5', category: 'Definitions', question: 'Normal Pension Age' },
-  { id: 'def6', category: 'Definitions', question: 'Protected Pension Age' },
-  { id: 'def7', category: 'Definitions', question: 'Pensionable Service' },
-  { id: 'def8', category: 'Definitions', question: 'Scheme/Company Service' },
-  { id: 'def9', category: 'Definitions', question: 'Pensionable Salary' },
-  { id: 'def10', category: 'Definitions', question: 'Final Pensionable Salary' },
-
-  // Equalisation
-  { id: 'eq1', category: 'Equalisation', question: 'Have Benefits been Equalised?', predefinedOptions: ['Yes', 'No', 'Partial'] },
-  { id: 'eq2', category: 'Equalisation', question: 'Equalisation Date' },
-  { id: 'eq3', category: 'Equalisation', question: 'How are equalised benefits treated?' },
-  { id: 'eq4', category: 'Equalisation', question: 'Pre Barber NRA (Male)' },
-  { id: 'eq5', category: 'Equalisation', question: 'Pre Barber NRA (Female)' },
-  { id: 'eq6', category: 'Equalisation', question: 'Barber NRA (Male)' },
-  { id: 'eq7', category: 'Equalisation', question: 'Barber NRA (Female)' },
-  { id: 'eq8', category: 'Equalisation', question: 'Post Barber NRA (Male)' },
-  { id: 'eq9', category: 'Equalisation', question: 'Post Barber NRA (Female)' },
-
-  // Contracting Out
-  { id: 'co1', category: 'Contracting Out', question: 'Date Scheme contracted in' },
-  { id: 'co2', category: 'Contracting Out', question: 'Method of contracting in at 06/04/2016' },
-  { id: 'co3', category: 'Contracting Out', question: 'GMP Inequality' },
-  { id: 'co4', category: 'Contracting Out', question: 'Has the Scheme chosen to convert GMP benefits at retirement?', predefinedOptions: ['Yes', 'No'] },
+  { 
+    id: 'def1', 
+    category: 'DEFINITIONS', 
+    question: 'Normal Retirement Age',
+    handlingLogic: "Identify the standard age defined for retirement in the 'Definitions' or 'Appendix'. Distinguish between the target age (e.g., 65) and specific dates (e.g., the last day of the month)."
+  },
+  { 
+    id: 'def4', 
+    category: 'DEFINITIONS', 
+    question: 'Minimum Retirement Age',
+    handlingLogic: "Search for 'Minimum Pension Age' in the definitions. Identify the age specified for the main UK scheme, noting any jurisdictional differences for the Channel Islands."
+  },
 
   // Revaluation
-  { id: 'rev1', category: 'Revaluation', question: 'Does Franking apply?', predefinedOptions: ['Yes', 'No'] },
-  { id: 'rev2', category: 'Revaluation', question: 'Anti Franking Requirements Apply?', predefinedOptions: ['Yes', 'No'] },
-  { id: 'rev3', category: 'Revaluation', question: 'Does a revaluation underpin apply?', predefinedOptions: ['Yes', 'No'] },
-  { id: 'rev4', category: 'Revaluation', question: 'If Yes, please state the underpin basis' },
-  { id: 'rev5', category: 'Revaluation', question: 'Future Revaluation Assumption - Excess Pension' },
-  { id: 'rev6', category: 'Revaluation', question: 'Future Revaluation Assumption - GMP (S148)' },
+  { 
+    id: 'rev1', 
+    category: 'REVALUATION', 
+    question: 'Does Franking apply?',
+    handlingLogic: "Examine the revaluation or anti-franking provisions in the technical schedules. Determine if the rules permit or explicitly prohibit the offsetting of GMP increases against other benefits."
+  },
+  { 
+    id: 'rev2', 
+    category: 'REVALUATION', 
+    question: 'Anti Franking Requirements Apply?',
+    handlingLogic: "Identify if the scheme rules mandate compliance with the anti-franking requirements of the Pension Schemes Act 1993."
+  },
+  { 
+    id: 'rev5', 
+    category: 'REVALUATION', 
+    question: 'Future Revaluation Assumption - Excess Pension',
+    handlingLogic: "ACTUARIAL ASSUMPTION FORMAT: Identify the methodology for increasing the pension above the GMP (e.g., LPI 5% or RPI). If the document provides a formula but no numerical future projection, return '0%' or 'Fixed per Rules' to satisfy the proforma's assumption requirement."
+  },
+  { 
+    id: 'rev6', 
+    category: 'REVALUATION', 
+    question: 'Future Revaluation Assumption - GMP (Limited Rate)',
+    handlingLogic: "ACTUARIAL ASSUMPTION FORMAT: Identify the statutory or fixed-rate revaluation method for the GMP component during deferment. If only an index (e.g., RPI) is found but no future numerical projection is provided, you MUST return '0.0%' as the current assumption."
+  },
+
+  // Contracting Out
+  { 
+    id: 'co4', 
+    category: 'CONTRACTING OUT', 
+    question: 'Has the Scheme chosen to convert GMP benefits at retirement?',
+    handlingLogic: "Search for any formal Trustee choice or procedural rules regarding the conversion of GMP into standard scheme benefits at retirement."
+  },
 
   // Pension Commencement Lump Sum
-  { id: 'pcls1', category: 'Pension Commencement Lump Sum', question: 'Does Scheme Specific Lump Sum Protection (SSLSP) apply?', predefinedOptions: ['Yes', 'No'] },
-  { id: 'pcls2', category: 'Pension Commencement Lump Sum', question: 'Current PCLS Basis' },
-  { id: 'pcls3', category: 'Pension Commencement Lump Sum', question: 'If 3n80ths, please state whether based on company or scheme service' },
-  { id: 'pcls4', category: 'Pension Commencement Lump Sum', question: 'Old PCLS Basis' },
-  { id: 'pcls5', category: 'Pension Commencement Lump Sum', question: 'Are any attaching DC benefits included in the cash calculation?', predefinedOptions: ['Yes', 'No'] },
-  { id: 'pcls6', category: 'Pension Commencement Lump Sum', question: 'AVC Commutation' },
-  { id: 'pcls7', category: 'Pension Commencement Lump Sum', question: 'Cash in Addition' },
-  { id: 'pcls8', category: 'Pension Commencement Lump Sum', question: 'Commutation Rule' },
-  { id: 'pcls9', category: 'Pension Commencement Lump Sum', question: 'Please State if specific order' },
-  { id: 'pcls10', category: 'Pension Commencement Lump Sum', question: 'Triviality Threshold' },
-  { id: 'pcls11', category: 'Pension Commencement Lump Sum', question: 'Triviality Small Pots Threshold' },
+  { 
+    id: 'pcls1', 
+    category: 'PENSION COMMENCEMENT LUMP SUM', 
+    question: 'Does Scheme Specific Lump Sum Protection (SSLSP) apply?',
+    handlingLogic: "Identify provisions protecting tax-free cash entitlements that existed prior to April 2006, often referenced via 'Revenue Limits' or historic HMRC practice notes."
+  },
+  { 
+    id: 'pcls2', 
+    category: 'PENSION COMMENCEMENT LUMP SUM', 
+    question: 'Current PCLS Basis',
+    handlingLogic: "MANDATORY JURISDICTIONAL FILTER: Identify the 'Cash Sum Limit' in the Appendix. If it refers to the 'permitted maximum' under 'Schedule 29 of the Finance Act 2004', you MUST return 'Post A-Day Max'. IGNORE the 3n/80ths formula in Schedule 2 (Channel Islands) unless specifically asked."
+  },
+  { 
+    id: 'pcls6', 
+    category: 'PENSION COMMENCEMENT LUMP SUM', 
+    question: 'AVC Commutation',
+    handlingLogic: "DEFAULT HIERARCHY: Search for 'AVC' or 'Additional Voluntary Contributions' in retirement benefits. Check if the rules permit the 'entirety' of the AVC pot to be used toward the tax-free lump sum before commuting the main pension. If the text says the pot can be used to provide the cash sum first, return '100%'.",
+    predefinedOptions: ["100%", "25%", "No Commutation"]
+  },
+  { 
+    id: 'pcls8', 
+    category: 'PENSION COMMENCEMENT LUMP SUM', 
+    question: 'Commutation Rule',
+    handlingLogic: "INFERENCE ALLOWED: Search for how the tax-free lump sum reduction is applied. Look for terms like 'proportionate', 'pro-rata', 'evenly reduced', 'across all tranches' → these indicate Pro-Rata. Look for 'sequential', 'order', 'prioritize', 'newer rights first', 'by tranche' → these indicate Order of Commutation. INDUSTRY DEFAULT: If no explicit method is stated, private sector DB schemes typically use Pro-Rata commutation. If using default, label as 'Pro-Rata (Industry Default)'.",
+    predefinedOptions: ["Pro-Rata", "Order of Commutation"]
+  },
+  { 
+    id: 'pcls10', 
+    category: 'PENSION COMMENCEMENT LUMP SUM', 
+    question: 'Triviality Threshold',
+    handlingLogic: "Locate the definition of 'Commutation Limit' or 'Trivial Commutation'. Extract the specific monetary amount. STATUTORY DEFAULT: If the scheme document does not specify a limit, the UK statutory trivial commutation limit is £30,000. Label as 'Statutory Default' if using this fallback."
+  },
+  { 
+    id: 'pcls11', 
+    category: 'PENSION COMMENCEMENT LUMP SUM', 
+    question: 'Triviality Small Pots Threshold',
+    handlingLogic: "IMPORTANT: This is DIFFERENT from Triviality Threshold. Small Pots applies to individual DC/money purchase pots. STATUTORY DEFAULT: If the scheme document does not specify, the UK statutory small pots limit is £10,000 per pot. Label as 'Statutory Default' if using this fallback."
+  },
 
-  // Retirement Benefits - Normal, Early, Late
-  { id: 'ret1', category: 'Retirement Benefits', question: 'Pension at Date of Retirement does not cover GMP at GMP Age' },
-  { id: 'ret2', category: 'Retirement Benefits', question: 'GMP at GMP Age measured against?' },
-  { id: 'ret3', category: 'Retirement Benefits', question: 'Is the GMP check against the Scheme benefits to be compared against a discounted GMP or the statutory GMP at GMPA?' },
-  { id: 'ret4', category: 'Retirement Benefits', question: 'GMP discount rate to apply' },
-  { id: 'ret5', category: 'Retirement Benefits', question: 'Is there a minimum amount that the member\'s residual pension can be?' },
-  { id: 'ret6', category: 'Retirement Benefits', question: 'Does the scheme allow for any DC benefits to be exchanged for a pension from the scheme.', predefinedOptions: ['Yes', 'No'] },
-  { id: 'ret7', category: 'Retirement Benefits', question: 'How is GMP treated past GMPD?' },
-  { id: 'ret8', category: 'Retirement Benefits', question: 'Are ERF\'s applied to the pension revalued to ERD or NRD?' },
-  { id: 'ret9', category: 'Retirement Benefits', question: 'If ERF\'s applied to pension revalued to NRD future unknown revaluation to apply' },
-  { id: 'ret10', category: 'Retirement Benefits', question: 'How are part year ERFs calculated?' },
-  { id: 'ret11', category: 'Retirement Benefits', question: 'Attained age or months early?' },
-  { id: 'ret12', category: 'Retirement Benefits', question: 'Rounding of age or term to retirement for ERFs' },
-  { id: 'ret13', category: 'Retirement Benefits', question: 'Rounding rule for interpolated ERFs' },
-  { id: 'ret14', category: 'Retirement Benefits', question: 'How are part year LRFs calculated?' },
-  { id: 'ret15', category: 'Retirement Benefits', question: 'Attained age or months late?' },
-  { id: 'ret16', category: 'Retirement Benefits', question: 'Rounding of age or term past NRD for LRFs' },
-  { id: 'ret17', category: 'Retirement Benefits', question: 'Rounding rule for interpolated LRFs' },
-  { id: 'ret18', category: 'Retirement Benefits', question: 'How are part year CCFs calculated?' },
-  { id: 'ret19', category: 'Retirement Benefits', question: 'Rounding of age for CCFs' },
-  { id: 'ret20', category: 'Retirement Benefits', question: 'Rounding rule for interpolated CCFs' },
-  { id: 'ret21', category: 'Retirement Benefits', question: 'When the member is past GMP age but retiring before Normal Pension Age, do the ERFs still get applied to the GMP?' },
-  { id: 'ret22', category: 'Retirement Benefits', question: 'When the member leaves pensionable service after Normal Pension Age for any source at which date do LRFs start applying?' },
-  { id: 'ret23', category: 'Retirement Benefits', question: 'Do old IR Max Scheme limits apply', predefinedOptions: ['Yes', 'No'] },
-  { id: 'ret24', category: 'Retirement Benefits', question: 'Do Bridging/Supplementary Pensions apply?', predefinedOptions: ['Yes', 'No'] },
-  { id: 'ret25', category: 'Retirement Benefits', question: 'Is the option of Pension Increases Exchange (PIE) offered to members on retirement?', predefinedOptions: ['Yes', 'No'] },
+  // Retirement Benefits
+  { 
+    id: 'ret1', 
+    category: 'RETIREMENT BENEFITS', 
+    question: 'Pension at Date of Retirement does not cover GMP at GMP Age',
+    handlingLogic: "Identify the procedural path for early retirement when the standard pension is below the statutory GMP floor. Specifically check for 'Step-up' or 'Discounted GMP' methods in the 'Contracting-out' or 'GMP' schedules.",
+    predefinedOptions: ["Retirement not allowed", "GMP roll back check", "Step up pension", "Discounted GMP"]
+  },
+  { 
+    id: 'ret2', 
+    category: 'RETIREMENT BENEFITS', 
+    question: 'GMP at GMP Age measured against?',
+    handlingLogic: "Determine the scope of service used for the statutory minimum comparison. Look specifically for rules limiting the check to 'Pre-1997' service in Schedule 1 or technical appendices.",
+    predefinedOptions: ["Pre 97 Service Pension Only", "Whole Pension"]
+  },
+  { 
+    id: 'ret3', 
+    category: 'RETIREMENT BENEFITS', 
+    question: 'Is the GMP check against the Scheme benefits to be compared against a discounted GMP or the statutory GMP at GMPA?',
+    handlingLogic: "Search definitions for 'Revalued GMP' or 'GMP Payment Date'. Identify if the comparison uses the fixed statutory value at age 60/65 or an actuarially discounted value.",
+    predefinedOptions: ["Discounted GMP", "Statutory GMP at GMP Age"]
+  },
+  { 
+    id: 'ret4', 
+    category: 'RETIREMENT BENEFITS', 
+    question: 'GMP discount rate to apply',
+    handlingLogic: "Locate the provision delegating the selection of actuarial factors. If a specific rate is not in the text, identify if 'Trustees' or 'Actuary' are empowered to set this assumption."
+  },
+  { 
+    id: 'ret5', 
+    category: 'RETIREMENT BENEFITS', 
+    question: "Is there a minimum amount that the member's residual pension can be?",
+    handlingLogic: "Examine commutation limits in technical schedules. Specifically check if the 'Residual Pension' must cover the 'GMP at GMP Age' or statutory minimums.",
+    predefinedOptions: ["Amount", "%", "Spouse's pension", "GMP at GMPA", "GMP at GMPA rolled back"]
+  },
+  { 
+    id: 'ret6', 
+    category: 'RETIREMENT BENEFITS', 
+    question: 'Does the scheme allow for any DC benefits to be exchanged for a pension from the scheme.',
+    handlingLogic: "Search for 'Trustee Powers' in the Trust Deed Clauses regarding AVCs. Specifically look for permission to use AVC funds to purchase 'Internal Scheme Benefits' or 'Added Years'."
+  },
+  { 
+    id: 'ret7', 
+    category: 'RETIREMENT BENEFITS', 
+    question: 'How is GMP treated past GMPD?',
+    handlingLogic: "Analyze late retirement provisions in the GMP Schedule. Determine if the rule mandates a comparison (Maximum) between Scheme-specific 'Late Retirement Factors' (LRF) and the statutory Section 15 increases.",
+    predefinedOptions: ["LRF", "Statutory", "Max of LRF or statutory"]
+  },
+  { 
+    id: 'ret8', 
+    category: 'RETIREMENT BENEFITS', 
+    question: "Are ERF's applied to the pension revalued to ERD or NRD?",
+    handlingLogic: "Determine the order of operations for Frozen/Final Salary members. Does the rule say to revalue to 'Normal Retirement Date' first and then cut back, or revalue only to the 'Early Retirement Date'?",
+    predefinedOptions: ["ERD", "NRD"]
+  },
+  { 
+    id: 'ret10', 
+    category: 'RETIREMENT BENEFITS', 
+    question: 'How are part year ERFs calculated?',
+    handlingLogic: "Identify the time unit specified for actuarial reductions (e.g., 'complete months'). If unspecified, look for the standard administrative practice.",
+    predefinedOptions: ["Months", "Days", "Pro-Rata"]
+  },
+  { 
+    id: 'ret11', 
+    category: 'RETIREMENT BENEFITS', 
+    question: 'Attained age or months early?',
+    handlingLogic: "Identify if the reduction tables or rules are based on the 'Age' the member has reached or the 'Period' (Years/Months) remaining until Normal Retirement Date.",
+    predefinedOptions: ["Attained Age", "Years and Months Early"]
+  },
+  { 
+    id: 'ret21', 
+    category: 'RETIREMENT BENEFITS', 
+    question: 'When the member is past GMP age but retiring before Normal Pension Age, do the ERFs still get applied to the GMP?',
+    handlingLogic: "SCHEME-SPECIFIC CALCULATION: Examine the early retirement reduction rules in Rule 13 or Schedule 1. If the rules specify that ERFs are applied to the 'entire pension', return 'Each Source'.",
+    predefinedOptions: ["XS Pension Only", "Each Source"]
+  },
 
-  // Retirement Benefits - Ill Health
-  { id: 'ih1', category: 'Retirement Benefits - Ill Health', question: 'Are Early Retirement Factors waived?', predefinedOptions: ['Yes', 'No'] },
-
-  // Death in Deferment (before NRD)
-  { id: 'didb1', category: 'Death in Deferment (before NRD)', question: 'Spouse/Civil Partner DID Basis' },
-  { id: 'didb2', category: 'Death in Deferment (before NRD)', question: 'If the DID percentage for GMP benefits is greater than DID, how is the difference treated?' },
-  { id: 'didb3', category: 'Death in Deferment (before NRD)', question: 'Is a return of the members contributions (ROC) payable on death?', predefinedOptions: ['Yes', 'No'] },
-  { id: 'didb4', category: 'Death in Deferment (before NRD)', question: 'If yes, is there any interest payable in addition to the ROC?', predefinedOptions: ['Yes', 'No'] },
-  { id: 'didb5', category: 'Death in Deferment (before NRD)', question: 'If interest is payable, please state the level of interest to apply' },
-  { id: 'didb6', category: 'Death in Deferment (before NRD)', question: 'Are any other lump sum death benefits payable?', predefinedOptions: ['Yes', 'No'] },
-  { id: 'didb7', category: 'Death in Deferment (before NRD)', question: 'If yes, please state the basis' },
-  { id: 'didb8', category: 'Death in Deferment (before NRD)', question: 'Does a young spouse reduction apply?', predefinedOptions: ['Yes', 'No'] },
-  { id: 'didb9', category: 'Death in Deferment (before NRD)', question: 'If yes, how many years younger before the reduction applies?' },
-  { id: 'didb10', category: 'Death in Deferment (before NRD)', question: 'Please state the reduction that applies' },
-  { id: 'didb11', category: 'Death in Deferment (before NRD)', question: 'If other please state' },
-  { id: 'didb12', category: 'Death in Deferment (before NRD)', question: 'Does the scheme cater for children\'s pensions on the death of a member?', predefinedOptions: ['Yes', 'No'] },
-  { id: 'didb13', category: 'Death in Deferment (before NRD)', question: 'Are childrens pensions payable in addition to a dependant pension or is it only payable if there is no eligible dependant?' },
-  { id: 'didb14', category: 'Death in Deferment (before NRD)', question: 'If yes, what is the basis for calculating the children\'s pension' },
-
-  // Death in Deferment (after NRD)
-  { id: 'dida1', category: 'Death in Deferment (after NRD)', question: 'Spouse/Civil Partner DID Basis' },
-  { id: 'dida2', category: 'Death in Deferment (after NRD)', question: 'If the DID percentage for GMP benefits is greater than DID, how is the difference treated?' },
-  { id: 'dida3', category: 'Death in Deferment (after NRD)', question: 'Is the basis for calculating the benefits based on the member retiring at or 1 day before date of death?' },
-  { id: 'dida4', category: 'Death in Deferment (after NRD)', question: 'Is a return of the members contributions (ROC) payable on death?', predefinedOptions: ['Yes', 'No'] },
-  { id: 'dida5', category: 'Death in Deferment (after NRD)', question: 'If yes, is there any interest payable in addition to the ROC?', predefinedOptions: ['Yes', 'No'] },
-  { id: 'dida6', category: 'Death in Deferment (after NRD)', question: 'If interest is payable, please state the level of interest to apply' },
-  { id: 'dida7', category: 'Death in Deferment (after NRD)', question: 'Are any other lump sum death benefits payable?', predefinedOptions: ['Yes', 'No'] },
-  { id: 'dida8', category: 'Death in Deferment (after NRD)', question: 'If yes, please state the basis' },
-  { id: 'dida9', category: 'Death in Deferment (after NRD)', question: 'Does a young spouse reduction apply?', predefinedOptions: ['Yes', 'No'] },
-  { id: 'dida10', category: 'Death in Deferment (after NRD)', question: 'If yes, how many years younger before the reduction applies?' },
-  { id: 'dida11', category: 'Death in Deferment (after NRD)', question: 'Please state the reduction that applies' },
-  { id: 'dida12', category: 'Death in Deferment (after NRD)', question: 'If other please state' },
-  { id: 'dida13', category: 'Death in Deferment (after NRD)', question: 'Does the scheme cater for children\'s pensions on the death of a member?', predefinedOptions: ['Yes', 'No'] },
-  { id: 'dida14', category: 'Death in Deferment (after NRD)', question: 'If yes, what is the basis for calculating the children\'s pension' },
-
-  // Death after Retirement
-  { id: 'dar1', category: 'Death after Retirement', question: 'How many years is the members full pension guaranteed for?' },
-  { id: 'dar2', category: 'Death after Retirement', question: 'Spouse/Civil Partner DAR Basis' },
-  { id: 'dar3', category: 'Death after Retirement', question: 'Is the Spouse/Civil Partner DAR Pension based on the members pre or post commuted pension?' },
-  { id: 'dar4', category: 'Death after Retirement', question: 'If the DAR percentage for GMP benefits is greater than DAR, how is the difference treated?' },
-  { id: 'dar5', category: 'Death after Retirement', question: 'Does the scheme cater for children\'s pensions on the death of a member?', predefinedOptions: ['Yes', 'No'] },
-  { id: 'dar6', category: 'Death after Retirement', question: 'If yes, what is the basis for calculating the children\'s pension' },
-
-  // AVCs/Money Purchase Benefits
-  { id: 'avc1', category: 'AVCs/Money Purchase Benefits', question: 'Can members convert DC benefits to a Scheme Pension under the DB Scheme?', predefinedOptions: ['Yes', 'No'] },
-  { id: 'avc2', category: 'AVCs/Money Purchase Benefits', question: 'If yes to the above, are there specific conversion rates that apply?' },
-  { id: 'avc3', category: 'AVCs/Money Purchase Benefits', question: 'Do any Guaranteed Annuity Rates (GARs) apply?', predefinedOptions: ['Yes', 'No'] },
+  // Death Benefits
+  { 
+    id: 'dar1', 
+    category: 'DEATH AFTER RETIREMENT', 
+    question: 'How many years is the members full pension guaranteed for?',
+    handlingLogic: "Where the Rules state when a pension is guaranteed to be paid for a length of time (e.g. 5 years)."
+  },
+  { 
+    id: 'dar3', 
+    category: 'DEATH AFTER RETIREMENT', 
+    question: 'Is the Spouse/Civil Partner DAR Pension based on the members pre or post commuted pension?',
+    handlingLogic: "Whether the spouse/civil partner pension is calculated on the members pension before or after commutation for cash.",
+    predefinedOptions: ["Pre commuted", "Post commuted"]
+  },
+  { 
+    id: 'dar5', 
+    category: 'DEATH AFTER RETIREMENT', 
+    question: "Does the scheme cater for children's pensions on the death of a member?",
+    handlingLogic: "Do the rules allow for childrens pensions to be paid on the death of a member? If yes, what is the basis?"
+  }
 ];
 
-export const EXTRACTION_FIELDS: ExtractionField[] = COMPLIANCE_QUESTIONS.map(q => ({
-  ...q,
-  fieldName: q.question,
-  description: `Automated extraction for ${q.question}`,
-  validValues: q.predefinedOptions?.join(', ') || 'Any value'
-}));
+export const EXTRACTION_FIELDS: ExtractionField[] = [
+  {
+    id: 'f1',
+    category: 'SCHEME INFORMATION',
+    fieldName: 'Date Accrual Ceased',
+    question: 'Date Accrual Ceased',
+    description: 'The date on which pensionable service accrual under the Scheme ceased',
+    validValues: 'Date',
+    handlingLogic: 'Locate definitions related to the cessation of benefit accrual or the freezing of the Final Salary section. Extract the specific calendar date associated with the \'Freezing Date\' or similar term.'
+  },
+  {
+    id: 'f2',
+    category: 'DEFINITIONS',
+    fieldName: 'Normal Retirement Age',
+    question: 'Normal Retirement Age',
+    description: 'The age specified in the rules at which a member normally retires.',
+    validValues: 'Integer',
+    handlingLogic: 'Identify the standard age defined for retirement in the \'Definitions\' or \'Appendix\'. Distinguish between the target age (e.g., 65) and specific dates (e.g., the last day of the month).'
+  },
+  {
+    id: 'f3',
+    category: 'DEFINITIONS',
+    fieldName: 'Minimum Retirement Age',
+    question: 'Minimum Retirement Age',
+    description: 'The earliest age in which a member can retire in good health.',
+    validValues: 'Integer',
+    handlingLogic: 'Search for \'Minimum Pension Age\' in the definitions. Identify the age specified for the main UK scheme, noting any jurisdictional differences for the Channel Islands.'
+  },
+  {
+    id: 'f4',
+    category: 'REVALUATION',
+    fieldName: 'Does Franking apply?',
+    question: 'Does Franking apply?',
+    description: 'Offsetting revaluation of deferred GMP against excess benefits.',
+    validValues: 'Boolean',
+    handlingLogic: 'Examine the revaluation or anti-franking provisions in the technical schedules. Determine if the rules permit or explicitly prohibit the offsetting of GMP increases against other benefits.'
+  },
+  {
+    id: 'f5',
+    category: 'REVALUATION',
+    fieldName: 'Anti Franking Requirements Apply?',
+    question: 'Anti Franking Requirements Apply?',
+    description: 'Compliance with statutory anti-franking legislation.',
+    validValues: 'Boolean',
+    handlingLogic: 'Identify if the scheme rules mandate compliance with the anti-franking requirements of the Pension Schemes Act 1993.'
+  },
+  {
+    id: 'f6',
+    category: 'CONTRACTING OUT',
+    fieldName: 'Has the Scheme chosen to convert GMP benefits at retirement?',
+    question: 'Has the Scheme chosen to convert GMP benefits at retirement?',
+    description: 'Formal choice regarding GMP conversion process.',
+    validValues: 'String',
+    handlingLogic: 'Search for any formal Trustee choice or procedural rules regarding the conversion of GMP into standard scheme benefits at retirement.'
+  },
+  {
+    id: 'f7',
+    category: 'REVALUATION',
+    fieldName: 'Future Revaluation Assumption - Excess Pension',
+    question: 'Future Revaluation Assumption - Excess Pension',
+    description: 'Assumption used to revalue pension in excess of GMP to a future date.',
+    validValues: 'Rate/Method',
+    handlingLogic: 'ACTUARIAL ASSUMPTION FORMAT: Identify the methodology for increasing the pension above the GMP (e.g., LPI 5% or RPI). If the document provides a formula but no numerical future projection, return \'0%\' or \'Fixed per Rules\' to satisfy the proforma\'s assumption requirement.'
+  },
+  {
+    id: 'f8',
+    category: 'REVALUATION',
+    fieldName: 'Future Revaluation Assumption - GMP (Limited Rate)',
+    question: 'Future Revaluation Assumption - GMP (Limited Rate)',
+    description: 'Assumption to revalue the GMP to a date in the future.',
+    validValues: 'Rate/Method',
+    handlingLogic: 'ACTUARIAL ASSUMPTION FORMAT: Identify the statutory or fixed-rate revaluation method for the GMP component during deferment. If only an index (e.g., RPI) is found but no future numerical projection is provided, you MUST return \'0.0%\' as the current assumption.'
+  },
+  {
+    id: 'f9',
+    category: 'PENSION COMMENCEMENT LUMP SUM',
+    fieldName: 'AVC Commutation',
+    question: 'AVC Commutation',
+    description: 'PCLS basis for DC benefits (100% or 25%).',
+    validValues: '100%, 25%, No Commutation',
+    handlingLogic: 'DEFAULT HIERARCHY: Search for \'AVC\' or \'Additional Voluntary Contributions\' in retirement benefits. Check if the rules permit the \'entirety\' of the AVC pot to be used toward the tax-free lump sum before commuting the main pension. If the text says the pot can be used to provide the cash sum first, return \'100%\'.'
+  },
+  {
+    id: 'f10',
+    category: 'PENSION COMMENCEMENT LUMP SUM',
+    fieldName: 'Commutation Rule',
+    question: 'Commutation Rule',
+    description: 'Method used to commute pension for cash (Pro Rata or Specific Order).',
+    validValues: 'Pro-Rata, Order of Commutation',
+    handlingLogic: 'INFERENCE ALLOWED: Search for how the tax-free lump sum reduction is applied. Look for terms like \'proportionate\', \'pro-rata\', \'evenly reduced\', \'across all tranches\' → these indicate Pro-Rata. Look for \'sequential\', \'order\', \'prioritize\', \'newer rights first\', \'by tranche\' → these indicate Order of Commutation. INDUSTRY DEFAULT: If no explicit method is stated, private sector DB schemes typically use Pro-Rata commutation where the member elects a percentage of total pension rights. Public sector schemes (AFPS, LGPS, NHS) more commonly use Specific Order. If using default, label as \'Pro-Rata (Industry Default)\'.'
+  },
+  {
+    id: 'f11',
+    category: 'PENSION COMMENCEMENT LUMP SUM',
+    fieldName: 'Does Scheme Specific Lump Sum Protection (SSLSP) apply?',
+    question: 'Does Scheme Specific Lump Sum Protection (SSLSP) apply?',
+    description: 'Protection for pre 06/04/2006 tax free cash entitlements.',
+    validValues: 'Boolean',
+    handlingLogic: 'Identify provisions protecting tax-free cash entitlements that existed prior to April 2006, often referenced via \'Revenue Limits\' or historic HMRC practice notes.'
+  },
+  {
+    id: 'f12',
+    category: 'PENSION COMMENCEMENT LUMP SUM',
+    fieldName: 'Current PCLS Basis',
+    question: 'Current PCLS Basis',
+    description: 'Basis for commuting pension for a tax free lump sum.',
+    validValues: 'Post A-Day Max, 3n/80ths',
+    handlingLogic: 'MANDATORY JURISDICTIONAL FILTER: Identify the \'Cash Sum Limit\' in the Appendix. If it refers to the \'permitted maximum\' under \'Schedule 29 of the Finance Act 2004\', you MUST return \'Post A-Day Max\'. IGNORE the 3n/80ths formula in Schedule 2 (Channel Islands) unless specifically asked.'
+  },
+  {
+    id: 'f13',
+    category: 'PENSION COMMENCEMENT LUMP SUM',
+    fieldName: 'Triviality Threshold',
+    question: 'Triviality Threshold',
+    description: 'Monetary threshold for trivial commutation (aggregate limit for cashing out small DB pensions).',
+    validValues: 'Currency',
+    handlingLogic: 'Locate the definition of \'Commutation Limit\' or \'Trivial Commutation\'. Extract the specific monetary amount. STATUTORY DEFAULT: If the scheme document does not specify a limit, the UK statutory trivial commutation limit is £30,000 (aggregate across all pension rights). Label as \'Statutory Default\' if using this fallback.'
+  },
+  {
+    id: 'f14',
+    category: 'PENSION COMMENCEMENT LUMP SUM',
+    fieldName: 'Triviality Small Pots Threshold',
+    question: 'Triviality Small Pots Threshold',
+    description: 'Monetary threshold for small pots lump sum (per-pot limit for DC/money purchase pensions).',
+    validValues: 'Currency',
+    handlingLogic: 'IMPORTANT: This is DIFFERENT from Triviality Threshold. Small Pots applies to individual DC/money purchase pots, not aggregate DB pensions. Look for a per-pot limit. STATUTORY DEFAULT: If the scheme document does not specify, the UK statutory small pots limit is £10,000 per pot (unlimited pots for occupational schemes, max 3 for personal pensions). Label as \'Statutory Default\' if using this fallback.'
+  },
+  {
+    id: 'f15',
+    category: 'RETIREMENT BENEFITS',
+    fieldName: 'When the member is past GMP age but retiring before Normal Pension Age, do the ERFs still get applied to the GMP?',
+    question: 'When the member is past GMP age but retiring before Normal Pension Age, do the ERFs still get applied to the GMP?',
+    description: 'Application of ERFs to GMP source vs XS only.',
+    validValues: 'XS Pension Only, Each Source',
+    handlingLogic: 'SCHEME-SPECIFIC CALCULATION: Examine the early retirement reduction rules in Rule 13 or Schedule 1. If the rules specify that Early Retirement Factors are applied to the \'entire pension\' or the \'Retirement Account\' as a whole (even if subject to a statutory GMP floor), return \'ERFs applied to each source\'.'
+  },
+  {
+    id: 'f16',
+    category: 'RETIREMENT BENEFITS',
+    fieldName: 'Pension at Date of Retirement does not cover GMP at GMP Age',
+    question: 'Pension at Date of Retirement does not cover GMP at GMP Age',
+    description: 'What process is followed if the total Scheme Pension does not cover the GMP on early retirement.',
+    validValues: 'Retirement not allowed, GMP roll back check, Step up pension, Discounted GMP',
+    handlingLogic: 'Identify the procedural path for early retirement when the standard pension is below the statutory GMP floor. Specifically check for \'Step-up\' or \'Discounted GMP\' methods in the \'Contracting-out\' or \'GMP\' schedules.'
+  },
+  {
+    id: 'f17',
+    category: 'RETIREMENT BENEFITS',
+    fieldName: 'GMP at GMP Age measured against?',
+    question: 'GMP at GMP Age measured against?',
+    description: 'The portion of the pension compared against the GMP to ensure coverage.',
+    validValues: 'Pre 97 Service Pension Only, Whole Pension',
+    handlingLogic: 'Determine the scope of service used for the statutory minimum comparison. Look specifically for rules limiting the check to \'Pre-1997\' service in Schedule 1 or technical appendices, rather than general pension rules.'
+  },
+  {
+    id: 'f18',
+    category: 'RETIREMENT BENEFITS',
+    fieldName: 'Is the GMP check against the Scheme benefits to be compared against a discounted GMP or the statutory GMP at GMPA?',
+    question: 'Is the GMP check against the Scheme benefits to be compared against a discounted GMP or the statutory GMP at GMPA?',
+    description: 'Comparison against a discounted value or fixed statutory value.',
+    validValues: 'Discounted GMP, Statutory GMP at GMP Age',
+    handlingLogic: 'Search definitions for \'Revalued GMP\' or \'GMP Payment Date\'. Identify if the comparison uses the fixed statutory value at age 60/65 or an actuarially discounted value at the earlier retirement date.'
+  },
+  {
+    id: 'f19',
+    category: 'RETIREMENT BENEFITS',
+    fieldName: 'GMP discount rate to apply',
+    question: 'GMP discount rate to apply',
+    description: 'The specific interest or discount rate applied to the GMP.',
+    validValues: 'Rate',
+    handlingLogic: 'Locate the provision delegating the selection of actuarial factors. If a specific rate (e.g., 2.75%) is not in the text, identify if \'Trustees\' or \'Actuary\' are empowered to set this assumption.'
+  },
+  {
+    id: 'f20',
+    category: 'RETIREMENT BENEFITS',
+    fieldName: 'Is there a minimum amount that the member\'s residual pension can be?',
+    question: 'Is there a minimum amount that the member\'s residual pension can be?',
+    description: 'Restrictions on the minimum allowable residual pension after commutation.',
+    validValues: 'Amount, %, Spouse\'s pension, GMP at GMPA, GMP at GMPA rolled back',
+    handlingLogic: 'Examine commutation limits in technical schedules. Specifically check if the \'Residual Pension\' must cover the \'GMP at GMP Age\' or statutory minimums, overriding standard cash calculations.'
+  },
+  {
+    id: 'f21',
+    category: 'RETIREMENT BENEFITS',
+    fieldName: 'Does the scheme allow for any DC benefits to be exchanged for a pension from the scheme.',
+    question: 'Does the scheme allow for any DC benefits to be exchanged for a pension from the scheme.',
+    description: 'Conversion of AVCs/DC accounts into a defined benefit pension.',
+    validValues: 'Boolean',
+    handlingLogic: 'Search for \'Trustee Powers\' in the Trust Deed Clauses regarding AVCs. Specifically look for permission to use AVC funds to purchase \'Internal Scheme Benefits\' or \'Added Years\', which overrides standard money purchase annuity rules.'
+  },
+  {
+    id: 'f22',
+    category: 'RETIREMENT BENEFITS',
+    fieldName: 'How is GMP treated past GMPD?',
+    question: 'How is GMP treated past GMPD?',
+    description: 'Methodology for GMP increases past the statutory payment date.',
+    validValues: 'LRF, Statutory, Max of LRF or statutory',
+    handlingLogic: 'Analyze late retirement provisions in the GMP Schedule. Determine if the rule mandates a comparison (Maximum) between Scheme-specific \'Late Retirement Factors\' (LRF) and the statutory Section 15 increases.'
+  },
+  {
+    id: 'f23',
+    category: 'RETIREMENT BENEFITS',
+    fieldName: 'Are ERF\'s applied to the pension revalued to ERD or NRD?',
+    question: 'Are ERF\'s applied to the pension revalued to ERD or NRD?',
+    description: 'Revaluation point used before applying reductions.',
+    validValues: 'ERD, NRD',
+    handlingLogic: 'Determine the order of operations for Frozen/Final Salary members. Does the rule say to revalue to \'Normal Retirement Date\' first and then cut back, or revalue only to the \'Early Retirement Date\'?'
+  },
+  {
+    id: 'f24',
+    category: 'RETIREMENT BENEFITS',
+    fieldName: 'How are part year ERFs calculated?',
+    question: 'How are part year ERFs calculated?',
+    description: 'Interval used for part-year benefit reductions.',
+    validValues: 'Months, Days, Pro-Rata',
+    handlingLogic: 'Identify the time unit specified for actuarial reductions (e.g., \'complete months\'). If unspecified, look for the standard administrative practice mentioned in the Trustee power clauses.'
+  },
+  {
+    id: 'f25',
+    category: 'RETIREMENT BENEFITS',
+    fieldName: 'Attained age or months early?',
+    question: 'Attained age or months early?',
+    description: 'Basis for determining the early retirement reduction factor.',
+    validValues: 'Attained Age, Years and Months Early',
+    handlingLogic: 'Identify if the reduction tables or rules are based on the \'Age\' the member has reached or the \'Period\' (Years/Months) remaining until Normal Retirement Date.'
+  },
+  {
+    id: 'f26',
+    category: 'RETIREMENT BENEFITS',
+    fieldName: 'Can members convert DC benefits to a Scheme Pension under the DB Scheme?',
+    question: 'Can members convert DC benefits to a Scheme Pension under the DB Scheme?',
+    description: 'Do the Rules allow member to convert their DC pot to a pension under the DB Scheme? If yes, are there specific conversion rates that apply?',
+    validValues: 'Boolean',
+    handlingLogic: 'Search for \'Trustee Powers\' in the Trust Deed Clauses regarding AVCs. Identify if internal conversion rates or added years are permitted.'
+  },
+  {
+    id: 'f27',
+    category: 'DEATH AFTER RETIREMENT',
+    fieldName: 'Is the Spouse/Civil Partner DAR Pension based on the members pre or post commuted pension?',
+    question: 'Is the Spouse/Civil Partner DAR Pension based on the members pre or post commuted pension?',
+    description: 'Whether the spouse/civil partner pension is calculated on the members pension before or after commutation for cash.',
+    validValues: 'Pre commuted, Post commuted',
+    handlingLogic: 'Examine the death benefits section in the scheme rules. Specifically check if the spouse\'s pension calculation refers to the member\'s pension \'at the date of death\' (post-commutation) or \'immediately before commutation\' (pre-commutation).'
+  },
+  {
+    id: 'f28',
+    category: 'DEATH AFTER RETIREMENT',
+    fieldName: 'How many years is the members full pension guaranteed for?',
+    question: 'How many years is the members full pension guaranteed for?',
+    description: 'Where the Rules state when a pension is guaranteed to be paid for a length of time (e.g. 5 years).',
+    validValues: 'Integer',
+    handlingLogic: 'Locate the \'Guarantee Period\' in the retirement or death benefits section. Extract the numeric number of years.'
+  },
+  {
+    id: 'f29',
+    category: 'DEATH AFTER RETIREMENT',
+    fieldName: 'Does the scheme cater for children\'s pensions on the death of a member?',
+    question: 'Does the scheme cater for children\'s pensions on the death of a member?',
+    description: 'Do the rules allow for childrens pensions to be paid on the death of a member? If yes, what is the basis?',
+    validValues: 'Boolean',
+    handlingLogic: 'Identify rules regarding eligible children or dependents. Check for specific entitlement percentages or age limits.'
+  }
+];
 
 export const AUDIT_LOGS = [
   {
