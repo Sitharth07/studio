@@ -21,7 +21,7 @@ export interface Client {
 
 export interface Project {
   id: string;
-  clientId: string;
+  clientIds: string[]; // Changed to support multiple clients
   name: string;
   schemeName: string;
   schemeType: 'DB' | 'DC' | 'Hybrid';
@@ -81,9 +81,9 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
   ]);
 
   const [projects, setProjects] = useState<Project[]>([
-    { id: '1', clientId: 'c2', name: 'Global Pension Plan', schemeName: 'GPP-2024', schemeType: 'DB', lastBuild: '2h ago', totalTokens: '142k' },
-    { id: '2', clientId: 'c1', name: 'Local Retirement Trust', schemeName: 'LRT-V2', schemeType: 'DC', lastBuild: '1d ago', totalTokens: '88k' },
-    { id: '3', clientId: 'c1', name: 'Master Trust 2024', schemeName: 'MT-Alpha', schemeType: 'Hybrid', lastBuild: 'Never', totalTokens: '0' },
+    { id: '1', clientIds: ['c2'], name: 'Global Pension Plan', schemeName: 'GPP-2024', schemeType: 'DB', lastBuild: '2h ago', totalTokens: '142k' },
+    { id: '2', clientIds: ['c1'], name: 'Local Retirement Trust', schemeName: 'LRT-V2', schemeType: 'DC', lastBuild: '1d ago', totalTokens: '88k' },
+    { id: '3', clientIds: ['c1'], name: 'Master Trust 2024', schemeName: 'MT-Alpha', schemeType: 'Hybrid', lastBuild: 'Never', totalTokens: '0' },
   ]);
 
   const [selectedProject, setSelectedProject] = useState<Project | null>(projects[0]);

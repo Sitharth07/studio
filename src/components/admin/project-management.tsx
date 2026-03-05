@@ -47,12 +47,13 @@ import {
   Layers,
   ChevronRight,
   Clock,
-  X,
-  FileUp
+  FileUp,
+  X
 } from 'lucide-react';
 import { useApp, Project, Document } from '@/lib/store';
 import { useToast } from '@/hooks/use-toast';
 import { cn } from '@/lib/utils';
+import { Checkbox } from '@/components/ui/checkbox';
 
 export function ProjectManagement() {
   const { toast } = useToast();
@@ -65,7 +66,7 @@ export function ProjectManagement() {
 
   // Form states
   const [newClient, setNewClient] = useState({ name: '', description: '' });
-  const [newProject, setNewProject] = useState({ name: '', clientId: '', schemeName: '', schemeType: 'DB' as Project['schemeType'] });
+  const [newProject, setNewProject] = useState({ name: '', clientIds: [] as string[], schemeName: '', schemeType: 'DB' as Project['schemeType'] });
   const [newDocument, setNewDocument] = useState<{ name: string; tag: Document['tag']; file: File | null }>({ 
     name: '', 
     tag: 'Trust Deed',
@@ -123,7 +124,14 @@ export function ProjectManagement() {
   };
 
   const handleAddProject = () => {
-    if (!newProject.name || !newProject.clientId) return;
+    if (!newProject.name || newProject.clientIds.length === 0) {
+      toast({
+        variant: "destructive",
+        title: "Validation Error",
+        description: "Please provide a project name and select at least one client.",
+      });
+      return;
+    }
     const id = `${projects.length + 1}`;
     
     setProjects(prev => [...prev, { 
@@ -134,10 +142,10 @@ export function ProjectManagement() {
     }]);
     
     setClients(prev => prev.map(c => 
-      c.id === newProject.clientId ? { ...c, projectCount: c.projectCount + 1 } : c
+      newProject.clientIds.includes(c.id) ? { ...c, projectCount: c.projectCount + 1 } : c
     ));
 
-    setNewProject({ name: '', clientId: '', schemeName: '', schemeType: 'DB' });
+    setNewProject({ name: '', clientIds: [], schemeName: '', schemeType: 'DB' });
     setIsProjectModalOpen(false);
     toast({
       title: "Project Created",
@@ -471,18 +479,27 @@ export function ProjectManagement() {
                     className="h-11 rounded-xl"
                   />
                 </div>
-                <div className="space-y-2">
-                  <Label className="text-xs font-bold uppercase tracking-widest text-muted-foreground">Assign Client</Label>
-                  <Select value={newProject.clientId} onValueChange={(v) => setNewProject({ ...newProject, clientId: v })}>
-                    <SelectTrigger className="h-11 rounded-xl border-muted-foreground/20">
-                      <SelectValue placeholder="Select Organization..." />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {clients.map(c => (
-                        <SelectItem key={c.id} value={c.id}>{c.name}</SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
+                <div className="space-y-4">
+                  <Label className="text-xs font-bold uppercase tracking-widest text-muted-foreground">Assign Clients (Select Multiple)</Label>
+                  <div className="grid grid-cols-2 gap-3 max-h-[160px] overflow-y-auto p-4 border rounded-xl bg-muted/20">
+                    {clients.map(c => (
+                      <div key={c.id} className="flex items-center gap-3">
+                        <Checkbox 
+                          id={`client-${c.id}`} 
+                          checked={newProject.clientIds.includes(c.id)}
+                          onCheckedChange={(checked) => {
+                            setNewProject(prev => ({
+                              ...prev,
+                              clientIds: checked 
+                                ? [...prev.clientIds, c.id] 
+                                : prev.clientIds.filter(id => id !== c.id)
+                            }))
+                          }}
+                        />
+                        <Label htmlFor={`client-${c.id}`} className="text-xs font-medium cursor-pointer">{c.name}</Label>
+                      </div>
+                    ))}
+                  </div>
                 </div>
                 <div className="grid grid-cols-2 gap-4">
                   <div className="space-y-2">
@@ -581,7 +598,7 @@ export function ProjectManagement() {
                 <TableHeader className="bg-muted/10">
                   <TableRow className="hover:bg-transparent">
                     <TableHead className="px-8 text-[10px] font-bold uppercase tracking-widest py-5">Project Name</TableHead>
-                    <TableHead className="text-[10px] font-bold uppercase tracking-widest">Client</TableHead>
+                    <TableHead className="text-[10px] font-bold uppercase tracking-widest">Clients</TableHead>
                     <TableHead className="text-[10px] font-bold uppercase tracking-widest">Scheme Type</TableHead>
                     <TableHead className="text-[10px] font-bold uppercase tracking-widest">Last Build</TableHead>
                     <TableHead className="px-8 text-right text-[10px] font-bold uppercase tracking-widest">Action</TableHead>
@@ -602,9 +619,13 @@ export function ProjectManagement() {
                         </div>
                       </TableCell>
                       <TableCell>
-                        <span className="text-xs font-bold text-[#1a2b3c]">
-                          {clients.find(c => c.id === project.clientId)?.name || 'Unknown'}
-                        </span>
+                        <div className="flex flex-wrap gap-1">
+                          {project.clientIds.map(cid => (
+                            <Badge key={cid} variant="outline" className="text-[10px] font-medium border-muted-foreground/10">
+                              {clients.find(c => c.id === cid)?.name || 'Unknown'}
+                            </Badge>
+                          ))}
+                        </div>
                       </TableCell>
                       <TableCell>
                         <Badge variant="outline" className="bg-primary/5 text-primary border-primary/10 text-[10px] font-bold">

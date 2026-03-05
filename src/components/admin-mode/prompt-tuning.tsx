@@ -18,7 +18,8 @@ import {
   Search, 
   Edit3,
   Trash2,
-  Settings2
+  Settings2,
+  AlertCircle
 } from 'lucide-react';
 import { EXTRACTION_FIELDS, ExtractionField } from '@/lib/mock-data';
 import { 
@@ -31,10 +32,26 @@ import {
 } from '@/components/ui/dialog';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
+import { useToast } from '@/hooks/use-toast';
 
 export function PromptTuning() {
+  const { toast } = useToast();
   const [search, setSearch] = useState('');
   const [fields, setFields] = useState<ExtractionField[]>(EXTRACTION_FIELDS);
+  
+  // Dialog states
+  const [isAddModalOpen, setIsAddModalOpen] = useState(false);
+  const [isEditModalOpen, setIsEditModalOpen] = useState(false);
+  const [editingField, setEditingField] = useState<ExtractionField | null>(null);
+  
+  // Form states
+  const [formData, setFormData] = useState<Partial<ExtractionField>>({
+    fieldName: '',
+    category: '',
+    description: '',
+    validValues: '',
+    handlingLogic: ''
+  });
 
   const filteredFields = fields.filter(f => {
     const fieldName = f.fieldName?.toLowerCase() || '';
@@ -42,6 +59,87 @@ export function PromptTuning() {
     const searchTerm = search.toLowerCase();
     return fieldName.includes(searchTerm) || category.includes(searchTerm);
   });
+
+  const handleAddField = () => {
+    if (!formData.fieldName || !formData.handlingLogic) {
+      toast({
+        variant: "destructive",
+        title: "Mandatory Fields Required",
+        description: "Please provide both a Field Name and Handling Logic.",
+      });
+      return;
+    }
+
+    const newField: ExtractionField = {
+      id: `f${Date.now()}`,
+      fieldName: formData.fieldName!,
+      question: formData.fieldName!,
+      category: formData.category || 'GENERAL',
+      description: formData.description || '',
+      validValues: formData.validValues || 'Any value',
+      handlingLogic: formData.handlingLogic!
+    };
+
+    setFields(prev => [newField, ...prev]);
+    setIsAddModalOpen(false);
+    resetForm();
+    toast({
+      title: "Field Created",
+      description: `"${newField.fieldName}" has been added to the extraction schema.`,
+    });
+  };
+
+  const handleUpdateField = () => {
+    if (!formData.fieldName || !formData.handlingLogic || !editingField) {
+      toast({
+        variant: "destructive",
+        title: "Validation Error",
+        description: "Field Name and Handling Logic are required.",
+      });
+      return;
+    }
+
+    const updatedField: ExtractionField = {
+      ...editingField,
+      fieldName: formData.fieldName!,
+      question: formData.fieldName!,
+      category: formData.category || editingField.category,
+      description: formData.description || '',
+      validValues: formData.validValues || 'Any value',
+      handlingLogic: formData.handlingLogic!
+    };
+
+    setFields(prev => prev.map(f => f.id === updatedField.id ? updatedField : f));
+    setIsEditModalOpen(false);
+    setEditingField(null);
+    resetForm();
+    toast({
+      title: "Field Updated",
+      description: "Extraction logic has been successfully modified.",
+    });
+  };
+
+  const openEditModal = (field: ExtractionField) => {
+    setEditingField(field);
+    setFormData({
+      fieldName: field.fieldName,
+      category: field.category,
+      description: field.description,
+      validValues: field.validValues,
+      handlingLogic: field.handlingLogic
+    });
+    setIsEditModalOpen(true);
+  };
+
+  const resetForm = () => {
+    setFormData({
+      fieldName: '',
+      category: '',
+      description: '',
+      validValues: '',
+      handlingLogic: ''
+    });
+  };
 
   return (
     <div className="p-10 bg-[#f4f7f9] min-h-[calc(100vh-64px)] w-full space-y-8 animate-in fade-in duration-300">
@@ -66,9 +164,9 @@ export function PromptTuning() {
               />
             </div>
 
-            <Dialog>
+            <Dialog open={isAddModalOpen} onOpenChange={setIsAddModalOpen}>
               <DialogTrigger asChild>
-                <Button className="bg-primary hover:bg-primary/90 shadow-lg h-11 px-8 rounded-xl font-bold gap-2 text-white">
+                <Button onClick={resetForm} className="bg-primary hover:bg-primary/90 shadow-lg h-11 px-8 rounded-xl font-bold gap-2 text-white">
                   <Plus className="w-5 h-5" />
                   Add New Field
                 </Button>
@@ -79,34 +177,127 @@ export function PromptTuning() {
                 </DialogHeader>
                 <div className="grid grid-cols-2 gap-6 py-6">
                   <div className="space-y-2">
-                    <Label className="text-xs font-bold uppercase tracking-wider text-muted-foreground">Field Name</Label>
-                    <Input placeholder="e.g. Normal Retirement Age" className="h-11 rounded-xl" />
+                    <Label className="text-xs font-bold uppercase tracking-wider text-muted-foreground flex items-center gap-1.5">
+                      Field Name <span className="text-destructive">*</span>
+                    </Label>
+                    <Input 
+                      value={formData.fieldName} 
+                      onChange={e => setFormData({...formData, fieldName: e.target.value})}
+                      placeholder="e.g. Normal Retirement Age" 
+                      className="h-11 rounded-xl" 
+                    />
                   </div>
                   <div className="space-y-2">
                     <Label className="text-xs font-bold uppercase tracking-wider text-muted-foreground">Category</Label>
-                    <Input placeholder="e.g. DEFINITIONS" className="h-11 rounded-xl" />
+                    <Input 
+                      value={formData.category} 
+                      onChange={e => setFormData({...formData, category: e.target.value})}
+                      placeholder="e.g. DEFINITIONS" 
+                      className="h-11 rounded-xl" 
+                    />
                   </div>
                   <div className="col-span-2 space-y-2">
                     <Label className="text-xs font-bold uppercase tracking-wider text-muted-foreground">Description</Label>
-                    <Textarea placeholder="What does this field represent?" className="rounded-xl resize-none h-24" />
+                    <Textarea 
+                      value={formData.description} 
+                      onChange={e => setFormData({...formData, description: e.target.value})}
+                      placeholder="What does this field represent?" 
+                      className="rounded-xl resize-none h-24" 
+                    />
                   </div>
                   <div className="col-span-2 space-y-2">
                     <Label className="text-xs font-bold uppercase tracking-wider text-muted-foreground">Valid Values</Label>
-                    <Input placeholder="e.g. Any numeric value, Yes / No" className="h-11 rounded-xl" />
+                    <Input 
+                      value={formData.validValues} 
+                      onChange={e => setFormData({...formData, validValues: e.target.value})}
+                      placeholder="e.g. Any numeric value, Yes / No" 
+                      className="h-11 rounded-xl" 
+                    />
                   </div>
                   <div className="col-span-2 space-y-2">
-                    <Label className="text-xs font-bold uppercase tracking-wider text-muted-foreground">Handling Logic / Instruction</Label>
-                    <Textarea placeholder="Describe exactly how the AI should find this information..." className="h-32 rounded-xl resize-none" />
+                    <Label className="text-xs font-bold uppercase tracking-wider text-muted-foreground flex items-center gap-1.5">
+                      Handling Logic / Instruction <span className="text-destructive">*</span>
+                    </Label>
+                    <Textarea 
+                      value={formData.handlingLogic} 
+                      onChange={e => setFormData({...formData, handlingLogic: e.target.value})}
+                      placeholder="Describe exactly how the AI should find this information..." 
+                      className="h-32 rounded-xl resize-none" 
+                    />
                   </div>
                 </div>
                 <DialogFooter className="gap-3">
-                  <Button variant="ghost" className="rounded-xl font-bold h-11 px-6">Cancel</Button>
-                  <Button className="bg-primary rounded-xl font-bold h-11 px-8 text-white">Save Extraction Field</Button>
+                  <Button variant="ghost" className="rounded-xl font-bold h-11 px-6" onClick={() => setIsAddModalOpen(false)}>Cancel</Button>
+                  <Button onClick={handleAddField} className="bg-primary rounded-xl font-bold h-11 px-8 text-white">Save Extraction Field</Button>
                 </DialogFooter>
               </DialogContent>
             </Dialog>
           </div>
         </div>
+
+        {/* Edit Modal */}
+        <Dialog open={isEditModalOpen} onOpenChange={setIsEditModalOpen}>
+          <DialogContent className="max-w-2xl">
+            <DialogHeader>
+              <DialogTitle className="text-xl font-bold">Edit Extraction Field</DialogTitle>
+            </DialogHeader>
+            <div className="grid grid-cols-2 gap-6 py-6">
+              <div className="space-y-2">
+                <Label className="text-xs font-bold uppercase tracking-wider text-muted-foreground flex items-center gap-1.5">
+                  Field Name <span className="text-destructive">*</span>
+                </Label>
+                <Input 
+                  value={formData.fieldName} 
+                  onChange={e => setFormData({...formData, fieldName: e.target.value})}
+                  placeholder="e.g. Normal Retirement Age" 
+                  className="h-11 rounded-xl" 
+                />
+              </div>
+              <div className="space-y-2">
+                <Label className="text-xs font-bold uppercase tracking-wider text-muted-foreground">Category</Label>
+                <Input 
+                  value={formData.category} 
+                  onChange={e => setFormData({...formData, category: e.target.value})}
+                  placeholder="e.g. DEFINITIONS" 
+                  className="h-11 rounded-xl" 
+                />
+              </div>
+              <div className="col-span-2 space-y-2">
+                <Label className="text-xs font-bold uppercase tracking-wider text-muted-foreground">Description</Label>
+                <Textarea 
+                  value={formData.description} 
+                  onChange={e => setFormData({...formData, description: e.target.value})}
+                  placeholder="What does this field represent?" 
+                  className="rounded-xl resize-none h-24" 
+                />
+              </div>
+              <div className="col-span-2 space-y-2">
+                <Label className="text-xs font-bold uppercase tracking-wider text-muted-foreground">Valid Values</Label>
+                <Input 
+                  value={formData.validValues} 
+                  onChange={e => setFormData({...formData, validValues: e.target.value})}
+                  placeholder="e.g. Any numeric value, Yes / No" 
+                  className="h-11 rounded-xl" 
+                />
+              </div>
+              <div className="col-span-2 space-y-2">
+                <Label className="text-xs font-bold uppercase tracking-wider text-muted-foreground flex items-center gap-1.5">
+                  Handling Logic / Instruction <span className="text-destructive">*</span>
+                </Label>
+                <Textarea 
+                  value={formData.handlingLogic} 
+                  onChange={e => setFormData({...formData, handlingLogic: e.target.value})}
+                  placeholder="Describe exactly how the AI should find this information..." 
+                  className="h-32 rounded-xl resize-none" 
+                />
+              </div>
+            </div>
+            <DialogFooter className="gap-3">
+              <Button variant="ghost" className="rounded-xl font-bold h-11 px-6" onClick={() => setIsEditModalOpen(false)}>Cancel</Button>
+              <Button onClick={handleUpdateField} className="bg-primary rounded-xl font-bold h-11 px-8 text-white">Update Field</Button>
+            </DialogFooter>
+          </DialogContent>
+        </Dialog>
 
         <div className="bg-white rounded-[24px] border-none shadow-sm overflow-hidden p-5">
           <Table>
@@ -143,10 +334,20 @@ export function PromptTuning() {
                   </TableCell>
                   <TableCell className="text-right align-top py-8">
                     <div className="flex justify-end gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
-                      <Button variant="ghost" size="icon" className="h-9 w-9 text-muted-foreground hover:text-primary rounded-lg bg-muted/20">
+                      <Button 
+                        variant="ghost" 
+                        size="icon" 
+                        className="h-9 w-9 text-muted-foreground hover:text-primary rounded-lg bg-muted/20"
+                        onClick={() => openEditModal(field)}
+                      >
                         <Edit3 className="w-4 h-4" />
                       </Button>
-                      <Button variant="ghost" size="icon" className="h-9 w-9 text-muted-foreground hover:text-destructive rounded-lg bg-muted/20">
+                      <Button 
+                        variant="ghost" 
+                        size="icon" 
+                        className="h-9 w-9 text-muted-foreground hover:text-destructive rounded-lg bg-muted/20"
+                        onClick={() => setFields(prev => prev.filter(f => f.id !== field.id))}
+                      >
                         <Trash2 className="w-4 h-4" />
                       </Button>
                     </div>
