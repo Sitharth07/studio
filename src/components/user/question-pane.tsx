@@ -1,4 +1,3 @@
-
 "use client";
 
 import React, { useState } from 'react';
@@ -29,6 +28,18 @@ export function QuestionPane() {
       setSelected([]);
     } else {
       setSelected(COMPLIANCE_QUESTIONS.map(q => q.id));
+    }
+  };
+
+  const toggleCategory = (category: string) => {
+    const catQuestions = COMPLIANCE_QUESTIONS.filter(q => q.category === category);
+    const catIds = catQuestions.map(q => q.id);
+    const allSelected = catIds.every(id => selected.includes(id));
+
+    if (allSelected) {
+      setSelected(prev => prev.filter(id => !catIds.includes(id)));
+    } else {
+      setSelected(prev => Array.from(new Set([...prev, ...catIds])));
     }
   };
 
@@ -66,6 +77,7 @@ export function QuestionPane() {
         <div className="flex items-center gap-3 group cursor-pointer" onClick={toggleSelectAll}>
           <Checkbox 
             checked={selected.length === COMPLIANCE_QUESTIONS.length && selected.length > 0}
+            onCheckedChange={toggleSelectAll}
             className="rounded-md border-muted-foreground/30 h-5 w-5 data-[state=checked]:bg-primary data-[state=checked]:border-primary"
           />
           <span className="text-xs font-bold text-[#1a2b3c] uppercase tracking-tight">Select All Questions</span>
@@ -78,16 +90,25 @@ export function QuestionPane() {
             const catQuestions = COMPLIANCE_QUESTIONS.filter(q => q.category === cat && q.question.toLowerCase().includes(search.toLowerCase()));
             if (catQuestions.length === 0) return null;
             
+            const isCatSelected = catQuestions.every(q => selected.includes(q.id)) && catQuestions.length > 0;
+            
             return (
               <AccordionItem key={cat} value={cat} className="border-none">
-                <AccordionTrigger className="hover:no-underline px-3 py-3 text-[11px] font-bold text-[#1a2b3c] uppercase tracking-widest flex-row-reverse justify-end gap-3 transition-colors hover:bg-muted/30 rounded-lg">
-                  <div className="flex items-center gap-2 w-full">
-                    <span>{cat}</span>
-                    <Badge variant="outline" className="text-[9px] font-bold border-muted-foreground/20 text-muted-foreground/60">
-                      {catQuestions.length}
-                    </Badge>
-                  </div>
-                </AccordionTrigger>
+                <div className="flex items-center px-3 hover:bg-muted/30 rounded-lg group transition-colors">
+                  <Checkbox 
+                    checked={isCatSelected}
+                    onCheckedChange={() => toggleCategory(cat)}
+                    className="rounded border-muted-foreground/30 data-[state=checked]:bg-primary data-[state=checked]:border-primary"
+                  />
+                  <AccordionTrigger className="flex-1 hover:no-underline py-3 text-[11px] font-bold text-[#1a2b3c] uppercase tracking-widest justify-between gap-3 ml-3">
+                    <div className="flex items-center gap-2">
+                      <span>{cat}</span>
+                      <Badge variant="outline" className="text-[9px] font-bold border-muted-foreground/20 text-muted-foreground/60">
+                        {catQuestions.length}
+                      </Badge>
+                    </div>
+                  </AccordionTrigger>
+                </div>
                 <AccordionContent className="pb-4 pl-9">
                   <div className="space-y-4 pt-2">
                     {catQuestions.map((q) => (
