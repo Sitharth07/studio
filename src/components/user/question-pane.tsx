@@ -14,6 +14,7 @@ import {
 } from '@/components/ui/accordion';
 import { Search, ListFilter, ArrowRight, X } from 'lucide-react';
 import { COMPLIANCE_QUESTIONS } from '@/lib/mock-data';
+import { Badge } from '@/components/ui/badge';
 
 export function QuestionPane() {
   const [search, setSearch] = useState('');
@@ -36,7 +37,7 @@ export function QuestionPane() {
   };
 
   return (
-    <div className="w-[340px] border-r bg-white h-full flex flex-col shadow-none z-10">
+    <div className="w-[340px] border-r bg-white h-full flex flex-col shadow-none z-10 transition-all duration-300">
       <div className="p-6 border-b space-y-5">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2 font-bold text-[#1a2b3c] text-sm uppercase tracking-wider">
@@ -66,7 +67,7 @@ export function QuestionPane() {
       </div>
 
       <ScrollArea className="flex-1 px-4 py-4">
-        <Accordion type="multiple" defaultValue={['Scheme Information']} className="space-y-1">
+        <Accordion type="multiple" defaultValue={['SCHEME INFORMATION']} className="space-y-1">
           {categories.map((cat) => {
             const catQuestions = COMPLIANCE_QUESTIONS.filter(q => q.category === cat && q.question.toLowerCase().includes(search.toLowerCase()));
             if (catQuestions.length === 0) return null;
@@ -112,12 +113,10 @@ export function QuestionPane() {
           className="w-full bg-primary hover:bg-primary/90 text-white shadow-xl h-14 text-sm font-bold rounded-full transition-all flex items-center justify-between px-8 group"
           disabled={selected.length === 0}
         >
-          <span>Run AI Extraction ({selected.length})</span>
+          <span>Run Extraction ({selected.length})</span>
           <ArrowRight className="w-5 h-5 transition-transform group-hover:translate-x-1" />
         </Button>
       </div>
     </div>
   );
 }
-
-import { Badge } from '../ui/badge';

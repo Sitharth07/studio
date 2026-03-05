@@ -12,14 +12,14 @@ export function UserWorkspace() {
   const { isPaneCOpen } = useApp();
 
   return (
-    <div className="flex h-[calc(100vh-64px)] overflow-hidden bg-[#f4f7f9] ml-[260px]">
-      {/* Pane A: Selection (Left Sidebar) */}
+    <div className="flex h-full overflow-hidden bg-[#f4f7f9] relative">
+      {/* Pane A: Selection (Left Sidebar Panel) */}
       <QuestionPane />
 
-      {/* Pane B: Analysis (Center) */}
+      {/* Pane B: Analysis (Center Feed) */}
       <AnalysisPane />
 
-      {/* Pane C: Evidence (Right Sidebar) */}
+      {/* Pane C: Evidence (Right Sidebar Panel) */}
       {isPaneCOpen && <EvidencePane />}
     </div>
   );

@@ -43,9 +43,9 @@ export function AnalysisPane() {
   };
 
   return (
-    <div className="flex-1 flex flex-col h-full bg-[#f4f7f9] relative">
+    <div className="flex-1 flex flex-col h-full bg-[#f4f7f9] relative transition-all duration-300">
       <ScrollArea className="flex-1 px-10 py-10">
-        <div className="max-w-3xl mx-auto space-y-10 pb-40">
+        <div className="max-w-4xl mx-auto space-y-10 pb-40">
           
           {/* Answer Card 1: Standard Response */}
           <Card className="border-none shadow-sm rounded-3xl bg-white overflow-hidden p-0 group hover:shadow-md transition-all">
@@ -88,7 +88,7 @@ export function AnalysisPane() {
             </div>
 
             {/* Contextual Admin Controls */}
-            {userRole === 'admin' ? (
+            {userRole === 'admin' && (
               <div className="bg-[#f8fafc] border-t px-8 py-4 flex items-center justify-between">
                 <div className="flex items-center gap-4">
                   <TooltipProvider>
@@ -99,7 +99,7 @@ export function AnalysisPane() {
                           Approve
                         </Button>
                       </TooltipTrigger>
-                      <TooltipContent>Mark as compliant and verified</TooltipContent>
+                      <TooltipContent>Mark as compliant</TooltipContent>
                     </Tooltip>
                   </TooltipProvider>
 
@@ -117,14 +117,6 @@ export function AnalysisPane() {
                     Edit Logic
                   </Button>
                 </div>
-              </div>
-            ) : (
-              <div className="px-8 py-4 border-t flex items-center justify-between bg-[#f8fafc]">
-                <p className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest">AptiaOne System Extraction</p>
-                <Button variant="ghost" size="sm" className="h-8 rounded-lg text-[10px] font-bold gap-2 text-muted-foreground hover:text-primary">
-                  <Edit3 className="w-3.5 h-3.5" />
-                  Suggest Edit
-                </Button>
               </div>
             )}
           </Card>
@@ -159,38 +151,20 @@ export function AnalysisPane() {
                   <ExternalLink className="w-3 h-3" />
                   Trust Deed 2023, p.45
                 </button>
-                <button 
-                  onClick={handleCitationClick}
-                  className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-primary/5 text-primary text-[10px] font-bold hover:bg-primary/10 transition-colors border border-primary/20"
-                >
-                  <ExternalLink className="w-3 h-3" />
-                  Scheme Rules, p.8
-                </button>
               </div>
             </div>
 
-            {/* Admin Specific Conflicts */}
-            {userRole === 'admin' ? (
+            {/* Admin Controls for Conflict */}
+            {userRole === 'admin' && (
               <div className="bg-orange-50/30 border-t px-8 py-4 flex items-center justify-between">
                 <div className="flex items-center gap-4">
                   <Button variant="ghost" size="sm" className="h-9 px-3 rounded-xl text-[10px] font-bold gap-2 text-orange-600 hover:bg-orange-50">
                     <AlertTriangle className="w-3.5 h-3.5" />
                     Mark Conflict
                   </Button>
-                  <Button variant="ghost" size="sm" className="h-9 px-3 rounded-xl text-[10px] font-bold gap-2 text-[#4a5568] hover:bg-muted">
-                    <MessageSquare className="w-3.5 h-3.5" />
-                    Review Note
-                  </Button>
                 </div>
                 <Button className="h-9 px-6 rounded-xl text-[10px] font-bold bg-primary hover:bg-primary/90 text-white shadow-md">
                   Resolve Answer
-                </Button>
-              </div>
-            ) : (
-              <div className="pt-6 px-8 pb-8 border-t flex items-center justify-between bg-[#f8fafc]">
-                <p className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest">Verification Pending</p>
-                <Button variant="outline" size="sm" className="h-9 rounded-xl text-[10px] font-bold border-orange-200 text-orange-600 hover:bg-orange-50">
-                  Submit for Admin Review
                 </Button>
               </div>
             )}
@@ -198,15 +172,15 @@ export function AnalysisPane() {
         </div>
       </ScrollArea>
 
-      {/* Bottom Query Input */}
+      {/* Unified Chat Input */}
       <div className={cn(
-        "fixed bottom-10 px-10 transition-all",
-        isPaneCOpen ? "right-[420px] left-[360px]" : "right-10 left-[360px]"
+        "absolute bottom-8 left-1/2 -translate-x-1/2 w-full max-w-4xl px-10 transition-all duration-300",
+        isPaneCOpen ? "pr-[430px]" : ""
       )}>
-        <div className="max-w-3xl mx-auto relative group">
+        <div className="relative group">
           <Input 
             className="pl-8 pr-16 py-8 bg-white border-none shadow-2xl rounded-3xl text-sm placeholder:text-muted-foreground/50 transition-all focus:ring-2 focus:ring-primary/20"
-            placeholder={userRole === 'admin' ? "Admin direct query: Ask anything about the scheme..." : "Ask a custom compliance question..."}
+            placeholder={userRole === 'admin' ? "Admin: Query the scheme knowledge base..." : "Ask a custom compliance question..."}
             value={customQuery}
             onChange={(e) => setCustomQuery(e.target.value)}
           />
@@ -217,6 +191,9 @@ export function AnalysisPane() {
             <ArrowRight className="w-5 h-5" />
           </Button>
         </div>
+        <p className="text-center text-[10px] text-muted-foreground mt-3 font-medium uppercase tracking-widest opacity-60">
+          AptiaOne extraction engine is optimized for Trust Deeds and factor booklets
+        </p>
       </div>
     </div>
   );

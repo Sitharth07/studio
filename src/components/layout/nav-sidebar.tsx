@@ -5,14 +5,12 @@ import React from 'react';
 import { cn } from '@/lib/utils';
 import { 
   ShieldCheck, 
-  BarChart3, 
   FolderKanban, 
   Settings2, 
   History, 
   Users2, 
   Activity,
   ChevronRight,
-  LayoutDashboard
 } from 'lucide-react';
 import { useApp, AppView } from '@/lib/store';
 
@@ -20,16 +18,10 @@ interface NavItem {
   id: AppView;
   name: string;
   icon: any;
-  adminOnly?: boolean;
 }
 
 export function NavSidebar() {
-  const { activeView, setActiveView, userRole, isAdminConsoleOpen } = useApp();
-
-  const workspaceItems: NavItem[] = [
-    { id: 'compliance', name: 'Compliance Workspace', icon: ShieldCheck },
-    { id: 'reports', name: 'Reports / Export', icon: BarChart3 },
-  ];
+  const { activeView, setActiveView } = useApp();
 
   const adminItems: NavItem[] = [
     { id: 'projects', name: 'Projects & Ingestion', icon: FolderKanban },
@@ -38,8 +30,6 @@ export function NavSidebar() {
     { id: 'team', name: 'Team Management', icon: Users2 },
     { id: 'status', name: 'System Status', icon: Activity },
   ];
-
-  const currentItems = isAdminConsoleOpen ? adminItems : workspaceItems;
 
   return (
     <div className="w-[260px] h-screen bg-[#1a2b3c] flex flex-col fixed left-0 top-0 z-40 text-white shadow-2xl border-r border-white/5">
@@ -53,11 +43,11 @@ export function NavSidebar() {
       <div className="flex-1 overflow-y-auto custom-scrollbar px-4 space-y-8 py-4">
         <div className="space-y-2">
           <p className="px-4 text-[10px] font-bold text-slate-500 uppercase tracking-[0.2em]">
-            {isAdminConsoleOpen ? 'Admin Console' : 'Workspace'}
+            Command Center
           </p>
           
           <nav className="space-y-1">
-            {currentItems.map((item) => (
+            {adminItems.map((item) => (
               <button
                 key={item.id}
                 onClick={() => setActiveView(item.id)}
@@ -92,13 +82,13 @@ export function NavSidebar() {
           <div className="flex items-center gap-3 mb-3">
             <div className="w-2 h-2 rounded-full bg-primary animate-pulse" />
             <p className="text-[10px] text-slate-400 font-bold uppercase tracking-widest">
-              {isAdminConsoleOpen ? 'ADMIN MODE' : 'WORKSPACE'}
+              ADMIN CONSOLE
             </p>
           </div>
           <div className="space-y-2">
             <div className="flex justify-between items-center text-[11px] font-medium">
-              <span className="text-slate-500">Status</span>
-              <span className="text-primary font-bold">Optimized</span>
+              <span className="text-slate-500">Node Status</span>
+              <span className="text-primary font-bold">Active</span>
             </div>
           </div>
         </div>
