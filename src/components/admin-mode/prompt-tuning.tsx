@@ -19,7 +19,8 @@ import {
   Edit3,
   Trash2,
   Settings2,
-  AlertCircle
+  ChevronDown,
+  ListFilter
 } from 'lucide-react';
 import { EXTRACTION_FIELDS, ExtractionField } from '@/lib/mock-data';
 import { 
@@ -32,7 +33,14 @@ import {
 } from '@/components/ui/dialog';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
+import { 
+  Accordion, 
+  AccordionContent, 
+  AccordionItem, 
+  AccordionTrigger 
+} from '@/components/ui/accordion';
 import { useToast } from '@/hooks/use-toast';
+import { cn } from '@/lib/utils';
 
 export function PromptTuning() {
   const { toast } = useToast();
@@ -54,11 +62,21 @@ export function PromptTuning() {
   });
 
   const filteredFields = fields.filter(f => {
-    const fieldName = f.fieldName?.toLowerCase() || '';
-    const category = f.category?.toLowerCase() || '';
+    const fieldName = (f.fieldName || '').toLowerCase();
+    const category = (f.category || '').toLowerCase();
     const searchTerm = search.toLowerCase();
     return fieldName.includes(searchTerm) || category.includes(searchTerm);
   });
+
+  // Group fields by category
+  const categories = Array.from(new Set(fields.map(f => f.category)));
+  const groupedFields = categories.reduce((acc, cat) => {
+    const catFields = filteredFields.filter(f => f.category === cat);
+    if (catFields.length > 0) {
+      acc[cat] = catFields;
+    }
+    return acc;
+  }, {} as Record<string, ExtractionField[]>);
 
   const handleAddField = () => {
     if (!formData.fieldName || !formData.handlingLogic) {
@@ -299,66 +317,88 @@ export function PromptTuning() {
           </DialogContent>
         </Dialog>
 
-        <div className="bg-white rounded-[24px] border-none shadow-sm overflow-hidden p-5">
-          <Table>
-            <TableHeader className="bg-transparent border-b">
-              <TableRow className="hover:bg-transparent border-none">
-                <TableHead className="font-bold text-[10px] uppercase tracking-[0.15em] text-muted-foreground py-6">Field Name</TableHead>
-                <TableHead className="font-bold text-[10px] uppercase tracking-[0.15em] text-muted-foreground py-6">Description</TableHead>
-                <TableHead className="font-bold text-[10px] uppercase tracking-[0.15em] text-muted-foreground py-6">Valid Values</TableHead>
-                <TableHead className="font-bold text-[10px] uppercase tracking-[0.15em] text-muted-foreground py-6">Handling Logic</TableHead>
-                <TableHead className="font-bold text-[10px] uppercase tracking-[0.15em] text-muted-foreground py-6 text-right">Actions</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {filteredFields.map((field) => (
-                <TableRow key={field.id} className="hover:bg-muted/10 transition-colors border-b-border/30 last:border-0 group">
-                  <TableCell className="py-8 align-top">
-                    <div className="space-y-3">
-                      <p className="text-[15px] font-bold text-[#1a2b3c] leading-tight">{field.fieldName}</p>
-                      <Badge variant="secondary" className="text-[9px] uppercase font-bold text-muted-foreground/60 bg-muted/50 border-none px-2 py-0.5 rounded-sm">
-                        {field.category}
+        <div className="space-y-6">
+          <Accordion type="multiple" defaultValue={Object.keys(groupedFields)} className="space-y-4">
+            {Object.entries(groupedFields).map(([category, catFields]) => (
+              <AccordionItem key={category} value={category} className="bg-white rounded-3xl border-none shadow-sm overflow-hidden px-5">
+                <AccordionTrigger className="hover:no-underline py-6">
+                  <div className="flex items-center gap-4">
+                    <div className="w-10 h-10 rounded-xl bg-primary/5 flex items-center justify-center border border-primary/10">
+                      <ListFilter className="w-5 h-5 text-primary" />
+                    </div>
+                    <div className="flex items-center gap-3">
+                      <h2 className="text-lg font-bold text-[#1a2b3c] uppercase tracking-wider">{category}</h2>
+                      <Badge variant="secondary" className="bg-muted text-muted-foreground text-[10px] font-bold border-none">
+                        {catFields.length}
                       </Badge>
                     </div>
-                  </TableCell>
-                  <TableCell className="text-[13px] text-muted-foreground/80 align-top py-8 max-w-[240px] leading-relaxed">
-                    {field.description}
-                  </TableCell>
-                  <TableCell className="align-top py-8">
-                    <span className="text-[13px] font-medium text-muted-foreground/50">
-                      {field.validValues || 'Any value'}
-                    </span>
-                  </TableCell>
-                  <TableCell className="text-[13px] text-muted-foreground/80 align-top py-8 max-w-[340px] leading-relaxed italic">
-                    {field.handlingLogic || 'Search for definitions and extract the relevant value.'}
-                  </TableCell>
-                  <TableCell className="text-right align-top py-8">
-                    <div className="flex justify-end gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
-                      <Button 
-                        variant="ghost" 
-                        size="icon" 
-                        className="h-9 w-9 text-muted-foreground hover:text-primary rounded-lg bg-muted/20"
-                        onClick={() => openEditModal(field)}
-                      >
-                        <Edit3 className="w-4 h-4" />
-                      </Button>
-                      <Button 
-                        variant="ghost" 
-                        size="icon" 
-                        className="h-9 w-9 text-muted-foreground hover:text-destructive rounded-lg bg-muted/20"
-                        onClick={() => setFields(prev => prev.filter(f => f.id !== field.id))}
-                      >
-                        <Trash2 className="w-4 h-4" />
-                      </Button>
-                    </div>
-                  </TableCell>
-                </TableRow>
-              ))}
-            </TableBody>
-          </Table>
+                  </div>
+                </AccordionTrigger>
+                <AccordionContent className="pt-0 pb-6">
+                  <Table>
+                    <TableHeader className="bg-transparent border-b">
+                      <TableRow className="hover:bg-transparent border-none">
+                        <TableHead className="font-bold text-[10px] uppercase tracking-[0.15em] text-muted-foreground py-6 w-[200px]">Field Name</TableHead>
+                        <TableHead className="font-bold text-[10px] uppercase tracking-[0.15em] text-muted-foreground py-6 w-[240px]">Description</TableHead>
+                        <TableHead className="font-bold text-[10px] uppercase tracking-[0.15em] text-muted-foreground py-6 w-[150px]">Valid Values</TableHead>
+                        <TableHead className="font-bold text-[10px] uppercase tracking-[0.15em] text-muted-foreground py-6">Handling Logic</TableHead>
+                        <TableHead className="font-bold text-[10px] uppercase tracking-[0.15em] text-muted-foreground py-6 text-right w-[100px]">Actions</TableHead>
+                      </TableRow>
+                    </TableHeader>
+                    <TableBody>
+                      {catFields.map((field) => (
+                        <TableRow key={field.id} className="hover:bg-muted/10 transition-colors border-b-border/30 last:border-0 group">
+                          <TableCell className="py-6 align-top">
+                            <p className="text-[14px] font-bold text-[#1a2b3c] leading-tight">{field.fieldName}</p>
+                          </TableCell>
+                          <TableCell className="text-[13px] text-muted-foreground/80 align-top py-6 leading-relaxed">
+                            {field.description}
+                          </TableCell>
+                          <TableCell className="align-top py-6">
+                            <span className="text-[13px] font-medium text-muted-foreground/50">
+                              {field.validValues || 'Any value'}
+                            </span>
+                          </TableCell>
+                          <TableCell className="text-[13px] text-muted-foreground/80 align-top py-6 leading-relaxed italic whitespace-pre-wrap">
+                            {field.handlingLogic}
+                          </TableCell>
+                          <TableCell className="text-right align-top py-6">
+                            <div className="flex justify-end gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
+                              <Button 
+                                variant="ghost" 
+                                size="icon" 
+                                className="h-9 w-9 text-muted-foreground hover:text-primary rounded-lg bg-muted/20"
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  openEditModal(field);
+                                }}
+                              >
+                                <Edit3 className="w-4 h-4" />
+                              </Button>
+                              <Button 
+                                variant="ghost" 
+                                size="icon" 
+                                className="h-9 w-9 text-muted-foreground hover:text-destructive rounded-lg bg-muted/20"
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  setFields(prev => prev.filter(f => f.id !== field.id));
+                                }}
+                              >
+                                <Trash2 className="w-4 h-4" />
+                              </Button>
+                            </div>
+                          </TableCell>
+                        </TableRow>
+                      ))}
+                    </TableBody>
+                  </Table>
+                </AccordionContent>
+              </AccordionItem>
+            ))}
+          </Accordion>
           
-          {filteredFields.length === 0 && (
-            <div className="py-24 text-center space-y-4">
+          {Object.keys(groupedFields).length === 0 && (
+            <div className="py-24 text-center space-y-4 bg-white rounded-3xl shadow-sm">
               <div className="bg-muted/30 w-16 h-16 rounded-3xl flex items-center justify-center mx-auto mb-2">
                 <Search className="w-7 h-7 text-muted-foreground/30" />
               </div>
