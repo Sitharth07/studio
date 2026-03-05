@@ -1,6 +1,7 @@
+
 "use client";
 
-import React, { useState } from 'react';
+import React, { useState, useRef } from 'react';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
@@ -46,9 +47,12 @@ import {
   Layers,
   ChevronRight,
   Clock,
+  X,
+  FileUp
 } from 'lucide-react';
 import { useApp, Project, Document } from '@/lib/store';
 import { useToast } from '@/hooks/use-toast';
+import { cn } from '@/lib/utils';
 
 export function ProjectManagement() {
   const { toast } = useToast();
@@ -57,11 +61,16 @@ export function ProjectManagement() {
   const [selectedProjectId, setSelectedProjectId] = useState<string | null>(null);
   const [isProcessing, setIsProcessing] = useState(false);
   const [projectSearch, setProjectSearch] = useState('');
+  const fileInputRef = useRef<HTMLInputElement>(null);
 
   // Form states
   const [newClient, setNewClient] = useState({ name: '', description: '' });
   const [newProject, setNewProject] = useState({ name: '', clientId: '', schemeName: '', schemeType: 'DB' as Project['schemeType'] });
-  const [newDocument, setNewDocument] = useState<{ name: string; tag: Document['tag'] }>({ name: '', tag: 'Trust Deed' });
+  const [newDocument, setNewDocument] = useState<{ name: string; tag: Document['tag']; file: File | null }>({ 
+    name: '', 
+    tag: 'Trust Deed',
+    file: null 
+  });
   
   const [isClientModalOpen, setIsClientModalOpen] = useState(false);
   const [isProjectModalOpen, setIsProjectModalOpen] = useState(false);
@@ -136,6 +145,13 @@ export function ProjectManagement() {
     });
   };
 
+  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    if (e.target.files && e.target.files[0]) {
+      const file = e.target.files[0];
+      setNewDocument(prev => ({ ...prev, file, name: file.name }));
+    }
+  };
+
   const handleUploadDocument = () => {
     if (!newDocument.name || !selectedProjectId) return;
     
@@ -143,7 +159,7 @@ export function ProjectManagement() {
     const doc: Document = {
       id,
       projectId: selectedProjectId,
-      name: newDocument.name.endsWith('.pdf') ? newDocument.name : `${newDocument.name}.pdf`,
+      name: newDocument.name,
       tag: newDocument.tag,
       status: 'Uploaded',
       pages: Math.floor(Math.random() * 100) + 10,
@@ -151,7 +167,7 @@ export function ProjectManagement() {
     };
 
     setDocuments(prev => [...prev, doc]);
-    setNewDocument({ name: '', tag: 'Trust Deed' });
+    setNewDocument({ name: '', tag: 'Trust Deed', file: null });
     setIsUploadModalOpen(false);
     toast({
       title: "Document Uploaded",
@@ -211,20 +227,48 @@ export function ProjectManagement() {
               </DialogTrigger>
               <DialogContent className="max-w-md">
                 <DialogHeader>
-                  <DialogTitle className="text-xl font-bold">Upload to {selectedProject.name}</DialogTitle>
+                  <DialogTitle className="text-xl font-bold">Local File Upload</DialogTitle>
                 </DialogHeader>
                 <div className="space-y-6 py-4">
-                  <div className="space-y-2">
-                    <Label className="text-xs font-bold uppercase tracking-widest text-muted-foreground">Document Name</Label>
-                    <Input 
-                      value={newDocument.name} 
-                      onChange={(e) => setNewDocument({ ...newDocument, name: e.target.value })} 
-                      placeholder="e.g. 2024 Trust Deed" 
-                      className="h-11 rounded-xl"
+                  <div 
+                    onClick={() => fileInputRef.current?.click()}
+                    className={cn(
+                      "border-2 border-dashed rounded-2xl p-8 flex flex-col items-center justify-center gap-4 cursor-pointer transition-all hover:bg-muted/50",
+                      newDocument.file ? "border-primary bg-primary/5" : "border-muted-foreground/20"
+                    )}
+                  >
+                    <input 
+                      type="file" 
+                      className="hidden" 
+                      ref={fileInputRef} 
+                      onChange={handleFileChange}
+                      accept=".pdf,.doc,.docx"
                     />
+                    {newDocument.file ? (
+                      <>
+                        <div className="w-12 h-12 bg-primary/10 rounded-xl flex items-center justify-center">
+                          <FileText className="w-6 h-6 text-primary" />
+                        </div>
+                        <div className="text-center">
+                          <p className="text-sm font-bold text-[#1a2b3c]">{newDocument.file.name}</p>
+                          <p className="text-xs text-muted-foreground">{(newDocument.file.size / 1024 / 1024).toFixed(2)} MB</p>
+                        </div>
+                      </>
+                    ) : (
+                      <>
+                        <div className="w-12 h-12 bg-muted rounded-xl flex items-center justify-center">
+                          <FileUp className="w-6 h-6 text-muted-foreground" />
+                        </div>
+                        <div className="text-center">
+                          <p className="text-sm font-bold text-[#1a2b3c]">Select local file</p>
+                          <p className="text-[10px] text-muted-foreground uppercase font-bold tracking-widest mt-1">PDF or Word Documents</p>
+                        </div>
+                      </>
+                    )}
                   </div>
+
                   <div className="space-y-2">
-                    <Label className="text-xs font-bold uppercase tracking-widest text-muted-foreground">Category Tag</Label>
+                    <Label className="text-xs font-bold uppercase tracking-widest text-muted-foreground">Mandatory Document Tag</Label>
                     <Select value={newDocument.tag} onValueChange={(v: any) => setNewDocument({ ...newDocument, tag: v })}>
                       <SelectTrigger className="h-11 rounded-xl border-muted-foreground/20">
                         <SelectValue placeholder="Select type..." />
@@ -242,7 +286,13 @@ export function ProjectManagement() {
                 </div>
                 <DialogFooter>
                   <Button variant="ghost" className="rounded-xl" onClick={() => setIsUploadModalOpen(false)}>Cancel</Button>
-                  <Button className="bg-primary text-white rounded-xl px-8" onClick={handleUploadDocument}>Upload Document</Button>
+                  <Button 
+                    className="bg-primary text-white rounded-xl px-8" 
+                    onClick={handleUploadDocument}
+                    disabled={!newDocument.file}
+                  >
+                    Process File
+                  </Button>
                 </DialogFooter>
               </DialogContent>
             </Dialog>

@@ -1,3 +1,4 @@
+
 "use client";
 
 import React from 'react';
@@ -6,6 +7,13 @@ import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
 import { Download, Bell, Search, Settings2, LayoutDashboard, ShieldCheck } from 'lucide-react';
 import { Input } from '@/components/ui/input';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { cn } from '@/lib/utils';
 
 export function Header() {
@@ -13,7 +21,10 @@ export function Header() {
     userRole, 
     isAdminConsoleOpen, 
     setIsAdminConsoleOpen,
-    setActiveView
+    setActiveView,
+    projects,
+    selectedProject,
+    setSelectedProject
   } = useApp();
 
   const handleToggleAdminConsole = () => {
@@ -36,10 +47,39 @@ export function Header() {
           <span className="text-lg font-bold tracking-tight text-[#1a2b3c]">AptiaOne</span>
         </div>
 
-        <div className="h-6 w-px bg-border mx-2" />
+        {/* Project Selector - Only visible in Workspace Mode */}
+        {!isAdminConsoleOpen && (
+          <div className="flex items-center gap-3">
+            <div className="h-6 w-px bg-border mx-2" />
+            <div className="flex items-center gap-2">
+              <span className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest hidden md:inline">Project:</span>
+              <Select 
+                value={selectedProject?.id} 
+                onValueChange={(id) => {
+                  const p = projects.find(proj => proj.id === id);
+                  if (p) setSelectedProject(p);
+                }}
+              >
+                <SelectTrigger className="h-9 border-none bg-primary/5 text-primary font-bold text-[11px] rounded-lg min-w-[180px] hover:bg-primary/10 transition-colors">
+                  <div className="flex items-center gap-2">
+                    <div className="w-1.5 h-1.5 rounded-full bg-primary animate-pulse" />
+                    <SelectValue placeholder="Select Project" />
+                  </div>
+                </SelectTrigger>
+                <SelectContent className="rounded-xl border-none shadow-2xl">
+                  {projects.map((p) => (
+                    <SelectItem key={p.id} value={p.id} className="text-xs font-semibold py-2.5 rounded-lg">
+                      {p.name}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+          </div>
+        )}
 
         {!isAdminConsoleOpen && (
-          <div className="relative max-w-sm w-full ml-4">
+          <div className="relative max-w-xs w-full ml-4 hidden lg:block">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
             <Input 
               placeholder="Search Workspace..." 
@@ -55,7 +95,7 @@ export function Header() {
             onClick={handleToggleAdminConsole}
             variant={isAdminConsoleOpen ? "secondary" : "outline"} 
             className={cn(
-              "h-10 rounded-xl text-[11px] font-bold gap-2 px-4 shadow-sm border-primary/20",
+              "h-10 rounded-xl text-[11px] font-bold gap-2 px-4 shadow-sm border-primary/20 transition-all",
               isAdminConsoleOpen ? "bg-primary/10 text-primary border-primary/30" : "text-primary hover:bg-primary/5"
             )}
           >
@@ -74,19 +114,19 @@ export function Header() {
         )}
 
         {!isAdminConsoleOpen && (
-          <Button variant="outline" size="sm" className="h-10 rounded-xl text-[11px] font-bold border-muted-foreground/10 hover:bg-muted/30 gap-2 px-4">
+          <Button variant="outline" size="sm" className="h-10 rounded-xl text-[11px] font-bold border-muted-foreground/10 hover:bg-muted/30 gap-2 px-4 hidden sm:flex">
             <Download className="w-3.5 h-3.5" />
             Export CSV
           </Button>
         )}
 
         <div className="flex items-center gap-3 pl-4 border-l h-9">
-          <Button variant="ghost" size="icon" className="h-10 w-10 rounded-xl text-muted-foreground hover:bg-muted/40">
+          <Button variant="ghost" size="icon" className="h-10 w-10 rounded-xl text-muted-foreground hover:bg-muted/40 hidden xs:flex">
             <Bell className="w-5 h-5" />
           </Button>
           
           <div className="flex items-center gap-3">
-            <div className="text-right">
+            <div className="text-right hidden sm:block">
               <p className="text-xs font-bold text-[#1a2b3c] leading-tight">
                 {userRole === 'admin' ? 'Sarah Mitchell' : 'Senior Analyst'}
               </p>
