@@ -4,6 +4,7 @@
 import React, { createContext, useContext, useState, ReactNode } from 'react';
 
 export type AppMode = 'user' | 'admin';
+export type AdminView = 'projects' | 'ingestion' | 'tuning' | 'operations' | 'team';
 
 export interface Project {
   id: string;
@@ -20,22 +21,13 @@ export interface Document {
   pages: number;
 }
 
-export interface AuditLog {
-  id: string;
-  timestamp: string;
-  user: string;
-  actionType: string;
-  questionAsked: string;
-  aiAnswer: string;
-  humanEdit: string | null;
-  sourceCited: string;
-}
-
 interface AppState {
   isAuthenticated: boolean;
   setIsAuthenticated: (val: boolean) => void;
   mode: AppMode;
   setMode: (mode: AppMode) => void;
+  adminView: AdminView;
+  setAdminView: (view: AdminView) => void;
   selectedProject: Project | null;
   setSelectedProject: (project: Project | null) => void;
   projects: Project[];
@@ -52,6 +44,7 @@ const AppContext = createContext<AppState | undefined>(undefined);
 export const AppProvider = ({ children }: { children: ReactNode }) => {
   const [isAuthenticated, setIsAuthenticated] = useState(false);
   const [mode, setMode] = useState<AppMode>('user');
+  const [adminView, setAdminView] = useState<AdminView>('tuning');
   const [isPaneCOpen, setIsPaneCOpen] = useState(false);
   const [selectedCitation, setSelectedCitation] = useState<{ docName: string; page: number; text: string } | null>(null);
   
@@ -72,6 +65,7 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
     <AppContext.Provider value={{ 
       isAuthenticated, setIsAuthenticated,
       mode, setMode, 
+      adminView, setAdminView,
       selectedProject, setSelectedProject, 
       projects,
       documents, setDocuments,

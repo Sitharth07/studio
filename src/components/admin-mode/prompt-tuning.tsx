@@ -1,3 +1,4 @@
+
 "use client";
 
 import React, { useState } from 'react';
@@ -15,11 +16,8 @@ import { Badge } from '@/components/ui/badge';
 import { 
   Plus, 
   Search, 
-  Edit2, 
-  Trash2, 
-  Settings2,
-  Filter,
-  ArrowUpDown
+  Settings,
+  Trash2,
 } from 'lucide-react';
 import { EXTRACTION_FIELDS, ExtractionField } from '@/lib/mock-data';
 import { 
@@ -43,119 +41,107 @@ export function PromptTuning() {
   );
 
   return (
-    <div className="ml-64 p-8 bg-background min-h-[calc(100vh-64px)]">
-      <div className="max-w-6xl mx-auto space-y-6">
-        <div className="flex items-center justify-between">
+    <div className="ml-[240px] p-10 bg-[#f4f7f9] min-h-[calc(100vh-64px)]">
+      <div className="max-w-7xl mx-auto space-y-8">
+        <div className="flex items-end justify-between">
           <div className="space-y-1">
-            <h1 className="text-2xl font-bold text-primary flex items-center gap-2">
-              <Settings2 className="w-6 h-6" />
-              Prompt Tuning
-            </h1>
-            <p className="text-sm text-muted-foreground">Configure how the AI extracts and interprets compliance data from documents.</p>
+            <h1 className="text-3xl font-bold text-[#1a2b3c]">Prompt Tuning</h1>
+            <p className="text-sm text-muted-foreground font-medium">Manage extraction fields and compliance questions used for document analysis.</p>
           </div>
 
-          <Dialog>
-            <DialogTrigger asChild>
-              <Button className="bg-primary hover:bg-primary/90 shadow-md">
-                <Plus className="w-4 h-4 mr-2" />
-                Add New Field
-              </Button>
-            </DialogTrigger>
-            <DialogContent className="max-w-2xl">
-              <DialogHeader>
-                <DialogTitle>Create Extraction Field</DialogTitle>
-              </DialogHeader>
-              <div className="grid grid-cols-2 gap-4 py-4">
-                <div className="space-y-2">
-                  <Label>Field Name</Label>
-                  <Input placeholder="e.g. Normal Retirement Age" />
-                </div>
-                <div className="space-y-2">
-                  <Label>Category</Label>
-                  <Input placeholder="e.g. Definitions" />
-                </div>
-                <div className="col-span-2 space-y-2">
-                  <Label>Description</Label>
-                  <Textarea placeholder="What does this field represent?" />
-                </div>
-                <div className="col-span-2 space-y-2">
-                  <Label>Valid Values</Label>
-                  <Input placeholder="e.g. Yes / No, or Any numeric value" />
-                </div>
-                <div className="col-span-2 space-y-2">
-                  <Label>Handling Logic / Instruction</Label>
-                  <Textarea placeholder="Describe exactly how the AI should find this information..." className="h-32" />
-                </div>
-              </div>
-              <DialogFooter>
-                <Button variant="outline">Cancel</Button>
-                <Button className="bg-primary">Save Extraction Field</Button>
-              </DialogFooter>
-            </DialogContent>
-          </Dialog>
-        </div>
+          <div className="flex items-center gap-4">
+            <div className="relative w-72">
+              <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+              <Input 
+                placeholder="Search table..." 
+                className="pl-11 bg-white border-none h-11 rounded-xl shadow-sm focus:ring-1 focus:ring-primary/20" 
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+              />
+            </div>
 
-        <div className="flex items-center gap-4 bg-white p-4 rounded-xl border shadow-sm">
-          <div className="relative flex-1 max-w-md">
-            <Search className="absolute left-3 top-2.5 h-4 w-4 text-muted-foreground" />
-            <Input 
-              placeholder="Search by field name or category..." 
-              className="pl-9 bg-muted/20" 
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-            />
-          </div>
-          <Button variant="outline" size="sm" className="h-10">
-            <Filter className="w-4 h-4 mr-2" />
-            Filter
-          </Button>
-        </div>
-
-        <div className="bg-white rounded-xl border shadow-sm overflow-hidden">
-          <Table>
-            <TableHeader className="bg-muted/30">
-              <TableRow>
-                <TableHead className="w-[280px]">
-                  <div className="flex items-center gap-2">
-                    Field Name
-                    <ArrowUpDown className="w-3 h-3" />
+            <Dialog>
+              <DialogTrigger asChild>
+                <Button className="bg-primary hover:bg-primary/90 shadow-lg h-11 px-8 rounded-xl font-bold gap-2">
+                  <Plus className="w-5 h-5" />
+                  Add New Field
+                </Button>
+              </DialogTrigger>
+              <DialogContent className="max-w-2xl">
+                <DialogHeader>
+                  <DialogTitle className="text-xl font-bold">Create Extraction Field</DialogTitle>
+                </DialogHeader>
+                <div className="grid grid-cols-2 gap-6 py-6">
+                  <div className="space-y-2">
+                    <Label className="text-xs font-bold uppercase tracking-wider text-muted-foreground">Field Name</Label>
+                    <Input placeholder="e.g. Normal Retirement Age" className="h-11 rounded-xl" />
                   </div>
-                </TableHead>
-                <TableHead>Description</TableHead>
-                <TableHead className="w-[150px]">Valid Values</TableHead>
-                <TableHead>Handling Logic</TableHead>
-                <TableHead className="text-right">Actions</TableHead>
+                  <div className="space-y-2">
+                    <Label className="text-xs font-bold uppercase tracking-wider text-muted-foreground">Category</Label>
+                    <Input placeholder="e.g. DEFINITIONS" className="h-11 rounded-xl" />
+                  </div>
+                  <div className="col-span-2 space-y-2">
+                    <Label className="text-xs font-bold uppercase tracking-wider text-muted-foreground">Description</Label>
+                    <Textarea placeholder="What does this field represent?" className="rounded-xl resize-none h-24" />
+                  </div>
+                  <div className="col-span-2 space-y-2">
+                    <Label className="text-xs font-bold uppercase tracking-wider text-muted-foreground">Valid Values</Label>
+                    <Input placeholder="e.g. Any numeric value, Yes / No" className="h-11 rounded-xl" />
+                  </div>
+                  <div className="col-span-2 space-y-2">
+                    <Label className="text-xs font-bold uppercase tracking-wider text-muted-foreground">Handling Logic / Instruction</Label>
+                    <Textarea placeholder="Describe exactly how the AI should find this information..." className="h-32 rounded-xl resize-none" />
+                  </div>
+                </div>
+                <DialogFooter className="gap-3">
+                  <Button variant="ghost" className="rounded-xl font-bold h-11 px-6">Cancel</Button>
+                  <Button className="bg-primary rounded-xl font-bold h-11 px-8">Save Extraction Field</Button>
+                </DialogFooter>
+              </DialogContent>
+            </Dialog>
+          </div>
+        </div>
+
+        <div className="bg-white rounded-[24px] border-none shadow-sm overflow-hidden p-5">
+          <Table>
+            <TableHeader className="bg-transparent border-b">
+              <TableRow className="hover:bg-transparent border-none">
+                <TableHead className="font-bold text-[10px] uppercase tracking-[0.15em] text-muted-foreground py-6">Field Name</TableHead>
+                <TableHead className="font-bold text-[10px] uppercase tracking-[0.15em] text-muted-foreground py-6">Description</TableHead>
+                <TableHead className="font-bold text-[10px] uppercase tracking-[0.15em] text-muted-foreground py-6">Valid Values</TableHead>
+                <TableHead className="font-bold text-[10px] uppercase tracking-[0.15em] text-muted-foreground py-6">Handling Logic</TableHead>
+                <TableHead className="font-bold text-[10px] uppercase tracking-[0.15em] text-muted-foreground py-6 text-right">Actions</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
               {filteredFields.map((field) => (
-                <TableRow key={field.id} className="hover:bg-muted/10 transition-colors">
-                  <TableCell className="font-medium align-top">
-                    <div className="space-y-1">
-                      <p className="text-sm font-semibold">{field.fieldName}</p>
-                      <Badge variant="outline" className="text-[10px] uppercase font-bold text-accent border-accent/30 bg-accent/5">
+                <TableRow key={field.id} className="hover:bg-muted/10 transition-colors border-b-border/30 last:border-0 group">
+                  <TableCell className="py-8 align-top">
+                    <div className="space-y-3">
+                      <p className="text-[15px] font-bold text-[#1a2b3c] leading-tight">{field.fieldName}</p>
+                      <Badge variant="secondary" className="text-[9px] uppercase font-bold text-muted-foreground/60 bg-muted/50 border-none px-2 py-0.5 rounded-sm">
                         {field.category}
                       </Badge>
                     </div>
                   </TableCell>
-                  <TableCell className="text-xs text-muted-foreground align-top py-4">
+                  <TableCell className="text-[13px] text-muted-foreground/80 align-top py-8 max-w-[240px] leading-relaxed">
                     {field.description}
                   </TableCell>
-                  <TableCell className="align-top py-4">
-                    <Badge variant="secondary" className="text-[10px] bg-muted/50 text-muted-foreground border-none">
-                      {field.validValues}
-                    </Badge>
+                  <TableCell className="align-top py-8">
+                    <span className="text-[13px] font-medium text-muted-foreground/50">
+                      {field.validValues || 'Any value'}
+                    </span>
                   </TableCell>
-                  <TableCell className="text-xs text-muted-foreground align-top py-4 max-w-[300px]">
-                    {field.handlingLogic}
+                  <TableCell className="text-[13px] text-muted-foreground/80 align-top py-8 max-w-[340px] leading-relaxed italic">
+                    {field.handlingLogic || 'Search for definitions and extract the relevant value.'}
                   </TableCell>
-                  <TableCell className="text-right align-top py-4">
-                    <div className="flex justify-end gap-1">
-                      <Button variant="ghost" size="icon" className="h-8 w-8 text-muted-foreground hover:text-primary">
-                        <Edit2 className="w-3.5 h-3.5" />
+                  <TableCell className="text-right align-top py-8">
+                    <div className="flex justify-end gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
+                      <Button variant="ghost" size="icon" className="h-9 w-9 text-muted-foreground hover:text-primary rounded-lg bg-muted/20">
+                        <Settings className="w-4 h-4" />
                       </Button>
-                      <Button variant="ghost" size="icon" className="h-8 w-8 text-muted-foreground hover:text-destructive">
-                        <Trash2 className="w-3.5 h-3.5" />
+                      <Button variant="ghost" size="icon" className="h-9 w-9 text-muted-foreground hover:text-destructive rounded-lg bg-muted/20">
+                        <Trash2 className="w-4 h-4" />
                       </Button>
                     </div>
                   </TableCell>
@@ -163,12 +149,14 @@ export function PromptTuning() {
               ))}
             </TableBody>
           </Table>
+          
           {filteredFields.length === 0 && (
-            <div className="py-20 text-center space-y-3">
-              <div className="bg-muted w-12 h-12 rounded-full flex items-center justify-center mx-auto">
-                <Search className="w-6 h-6 text-muted-foreground/50" />
+            <div className="py-24 text-center space-y-4">
+              <div className="bg-muted/30 w-16 h-16 rounded-3xl flex items-center justify-center mx-auto mb-2">
+                <Search className="w-7 h-7 text-muted-foreground/30" />
               </div>
-              <p className="text-sm text-muted-foreground">No extraction fields found matching your search.</p>
+              <p className="text-lg font-bold text-[#1a2b3c]">No results found</p>
+              <p className="text-sm text-muted-foreground">Adjust your search or add a new extraction field.</p>
             </div>
           )}
         </div>

@@ -11,6 +11,25 @@ import { OperationsLog } from '@/components/admin/operations-log';
 import { LoginScreen } from '@/components/auth/login-screen';
 import { useApp } from '@/lib/store';
 
+export function AdminViewSwitcher() {
+  const { adminView } = useApp();
+
+  switch (adminView) {
+    case 'projects':
+      return <ProjectManagement />;
+    case 'ingestion':
+      return <ProjectManagement />; // Reusing ingestion logic from ProjectManagement for now
+    case 'tuning':
+      return <PromptTuning />;
+    case 'operations':
+      return <OperationsLog />;
+    case 'team':
+      return <div className="ml-[240px] p-10">Team Management Coming Soon</div>;
+    default:
+      return <ProjectManagement />;
+  }
+}
+
 export default function Home() {
   const { mode, isAuthenticated } = useApp();
 
@@ -27,11 +46,7 @@ export default function Home() {
         {mode === 'user' ? (
           <UserWorkspace />
         ) : (
-          <div className="space-y-0">
-            {/* For the dev mockup, we default to Project Management. 
-                In a real app, these would be routed by URL. */}
-            <ProjectManagement />
-          </div>
+          <AdminViewSwitcher />
         )}
       </main>
     </div>
