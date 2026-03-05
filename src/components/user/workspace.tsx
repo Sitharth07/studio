@@ -12,7 +12,7 @@ export function UserWorkspace() {
   const { isPaneCOpen } = useApp();
 
   return (
-    <div className="flex h-[calc(100vh-64px)] overflow-hidden bg-[#f4f7f9]">
+    <div className="flex h-[calc(100vh-64px)] overflow-hidden bg-[#f4f7f9] ml-[260px]">
       {/* Pane A: Selection (Left Sidebar) */}
       <QuestionPane />
 

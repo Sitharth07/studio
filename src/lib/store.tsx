@@ -3,8 +3,16 @@
 
 import React, { createContext, useContext, useState, ReactNode } from 'react';
 
-export type AppMode = 'user' | 'admin';
-export type AdminView = 'projects' | 'ingestion' | 'tuning' | 'operations' | 'team';
+export type AppView = 
+  | 'compliance' 
+  | 'library' 
+  | 'reports' 
+  | 'projects' 
+  | 'tuning' 
+  | 'operations' 
+  | 'team' 
+  | 'status';
+
 export type UserRole = 'user' | 'admin' | null;
 
 export interface Project {
@@ -18,7 +26,7 @@ export interface Document {
   id: string;
   name: string;
   tag: 'Trust Deed' | 'Factor Booklet' | 'BBS' | 'Scheme Proforma' | 'Member Booklet';
-  status: 'Ready' | 'Processing' | 'Error';
+  status: 'Uploaded' | 'Parsed' | 'Embedded' | 'Ready' | 'Error';
   pages: number;
 }
 
@@ -27,10 +35,8 @@ interface AppState {
   setIsAuthenticated: (val: boolean) => void;
   userRole: UserRole;
   setUserRole: (role: UserRole) => void;
-  mode: AppMode;
-  setMode: (mode: AppMode) => void;
-  adminView: AdminView;
-  setAdminView: (view: AdminView) => void;
+  activeView: AppView;
+  setActiveView: (view: AppView) => void;
   selectedProject: Project | null;
   setSelectedProject: (project: Project | null) => void;
   projects: Project[];
@@ -47,8 +53,7 @@ const AppContext = createContext<AppState | undefined>(undefined);
 export const AppProvider = ({ children }: { children: ReactNode }) => {
   const [isAuthenticated, setIsAuthenticated] = useState(false);
   const [userRole, setUserRole] = useState<UserRole>(null);
-  const [mode, setMode] = useState<AppMode>('user');
-  const [adminView, setAdminView] = useState<AdminView>('tuning');
+  const [activeView, setActiveView] = useState<AppView>('compliance');
   const [isPaneCOpen, setIsPaneCOpen] = useState(false);
   const [selectedCitation, setSelectedCitation] = useState<{ docName: string; page: number; text: string } | null>(null);
   
@@ -69,8 +74,7 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
     <AppContext.Provider value={{ 
       isAuthenticated, setIsAuthenticated,
       userRole, setUserRole,
-      mode, setMode, 
-      adminView, setAdminView,
+      activeView, setActiveView,
       selectedProject, setSelectedProject, 
       projects,
       documents, setDocuments,
