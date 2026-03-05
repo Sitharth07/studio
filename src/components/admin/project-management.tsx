@@ -24,7 +24,8 @@ import {
   Database,
   Search,
   Plus,
-  ArrowRight
+  ArrowRight,
+  Briefcase
 } from 'lucide-react';
 import { useApp } from '@/lib/store';
 
@@ -42,8 +43,11 @@ export function ProjectManagement() {
       <div className="max-w-6xl mx-auto space-y-8">
         <div className="flex items-center justify-between">
           <div className="space-y-1">
-            <h1 className="text-3xl font-bold text-[#1a2b3c]">Project Hub</h1>
-            <p className="text-muted-foreground font-medium">Manage scheme lifecycle, documents, and knowledge base settings.</p>
+            <h1 className="text-3xl font-bold text-[#1a2b3c] flex items-center gap-3">
+              <Briefcase className="w-8 h-8 text-primary" />
+              Project Management
+            </h1>
+            <p className="text-muted-foreground font-medium">Configure clients, schemes, and manage the document extraction pipeline.</p>
           </div>
           <Button 
             className="bg-primary hover:bg-primary/90 rounded-full h-12 px-8 font-bold shadow-lg gap-2"
@@ -55,22 +59,22 @@ export function ProjectManagement() {
             ) : (
               <Database className="w-5 h-5" />
             )}
-            Build Knowledge Base
+            Rebuild Knowledge Base
           </Button>
         </div>
 
         <Tabs defaultValue="overview" className="space-y-6">
           <TabsList className="bg-white p-1 rounded-2xl shadow-sm border h-12">
-            <TabsTrigger value="overview" className="rounded-xl px-8 font-bold text-xs uppercase tracking-tight">Overview</TabsTrigger>
+            <TabsTrigger value="overview" className="rounded-xl px-8 font-bold text-xs uppercase tracking-tight">Scheme Overview</TabsTrigger>
             <TabsTrigger value="documents" className="rounded-xl px-8 font-bold text-xs uppercase tracking-tight">Documents & Ingestion</TabsTrigger>
-            <TabsTrigger value="settings" className="rounded-xl px-8 font-bold text-xs uppercase tracking-tight">System Settings</TabsTrigger>
+            <TabsTrigger value="settings" className="rounded-xl px-8 font-bold text-xs uppercase tracking-tight">Client Settings</TabsTrigger>
           </TabsList>
 
           <TabsContent value="overview" className="space-y-8">
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
               <Card className="lg:col-span-1 border-none shadow-sm rounded-3xl overflow-hidden">
                 <CardHeader className="bg-white border-b pb-6">
-                  <CardTitle className="text-lg">Scheme Profile</CardTitle>
+                  <CardTitle className="text-lg">Project Details</CardTitle>
                 </CardHeader>
                 <CardContent className="p-8 space-y-6 bg-white">
                   <div className="space-y-2">
@@ -95,7 +99,7 @@ export function ProjectManagement() {
                     </Select>
                   </div>
                   <Button variant="outline" className="w-full h-11 rounded-xl font-bold border-primary/20 text-primary">
-                    Update Profile
+                    Update Configuration
                   </Button>
                 </CardContent>
               </Card>
@@ -103,18 +107,18 @@ export function ProjectManagement() {
               <Card className="lg:col-span-2 border-none shadow-sm rounded-3xl overflow-hidden bg-white p-8">
                 <div className="flex flex-col h-full justify-between space-y-8">
                   <div className="space-y-2">
-                    <h3 className="text-xl font-bold">Project Pulse</h3>
-                    <p className="text-sm text-muted-foreground">Recent activity and processing health.</p>
+                    <h3 className="text-xl font-bold">Extraction Health</h3>
+                    <p className="text-sm text-muted-foreground">Overview of the current project's parsed data integrity.</p>
                   </div>
                   
                   <div className="grid grid-cols-2 gap-4">
                     <div className="p-6 bg-primary/5 rounded-2xl border border-primary/10">
-                      <p className="text-[10px] font-bold text-primary uppercase tracking-widest mb-1">Total Docs</p>
+                      <p className="text-[10px] font-bold text-primary uppercase tracking-widest mb-1">Source Files</p>
                       <p className="text-3xl font-black">{documents.length}</p>
                     </div>
                     <div className="p-6 bg-emerald-50 rounded-2xl border border-emerald-100">
-                      <p className="text-[10px] font-bold text-emerald-600 uppercase tracking-widest mb-1">Extractions</p>
-                      <p className="text-3xl font-black text-emerald-700">1,240</p>
+                      <p className="text-[10px] font-bold text-emerald-600 uppercase tracking-widest mb-1">Knowledge Tokens</p>
+                      <p className="text-3xl font-black text-emerald-700">145k</p>
                     </div>
                   </div>
                 </div>
@@ -127,12 +131,12 @@ export function ProjectManagement() {
               <CardHeader className="bg-white border-b py-8 px-10">
                 <div className="flex items-center justify-between">
                   <div>
-                    <CardTitle className="text-xl">Document Lifecycle</CardTitle>
-                    <CardDescription>Upload, tag, and embed documents for the compliance engine.</CardDescription>
+                    <CardTitle className="text-xl">Document Repository</CardTitle>
+                    <CardDescription>Upload Trust Deeds and Rules for the AI extraction engine.</CardDescription>
                   </div>
                   <Button className="h-11 rounded-xl bg-primary px-6 font-bold shadow-md gap-2">
                     <Plus className="w-4 h-4" />
-                    New Upload
+                    Upload PDF
                   </Button>
                 </div>
               </CardHeader>
@@ -141,13 +145,13 @@ export function ProjectManagement() {
                   <div className="w-16 h-16 bg-white rounded-2xl shadow-sm flex items-center justify-center mb-4 group-hover:scale-110 transition-transform">
                     <UploadCloud className="w-8 h-8 text-primary" />
                   </div>
-                  <h4 className="text-lg font-bold text-[#1a2b3c] mb-1">Unified Dropzone</h4>
-                  <p className="text-sm text-muted-foreground font-medium mb-8 text-center max-w-sm">Drop multiple PDFs here. Mandatory tags must be applied before embedding.</p>
+                  <h4 className="text-lg font-bold text-[#1a2b3c] mb-1">Upload Pipeline</h4>
+                  <p className="text-sm text-muted-foreground font-medium mb-8 text-center max-w-sm">Drop PDF or Word documents. Note: Mandatory tags must be assigned for indexing.</p>
                   
                   <div className="flex items-center gap-4 w-full max-w-lg">
                     <Select>
                       <SelectTrigger className="bg-white border-muted-foreground/20 h-12 rounded-xl text-xs font-bold shadow-sm">
-                        <SelectValue placeholder="Select Category Tag *" />
+                        <SelectValue placeholder="Select Document Type *" />
                       </SelectTrigger>
                       <SelectContent>
                         <SelectItem value="td">Trust Deed *</SelectItem>
@@ -156,16 +160,16 @@ export function ProjectManagement() {
                         <SelectItem value="sp">Scheme Proforma</SelectItem>
                       </SelectContent>
                     </Select>
-                    <Button className="h-12 rounded-xl bg-[#1a2b3c] px-8 font-bold text-white shadow-lg">Start Ingestion</Button>
+                    <Button className="h-12 rounded-xl bg-[#1a2b3c] px-8 font-bold text-white shadow-lg">Start Indexing</Button>
                   </div>
                 </div>
 
                 <div className="space-y-4">
                   <div className="flex items-center justify-between">
-                    <Label className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">Managed Documents</Label>
+                    <Label className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">Indexed Content</Label>
                     <div className="relative w-64">
                       <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-muted-foreground" />
-                      <Input placeholder="Filter files..." className="h-8 pl-9 bg-muted/40 border-none rounded-lg text-[10px]" />
+                      <Input placeholder="Filter documents..." className="h-8 pl-9 bg-muted/40 border-none rounded-lg text-[10px]" />
                     </div>
                   </div>
                   <div className="grid gap-3">
@@ -192,7 +196,7 @@ export function ProjectManagement() {
                         </div>
                         <div className="flex items-center gap-3">
                           <Button variant="ghost" size="sm" className="h-9 px-4 rounded-xl text-[10px] font-bold gap-2 text-muted-foreground hover:text-primary">
-                            View Sources
+                            Metadata
                             <ArrowRight className="w-3.5 h-3.5" />
                           </Button>
                           <Button variant="ghost" size="icon" className="h-9 w-9 text-muted-foreground hover:text-destructive opacity-0 group-hover:opacity-100 transition-all">

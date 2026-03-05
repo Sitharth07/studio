@@ -12,11 +12,30 @@ import {
 } from '@/components/ui/select';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
-import { Download, Bell, Search, Command } from 'lucide-react';
+import { Download, Bell, Search, Command, Settings2, LayoutDashboard, ShieldCheck } from 'lucide-react';
 import { Input } from '@/components/ui/input';
 
 export function Header() {
-  const { selectedProject, setSelectedProject, projects, userRole, activeView } = useApp();
+  const { 
+    selectedProject, 
+    setSelectedProject, 
+    projects, 
+    userRole, 
+    activeView, 
+    isAdminConsoleOpen, 
+    setIsAdminConsoleOpen,
+    setActiveView
+  } = useApp();
+
+  const handleToggleAdminConsole = () => {
+    if (isAdminConsoleOpen) {
+      setIsAdminConsoleOpen(false);
+      setActiveView('compliance');
+    } else {
+      setIsAdminConsoleOpen(true);
+      setActiveView('projects');
+    }
+  };
 
   return (
     <header className="h-16 border-b bg-white flex items-center justify-between px-6 sticky top-0 z-50 ml-[260px] transition-all shadow-sm">
@@ -56,7 +75,27 @@ export function Header() {
       </div>
 
       <div className="flex items-center gap-4">
-        {activeView === 'compliance' && (
+        {userRole === 'admin' && (
+          <Button 
+            onClick={handleToggleAdminConsole}
+            variant={isAdminConsoleOpen ? "secondary" : "outline"} 
+            className="h-10 rounded-xl text-[11px] font-bold gap-2 px-4 shadow-sm border-primary/20 text-primary"
+          >
+            {isAdminConsoleOpen ? (
+              <>
+                <LayoutDashboard className="w-3.5 h-3.5" />
+                Back to Workspace
+              </>
+            ) : (
+              <>
+                <Settings2 className="w-3.5 h-3.5" />
+                Admin Console
+              </>
+            )}
+          </Button>
+        )}
+
+        {!isAdminConsoleOpen && (
           <Button variant="outline" size="sm" className="h-10 rounded-xl text-[11px] font-bold border-muted-foreground/10 hover:bg-muted/30 gap-2 px-4">
             <Download className="w-3.5 h-3.5" />
             Export to CSV
@@ -74,7 +113,7 @@ export function Header() {
                 {userRole === 'admin' ? 'Sarah Mitchell' : 'Senior Analyst'}
               </p>
               <p className="text-[9px] text-muted-foreground uppercase font-bold tracking-[0.1em] mt-0.5">
-                {userRole === 'admin' ? 'Administrator' : 'Aptia Analyst'}
+                {isAdminConsoleOpen ? 'SYSTEM ADMIN' : (userRole === 'admin' ? 'ADMINISTRATOR' : 'ANALYST')}
               </p>
             </div>
             <Avatar className="w-10 h-10 border-2 border-primary/10 bg-muted shadow-sm cursor-pointer hover:border-primary/30 transition-all">

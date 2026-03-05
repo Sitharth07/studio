@@ -5,7 +5,6 @@ import React, { createContext, useContext, useState, ReactNode } from 'react';
 
 export type AppView = 
   | 'compliance' 
-  | 'library' 
   | 'reports' 
   | 'projects' 
   | 'tuning' 
@@ -37,6 +36,8 @@ interface AppState {
   setUserRole: (role: UserRole) => void;
   activeView: AppView;
   setActiveView: (view: AppView) => void;
+  isAdminConsoleOpen: boolean;
+  setIsAdminConsoleOpen: (val: boolean) => void;
   selectedProject: Project | null;
   setSelectedProject: (project: Project | null) => void;
   projects: Project[];
@@ -54,6 +55,7 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
   const [isAuthenticated, setIsAuthenticated] = useState(false);
   const [userRole, setUserRole] = useState<UserRole>(null);
   const [activeView, setActiveView] = useState<AppView>('compliance');
+  const [isAdminConsoleOpen, setIsAdminConsoleOpen] = useState(false);
   const [isPaneCOpen, setIsPaneCOpen] = useState(false);
   const [selectedCitation, setSelectedCitation] = useState<{ docName: string; page: number; text: string } | null>(null);
   
@@ -75,6 +77,7 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
       isAuthenticated, setIsAuthenticated,
       userRole, setUserRole,
       activeView, setActiveView,
+      isAdminConsoleOpen, setIsAdminConsoleOpen,
       selectedProject, setSelectedProject, 
       projects,
       documents, setDocuments,
