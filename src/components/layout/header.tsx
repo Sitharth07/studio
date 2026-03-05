@@ -5,8 +5,7 @@ import React from 'react';
 import { useApp } from '@/lib/store';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
-import { Download, Bell, Search, Settings2, LayoutDashboard, ShieldCheck } from 'lucide-react';
-import { Input } from '@/components/ui/input';
+import { Bell, Settings2, LayoutDashboard, ShieldCheck } from 'lucide-react';
 import {
   Select,
   SelectContent,
@@ -77,16 +76,6 @@ export function Header() {
             </div>
           </div>
         )}
-
-        {!isAdminConsoleOpen && (
-          <div className="relative max-w-xs w-full ml-4 hidden lg:block">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
-            <Input 
-              placeholder="Search Workspace..." 
-              className="pl-9 h-10 bg-muted/20 border-none rounded-xl text-xs font-medium placeholder:text-muted-foreground/60 w-full"
-            />
-          </div>
-        )}
       </div>
 
       <div className="flex items-center gap-4">
@@ -110,13 +99,6 @@ export function Header() {
                 Admin Console
               </>
             )}
-          </Button>
-        )}
-
-        {!isAdminConsoleOpen && (
-          <Button variant="outline" size="sm" className="h-10 rounded-xl text-[11px] font-bold border-muted-foreground/10 hover:bg-muted/30 gap-2 px-4 hidden sm:flex">
-            <Download className="w-3.5 h-3.5" />
-            Export CSV
           </Button>
         )}
 
