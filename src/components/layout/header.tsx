@@ -1,4 +1,3 @@
-
 "use client";
 
 import React from 'react';
@@ -37,13 +36,13 @@ export function Header() {
   };
 
   return (
-    <header className="h-16 border-b bg-white flex items-center justify-between px-6 sticky top-0 z-50 transition-all shadow-sm">
+    <header className="h-16 border-b bg-white flex items-center justify-between px-6 sticky top-0 z-50 shadow-sm transition-all">
       <div className="flex items-center gap-6 flex-1">
-        <div className="flex items-center gap-4">
-          <div className="w-8 h-8 bg-primary rounded-lg flex items-center justify-center text-white shadow-md shadow-primary/20">
+        <div className="flex items-center gap-3">
+          <div className="w-8 h-8 bg-primary rounded-md flex items-center justify-center text-white">
             <ShieldCheck className="w-5 h-5 fill-white/20" />
           </div>
-          <span className="text-lg font-bold tracking-tight text-[#1a2b3c]">AptiaOne</span>
+          <span className="text-xl font-bold tracking-tight text-[#1a2b3c]">Aptia</span>
         </div>
 
         {/* Project Selector - Only visible in Workspace Mode */}
@@ -51,7 +50,7 @@ export function Header() {
           <div className="flex items-center gap-3">
             <div className="h-6 w-px bg-border mx-2" />
             <div className="flex items-center gap-2">
-              <span className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest hidden md:inline">Project:</span>
+              <span className="text-[11px] font-bold text-muted-foreground uppercase tracking-widest hidden md:inline">Scheme:</span>
               <Select 
                 value={selectedProject?.id} 
                 onValueChange={(id) => {
@@ -59,15 +58,15 @@ export function Header() {
                   if (p) setSelectedProject(p);
                 }}
               >
-                <SelectTrigger className="h-9 border-none bg-primary/5 text-primary font-bold text-[11px] rounded-lg min-w-[180px] hover:bg-primary/10 transition-colors">
+                <SelectTrigger className="h-9 border border-border bg-white text-foreground font-semibold text-[12px] rounded-full min-w-[200px] hover:bg-muted/50 transition-colors">
                   <div className="flex items-center gap-2">
-                    <div className="w-1.5 h-1.5 rounded-full bg-primary animate-pulse" />
+                    <div className="w-1.5 h-1.5 rounded-full bg-primary" />
                     <SelectValue placeholder="Select Project" />
                   </div>
                 </SelectTrigger>
-                <SelectContent className="rounded-xl border-none shadow-2xl">
+                <SelectContent className="rounded-xl">
                   {projects.map((p) => (
-                    <SelectItem key={p.id} value={p.id} className="text-xs font-semibold py-2.5 rounded-lg">
+                    <SelectItem key={p.id} value={p.id} className="text-xs font-medium">
                       {p.name}
                     </SelectItem>
                   ))}
@@ -82,10 +81,10 @@ export function Header() {
         {userRole === 'admin' && (
           <Button 
             onClick={handleToggleAdminConsole}
-            variant={isAdminConsoleOpen ? "secondary" : "outline"} 
+            variant={isAdminConsoleOpen ? "default" : "outline"} 
             className={cn(
-              "h-10 rounded-xl text-[11px] font-bold gap-2 px-4 shadow-sm border-primary/20 transition-all",
-              isAdminConsoleOpen ? "bg-primary/10 text-primary border-primary/30" : "text-primary hover:bg-primary/5"
+              "h-9 rounded-full text-[11px] font-bold gap-2 px-4 transition-all",
+              isAdminConsoleOpen ? "bg-primary text-white" : "border-primary text-primary hover:bg-primary/5"
             )}
           >
             {isAdminConsoleOpen ? (
@@ -102,22 +101,22 @@ export function Header() {
           </Button>
         )}
 
-        <div className="flex items-center gap-3 pl-4 border-l h-9">
-          <Button variant="ghost" size="icon" className="h-10 w-10 rounded-xl text-muted-foreground hover:bg-muted/40 hidden xs:flex">
-            <Bell className="w-5 h-5" />
+        <div className="flex items-center gap-3 pl-4 border-l h-8">
+          <Button variant="ghost" size="icon" className="h-9 w-9 rounded-full text-muted-foreground hidden sm:flex">
+            <Bell className="w-4.5 h-4.5" />
           </Button>
           
           <div className="flex items-center gap-3">
             <div className="text-right hidden sm:block">
-              <p className="text-xs font-bold text-[#1a2b3c] leading-tight">
+              <p className="text-[12px] font-bold text-[#1a2b3c] leading-tight">
                 {userRole === 'admin' ? 'Sarah Mitchell' : 'Senior Analyst'}
               </p>
-              <p className="text-[9px] text-muted-foreground uppercase font-bold tracking-[0.1em] mt-0.5">
-                {userRole === 'admin' ? (isAdminConsoleOpen ? 'SYSTEM ADMIN' : 'ADMIN MODE') : 'ANALYST'}
+              <p className="text-[10px] text-muted-foreground font-medium mt-0.5">
+                {userRole === 'admin' ? (isAdminConsoleOpen ? 'Administrator' : 'Admin Mode') : 'Scheme Analyst'}
               </p>
             </div>
-            <Avatar className="w-10 h-10 border-2 border-primary/10 bg-muted shadow-sm cursor-pointer hover:border-primary/30 transition-all">
-              <AvatarImage src={`https://picsum.photos/seed/${userRole === 'admin' ? 'sarah' : 'analyst'}/40/40`} />
+            <Avatar className="w-9 h-9 border border-border bg-muted">
+              <AvatarImage src={`https://picsum.photos/seed/${userRole === 'admin' ? 'sarah' : 'analyst'}/36/36`} />
               <AvatarFallback className="font-bold text-xs">{userRole === 'admin' ? 'SM' : 'AN'}</AvatarFallback>
             </Avatar>
           </div>

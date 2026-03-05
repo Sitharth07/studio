@@ -1,4 +1,3 @@
-
 "use client";
 
 import React from 'react';
@@ -28,18 +27,18 @@ export function NavSidebar() {
   ];
 
   return (
-    <div className="w-[260px] h-screen bg-[#1a2b3c] flex flex-col fixed left-0 top-0 z-40 text-white shadow-2xl border-r border-white/5">
-      <div className="p-6 pt-10 flex items-center gap-3 border-b border-white/5 pb-8 mb-4">
-        <div className="w-9 h-9 bg-primary rounded-xl flex items-center justify-center text-white shadow-lg shadow-primary/20">
-          <ShieldCheck className="w-6 h-6 fill-white/20" />
+    <div className="w-[260px] h-screen bg-sidebar-background flex flex-col fixed left-0 top-0 z-40 text-sidebar-foreground shadow-xl">
+      <div className="p-6 pt-8 flex items-center gap-3 border-b border-sidebar-border/30 pb-6 mb-4">
+        <div className="w-9 h-9 bg-primary rounded-md flex items-center justify-center text-white shadow-lg">
+          <ShieldCheck className="w-6 h-6" />
         </div>
-        <span className="text-xl font-bold tracking-tight text-white font-headline">AptiaOne</span>
+        <span className="text-xl font-bold tracking-tight text-white">Aptia</span>
       </div>
       
-      <div className="flex-1 overflow-y-auto custom-scrollbar px-4 space-y-8 py-4">
+      <div className="flex-1 overflow-y-auto custom-scrollbar px-3 space-y-8 py-4">
         <div className="space-y-2">
-          <p className="px-4 text-[10px] font-bold text-slate-500 uppercase tracking-[0.2em]">
-            Command Center
+          <p className="px-4 text-[10px] font-bold text-sidebar-foreground/40 uppercase tracking-widest">
+            Management
           </p>
           
           <nav className="space-y-1">
@@ -48,24 +47,22 @@ export function NavSidebar() {
                 key={item.id}
                 onClick={() => setActiveView(item.id)}
                 className={cn(
-                  "w-full flex items-center justify-between px-4 py-3 rounded-xl text-sm font-semibold transition-all group relative",
+                  "w-full flex items-center justify-between px-4 py-3 rounded-lg text-sm font-semibold transition-all group",
                   activeView === item.id 
-                    ? "bg-primary text-white shadow-lg shadow-primary/20" 
-                    : "text-slate-400 hover:bg-white/5 hover:text-white"
+                    ? "bg-sidebar-accent text-sidebar-primary-foreground" 
+                    : "text-sidebar-foreground/70 hover:bg-sidebar-accent/50 hover:text-white"
                 )}
               >
                 <div className="flex items-center gap-3">
                   <item.icon className={cn(
                     "w-4.5 h-4.5 transition-colors",
-                    activeView === item.id ? "text-white" : "text-slate-500 group-hover:text-primary"
+                    activeView === item.id ? "text-primary" : "text-sidebar-foreground/40 group-hover:text-primary"
                   )} />
                   {item.name}
                 </div>
                 
-                {activeView === item.id ? (
-                  <div className="w-1 h-4 bg-white/40 rounded-full" />
-                ) : (
-                  <ChevronRight className="w-3.5 h-3.5 text-slate-600 opacity-0 group-hover:opacity-100 transition-opacity" />
+                {activeView === item.id && (
+                  <div className="w-1.5 h-1.5 bg-primary rounded-full shadow-glow" />
                 )}
               </button>
             ))}
@@ -73,19 +70,15 @@ export function NavSidebar() {
         </div>
       </div>
 
-      <div className="p-6 border-t border-white/5 bg-black/10">
-        <div className="bg-white/5 rounded-2xl p-4 border border-white/10">
-          <div className="flex items-center gap-3 mb-3">
-            <div className="w-2 h-2 rounded-full bg-primary animate-pulse" />
-            <p className="text-[10px] text-slate-400 font-bold uppercase tracking-widest">
-              ADMIN CONSOLE
-            </p>
+      <div className="p-4 border-t border-sidebar-border/30">
+        <div className="bg-white/5 rounded-lg p-3 border border-white/5 text-[11px]">
+          <div className="flex items-center justify-between mb-1">
+            <span className="text-sidebar-foreground/40">Status</span>
+            <span className="text-primary font-bold">Connected</span>
           </div>
-          <div className="space-y-2">
-            <div className="flex justify-between items-center text-[11px] font-medium">
-              <span className="text-slate-500">Node Status</span>
-              <span className="text-primary font-bold">Active</span>
-            </div>
+          <div className="flex items-center justify-between">
+            <span className="text-sidebar-foreground/40">Node</span>
+            <span className="text-sidebar-foreground/80">Production-01</span>
           </div>
         </div>
       </div>

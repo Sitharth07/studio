@@ -4,7 +4,7 @@ import { AppProvider } from '@/lib/store';
 import { Toaster } from '@/components/ui/toaster';
 
 export const metadata: Metadata = {
-  title: 'AptiaOne - Pension Scheme Compliance Analysis',
+  title: 'Aptia - Pension Scheme Compliance Analysis',
   description: 'Enterprise pension scheme compliance analysis with AI-driven insights.',
 };
 

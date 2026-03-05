@@ -10,20 +10,30 @@
     --card-foreground: 222 47% 11%;
     --popover: 0 0% 100%;
     --popover-foreground: 222 47% 11%;
-    --primary: 171 100% 38%; /* #00c4a7 - Brand Teal */
+    --primary: 174 69% 33%; /* Aptia Teal #1a9082 */
     --primary-foreground: 210 40% 98%;
     --secondary: 210 40% 96.1%;
     --secondary-foreground: 222.2 47.4% 11.2%;
     --muted: 210 40% 96.1%;
     --muted-foreground: 215.4 16.3% 46.9%;
-    --accent: 171 100% 38%;
+    --accent: 174 69% 33%;
     --accent-foreground: 210 40% 98%;
     --destructive: 0 84.2% 60.2%;
     --destructive-foreground: 210 40% 98%;
     --border: 214.3 31.8% 91.4%;
     --input: 214.3 31.8% 91.4%;
-    --ring: 171 100% 38%;
-    --radius: 0.75rem;
+    --ring: 174 69% 33%;
+    --radius: 0.5rem;
+    
+    /* Sidebar Specific (Dark Navy) */
+    --sidebar-background: 210 40% 17%; /* #1a2b3c */
+    --sidebar-foreground: 210 40% 98%;
+    --sidebar-primary: 174 69% 33%;
+    --sidebar-primary-foreground: 0 0% 100%;
+    --sidebar-accent: 210 40% 25%;
+    --sidebar-accent-foreground: 210 40% 98%;
+    --sidebar-border: 210 40% 22%;
+    --sidebar-ring: 174 69% 33%;
   }
 }
 
@@ -32,7 +42,7 @@
     @apply border-border;
   }
   body {
-    @apply bg-[#f4f7f9] text-foreground font-body;
+    @apply bg-background text-foreground font-body antialiased;
   }
 }
 
@@ -40,4 +50,18 @@
   transition-property: all;
   transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
   transition-duration: 300ms;
+}
+
+.custom-scrollbar::-webkit-scrollbar {
+  width: 6px;
+}
+.custom-scrollbar::-webkit-scrollbar-track {
+  background: transparent;
+}
+.custom-scrollbar::-webkit-scrollbar-thumb {
+  background: rgba(0, 0, 0, 0.1);
+  border-radius: 10px;
+}
+.custom-scrollbar:hover::-webkit-scrollbar-thumb {
+  background: rgba(0, 0, 0, 0.2);
 }
