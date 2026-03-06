@@ -1,3 +1,4 @@
+
 "use client";
 
 import React, { useState } from 'react';
@@ -8,41 +9,20 @@ import { Input } from '@/components/ui/input';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Progress } from '@/components/ui/progress';
 import { 
-  Sparkles, 
-  AlertCircle, 
+  ShieldCheck, 
   Edit3, 
-  ExternalLink, 
   ArrowRight,
-  CheckCircle2,
-  Clock,
-  ThumbsUp,
-  MessageSquare,
-  AlertTriangle,
   History,
-  ShieldCheck,
   FileText,
-  ChevronDown
 } from 'lucide-react';
 import { useApp } from '@/lib/store';
-import { cn } from '@/lib/utils';
-import { 
-  Tooltip,
-  TooltipContent,
-  TooltipProvider,
-  TooltipTrigger,
-} from "@/components/ui/tooltip";
 
 export function AnalysisPane() {
-  const { setIsPaneCOpen, setSelectedCitation, userRole, hasResults, setHasResults } = useApp();
+  const { addTab, userRole, hasResults, setHasResults } = useApp();
   const [customQuery, setCustomQuery] = useState('');
 
-  const handleCitationClick = () => {
-    setSelectedCitation({
-      docName: 'Trust Deed 2023',
-      page: 12,
-      text: 'Clause 14.2: Final Salary Definition... benefits are calculated based on the final 3 years of pensionable service.'
-    });
-    setIsPaneCOpen(true);
+  const handleSourceClick = (docName: string, page: number, text: string) => {
+    addTab({ docName, page, text });
   };
 
   const handleRunCustomQuery = () => {
@@ -113,14 +93,14 @@ export function AnalysisPane() {
                     <p className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest">Sources</p>
                     <div className="flex flex-wrap gap-2">
                       <button 
-                        onClick={handleCitationClick}
+                        onClick={() => handleSourceClick('Trust Deed 2023', 12, 'Clause 14.2: Final Salary Definition... benefits are calculated based on the final 3 years of pensionable service.')}
                         className="flex items-center gap-2 px-4 py-2 rounded-full bg-white text-[#1a2b3c] text-[11px] font-bold hover:bg-muted/50 transition-all border border-border/80 shadow-sm"
                       >
                         <FileText className="w-3.5 h-3.5 text-primary" />
                         Trust Deed – Section 4.2
                       </button>
                       <button 
-                        onClick={handleCitationClick}
+                        onClick={() => handleSourceClick('Scheme Rules Document', 18, 'Page 18: Standard retirement ages defined. The Normal Retirement Age for a member is age 65.')}
                         className="flex items-center gap-2 px-4 py-2 rounded-full bg-white text-[#1a2b3c] text-[11px] font-bold hover:bg-muted/50 transition-all border border-border/80 shadow-sm"
                       >
                         <FileText className="w-3.5 h-3.5 text-primary" />

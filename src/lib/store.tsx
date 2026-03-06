@@ -39,6 +39,13 @@ export interface Document {
   uploadTime: string;
 }
 
+export interface Citation {
+  id: string;
+  docName: string;
+  page: number;
+  text: string;
+}
+
 interface AppState {
   isAuthenticated: boolean;
   setIsAuthenticated: (val: boolean) => void;
@@ -58,8 +65,11 @@ interface AppState {
   setDocuments: React.Dispatch<React.SetStateAction<Document[]>>;
   isPaneCOpen: boolean;
   setIsPaneCOpen: (val: boolean) => void;
-  selectedCitation: { docName: string; page: number; text: string } | null;
-  setSelectedCitation: (val: { docName: string; page: number; text: string } | null) => void;
+  openTabs: Citation[];
+  addTab: (citation: Omit<Citation, 'id'>) => void;
+  removeTab: (id: string) => void;
+  activeTabId: string | null;
+  setActiveTabId: (id: string | null) => void;
   hasResults: boolean;
   setHasResults: (val: boolean) => void;
 }
@@ -72,7 +82,8 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
   const [activeView, setActiveView] = useState('compliance' as AppView);
   const [isAdminConsoleOpen, setIsAdminConsoleOpen] = useState(false);
   const [isPaneCOpen, setIsPaneCOpen] = useState(false);
-  const [selectedCitation, setSelectedCitation] = useState<{ docName: string; page: number; text: string } | null>(null);
+  const [openTabs, setOpenTabs] = useState<Citation[]>([]);
+  const [activeTabId, setActiveTabId] = useState<string | null>(null);
   const [hasResults, setHasResults] = useState(false);
   
   const [clients, setClients] = useState<Client[]>([
@@ -94,6 +105,33 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
     { id: 'd3', projectId: '2', name: 'BBS Rules.pdf', tag: 'BBS', status: 'Uploaded', pages: 12, uploadTime: '2024-05-21 09:00' },
   ]);
 
+  const addTab = (citation: Omit<Citation, 'id'>) => {
+    const existingTab = openTabs.find(t => t.docName === citation.docName && t.page === citation.page);
+    if (existingTab) {
+      setActiveTabId(existingTab.id);
+    } else {
+      const newId = Math.random().toString(36).substr(2, 9);
+      const newTab = { ...citation, id: newId };
+      setOpenTabs(prev => [...prev, newTab]);
+      setActiveTabId(newId);
+    }
+    setIsPaneCOpen(true);
+  };
+
+  const removeTab = (id: string) => {
+    setOpenTabs(prev => {
+      const filtered = prev.filter(t => t.id !== id);
+      if (activeTabId === id) {
+        const remaining = filtered.length > 0;
+        setActiveTabId(remaining ? filtered[filtered.length - 1].id : null);
+        if (!remaining) setIsPaneCOpen(false);
+      } else if (filtered.length === 0) {
+        setIsPaneCOpen(false);
+      }
+      return filtered;
+    });
+  };
+
   return (
     <AppContext.Provider value={{ 
       isAuthenticated, setIsAuthenticated,
@@ -105,7 +143,8 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
       projects, setProjects,
       documents, setDocuments,
       isPaneCOpen, setIsPaneCOpen,
-      selectedCitation, setSelectedCitation,
+      openTabs, addTab, removeTab,
+      activeTabId, setActiveTabId,
       hasResults, setHasResults
     }}>
       {children}

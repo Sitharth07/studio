@@ -6,67 +6,131 @@ import { Button } from '@/components/ui/button';
 import { FileText, X, ChevronLeft, ChevronRight, Search, ZoomIn, ZoomOut } from 'lucide-react';
 import { useApp } from '@/lib/store';
 import { Badge } from '@/components/ui/badge';
+import { cn } from '@/lib/utils';
+import { ScrollArea } from '@/components/ui/scroll-area';
 
 export function EvidencePane() {
-  const { setIsPaneCOpen, selectedCitation } = useApp();
+  const { openTabs, activeTabId, setActiveTabId, removeTab, setIsPaneCOpen } = useApp();
+
+  const activeTab = openTabs.find(t => t.id === activeTabId);
+
+  if (!activeTab && openTabs.length > 0) {
+    // Fallback if state gets slightly out of sync
+    setActiveTabId(openTabs[0].id);
+  }
 
   return (
-    <div className="w-[420px] bg-white border-l h-full flex flex-col shadow-2xl animate-in slide-in-from-right duration-300">
-      <div className="p-6 border-b flex items-center justify-between bg-white">
-        <div className="flex items-center gap-4">
-          <div className="w-10 h-10 rounded-xl bg-primary/10 flex items-center justify-center">
-            <FileText className="w-5 h-5 text-primary" />
+    <div className="w-[480px] bg-white border-l h-full flex flex-col shadow-2xl animate-in slide-in-from-right duration-300 z-30">
+      {/* Tab Row */}
+      <div className="bg-muted/30 border-b flex overflow-x-auto no-scrollbar">
+        {openTabs.map((tab) => (
+          <div
+            key={tab.id}
+            onClick={() => setActiveTabId(tab.id)}
+            className={cn(
+              "flex items-center gap-3 px-4 py-3 border-r min-w-[160px] max-w-[220px] cursor-pointer transition-all relative group",
+              activeTabId === tab.id 
+                ? "bg-white border-b-white" 
+                : "bg-muted/10 hover:bg-muted/30"
+            )}
+          >
+            {activeTabId === tab.id && (
+              <div className="absolute top-0 left-0 right-0 h-0.5 bg-primary" />
+            )}
+            <FileText className={cn("w-3.5 h-3.5 shrink-0", activeTabId === tab.id ? "text-primary" : "text-muted-foreground")} />
+            <span className={cn(
+              "text-[10px] font-bold truncate flex-1",
+              activeTabId === tab.id ? "text-[#1a2b3c]" : "text-muted-foreground"
+            )}>
+              {tab.docName} – P.{tab.page}
+            </span>
+            <button
+              onClick={(e) => {
+                e.stopPropagation();
+                removeTab(tab.id);
+              }}
+              className="p-1 rounded-md hover:bg-muted text-muted-foreground/50 hover:text-destructive transition-colors"
+            >
+              <X className="w-3 h-3" />
+            </button>
           </div>
-          <div>
-            <p className="text-sm font-bold text-[#1a2b3c]">{selectedCitation?.docName || 'Trust Deed 2023'}</p>
-            <div className="flex items-center gap-2 mt-0.5">
-              <Badge className="bg-primary/10 text-primary border-none text-[8px] font-bold uppercase tracking-widest px-1.5 py-0.5">
-                PRIMARY SOURCE
-              </Badge>
-              <span className="text-[9px] text-muted-foreground font-bold uppercase tracking-widest">PAGE {selectedCitation?.page || 12}</span>
+        ))}
+        {/* Global Close */}
+        <div className="flex-1 flex justify-end items-center px-4">
+          <Button 
+            variant="ghost" 
+            size="icon" 
+            className="h-8 w-8 rounded-full text-muted-foreground hover:bg-muted"
+            onClick={() => setIsPaneCOpen(false)}
+          >
+            <X className="w-4 h-4" />
+          </Button>
+        </div>
+      </div>
+
+      {activeTab ? (
+        <>
+          {/* Active Tab Header Info */}
+          <div className="p-6 border-b flex items-center justify-between bg-white">
+            <div className="flex items-center gap-4">
+              <div className="w-10 h-10 rounded-xl bg-primary/10 flex items-center justify-center">
+                <FileText className="w-5 h-5 text-primary" />
+              </div>
+              <div>
+                <p className="text-sm font-bold text-[#1a2b3c]">{activeTab.docName}</p>
+                <div className="flex items-center gap-2 mt-0.5">
+                  <Badge className="bg-primary/10 text-primary border-none text-[8px] font-bold uppercase tracking-widest px-1.5 py-0.5">
+                    PRIMARY SOURCE
+                  </Badge>
+                  <span className="text-[9px] text-muted-foreground font-bold uppercase tracking-widest">PAGE {activeTab.page}</span>
+                </div>
+              </div>
             </div>
           </div>
-        </div>
-        <Button variant="ghost" size="icon" className="h-8 w-8 rounded-full hover:bg-muted" onClick={() => setIsPaneCOpen(false)}>
-          <X className="w-4 h-4 text-muted-foreground" />
-        </Button>
-      </div>
 
-      <div className="bg-muted/30 px-6 py-2 border-b flex items-center justify-between">
-        <div className="flex items-center gap-1">
-          <Button variant="ghost" size="icon" className="h-7 w-7"><ChevronLeft className="w-3.5 h-3.5" /></Button>
-          <span className="text-[10px] font-bold text-muted-foreground mx-2">12 / 142</span>
-          <Button variant="ghost" size="icon" className="h-7 w-7"><ChevronRight className="w-3.5 h-3.5" /></Button>
-        </div>
-        <div className="flex items-center gap-2">
-          <Button variant="ghost" size="icon" className="h-7 w-7"><ZoomOut className="w-3.5 h-3.5" /></Button>
-          <Button variant="ghost" size="icon" className="h-7 w-7"><ZoomIn className="w-3.5 h-3.5" /></Button>
-          <div className="h-4 w-px bg-border mx-1" />
-          <Button variant="ghost" size="icon" className="h-7 w-7"><Search className="w-3.5 h-3.5" /></Button>
-        </div>
-      </div>
-
-      <div className="flex-1 overflow-y-auto p-10 bg-[#f4f7f9] relative">
-        <div className="max-w-full mx-auto bg-white shadow-sm p-12 min-h-[800px] border relative">
-          <div className="absolute top-0 left-0 bottom-0 w-1.5 bg-primary/10 ml-8" />
-          
-          <div className="space-y-8 pl-6 text-[13px] text-[#2d3748] font-serif leading-[1.8]">
-            <p className="italic text-muted-foreground">... 12.8 Any increase in the benefits payable to a Member or in respect of a Member which is not required by statute or by the Rules may only be made if the Employer has given its prior written consent ...</p>
-            
-            <div className="relative p-6 bg-yellow-50 border-y border-yellow-200/50 shadow-sm">
-              <div className="absolute left-0 top-0 bottom-0 w-1.5 bg-yellow-400" />
-              <p className="font-bold mb-2 text-[#1a2b3c] uppercase tracking-wider text-[11px]">Clause 14.2: Normal Retirement Provisions</p>
-              <p className="leading-relaxed">
-                {selectedCitation?.text || "The Normal Retirement Age for all members shall be age 65. Benefits shall be calculated based on the Pensionable Service completed up to the date of retirement, or the date accrual ceased, whichever is earlier. For members with service prior to the 1995 Equalisation Date, special provisions under Schedule 2 apply."}
-              </p>
+          {/* Document Controls */}
+          <div className="bg-muted/30 px-6 py-2 border-b flex items-center justify-between">
+            <div className="flex items-center gap-1">
+              <Button variant="ghost" size="icon" className="h-7 w-7"><ChevronLeft className="w-3.5 h-3.5" /></Button>
+              <span className="text-[10px] font-bold text-muted-foreground mx-2">{activeTab.page} / 142</span>
+              <Button variant="ghost" size="icon" className="h-7 w-7"><ChevronRight className="w-3.5 h-3.5" /></Button>
             </div>
-
-            <p className="italic text-muted-foreground">... 14.3 Late Retirement. A Member who remains in Service after his Normal Retirement Date may, with the consent of the Trustees and the Employer, defer the commencement of his pension ...</p>
-            
-            <p>14.4 Cash Alternative. A Member may, at the time the pension becomes payable, elect to commute up to the maximum permitted by the Finance Act 2004 for a tax-free lump sum.</p>
+            <div className="flex items-center gap-2">
+              <Button variant="ghost" size="icon" className="h-7 w-7"><ZoomOut className="w-3.5 h-3.5" /></Button>
+              <Button variant="ghost" size="icon" className="h-7 w-7"><ZoomIn className="w-3.5 h-3.5" /></Button>
+              <div className="h-4 w-px bg-border mx-1" />
+              <Button variant="ghost" size="icon" className="h-7 w-7"><Search className="w-3.5 h-3.5" /></Button>
+            </div>
           </div>
+
+          {/* Document Content */}
+          <div className="flex-1 overflow-y-auto p-10 bg-[#f4f7f9] relative">
+            <div className="max-w-full mx-auto bg-white shadow-sm p-12 min-h-[800px] border relative">
+              <div className="absolute top-0 left-0 bottom-0 w-1.5 bg-primary/10 ml-8" />
+              
+              <div className="space-y-8 pl-6 text-[13px] text-[#2d3748] font-serif leading-[1.8]">
+                <p className="italic text-muted-foreground">... [Sections omitted for brevity] ...</p>
+                
+                <div className="relative p-6 bg-yellow-50 border-y border-yellow-200/50 shadow-sm">
+                  <div className="absolute left-0 top-0 bottom-0 w-1.5 bg-yellow-400" />
+                  <p className="font-bold mb-2 text-[#1a2b3c] uppercase tracking-wider text-[11px]">Source Extract (Page {activeTab.page})</p>
+                  <p className="leading-relaxed whitespace-pre-wrap">
+                    {activeTab.text}
+                  </p>
+                </div>
+
+                <p className="italic text-muted-foreground">... [Subsequent rules and regulations governing the scheme administration as defined in the 2023 amendment] ...</p>
+              </div>
+            </div>
+          </div>
+        </>
+      ) : (
+        <div className="flex-1 flex flex-col items-center justify-center text-muted-foreground p-10 text-center">
+          <FileText className="w-12 h-12 mb-4 opacity-20" />
+          <p className="text-sm font-medium">No document selected</p>
+          <p className="text-xs">Click a citation in the analysis to view evidence here.</p>
         </div>
-      </div>
+      )}
     </div>
   );
 }
