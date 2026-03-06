@@ -18,7 +18,8 @@ import {
   Trash2,
   Settings2,
   ListFilter,
-  CheckCircle2
+  CheckCircle2,
+  Terminal
 } from 'lucide-react';
 import { EXTRACTION_FIELDS, ExtractionField } from '@/lib/mock-data';
 import { 
@@ -315,14 +316,15 @@ export function PromptTuning() {
                   </div>
                 </AccordionTrigger>
                 <AccordionContent className="pt-0 pb-4">
-                  <div className="border-t border-border/30 pt-4">
+                  <div className="border-t border-border/30 pt-4 overflow-hidden">
                     <Table>
                       <TableHeader className="bg-muted/5">
                         <TableRow className="hover:bg-transparent border-none">
-                          <TableHead className="font-bold text-[10px] uppercase tracking-widest text-muted-foreground py-3 w-[180px]">Field Name</TableHead>
-                          <TableHead className="font-bold text-[10px] uppercase tracking-widest text-muted-foreground py-3">Description</TableHead>
-                          <TableHead className="font-bold text-[10px] uppercase tracking-widest text-muted-foreground py-3 w-[140px]">Valid Values</TableHead>
-                          <TableHead className="font-bold text-[10px] uppercase tracking-widest text-muted-foreground py-3 text-right w-[100px]">Actions</TableHead>
+                          <TableHead className="font-bold text-[10px] uppercase tracking-widest text-muted-foreground py-3 w-[150px]">Field Name</TableHead>
+                          <TableHead className="font-bold text-[10px] uppercase tracking-widest text-muted-foreground py-3 w-[180px]">Description</TableHead>
+                          <TableHead className="font-bold text-[10px] uppercase tracking-widest text-muted-foreground py-3">Handling Logic</TableHead>
+                          <TableHead className="font-bold text-[10px] uppercase tracking-widest text-muted-foreground py-3 w-[100px]">Valid Values</TableHead>
+                          <TableHead className="font-bold text-[10px] uppercase tracking-widest text-muted-foreground py-3 text-right w-[80px]">Actions</TableHead>
                         </TableRow>
                       </TableHeader>
                       <TableBody>
@@ -333,6 +335,12 @@ export function PromptTuning() {
                             </TableCell>
                             <TableCell className="text-[12px] text-muted-foreground/80 align-top py-4 leading-relaxed font-medium">
                               <div className="line-clamp-2">{field.description}</div>
+                            </TableCell>
+                            <TableCell className="text-[11px] text-muted-foreground/70 align-top py-4 leading-relaxed font-mono">
+                              <div className="line-clamp-2 italic flex items-start gap-1.5">
+                                <Terminal className="w-3 h-3 mt-0.5 shrink-0 opacity-40" />
+                                {field.handlingLogic}
+                              </div>
                             </TableCell>
                             <TableCell className="align-top py-4">
                               <span className="text-[10px] font-bold text-muted-foreground/50 uppercase tracking-tight truncate block">
