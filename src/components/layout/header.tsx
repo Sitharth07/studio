@@ -13,6 +13,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { cn } from '@/lib/utils';
+import { AptiaLogo } from '@/components/ui/aptia-logo';
 
 export function Header() {
   const { 
@@ -40,7 +41,10 @@ export function Header() {
       <div className="flex items-center gap-6 flex-1">
         {!isAdminConsoleOpen ? (
           <div className="flex items-center gap-3">
-            <span className="text-xl font-bold tracking-tight text-[#1a2b3c]">Aptia</span>
+            <div className="flex items-center gap-2.5">
+              <AptiaLogo size="sm" showText={false} className="bg-transparent p-0 shadow-none" />
+              <span className="text-xl font-bold tracking-tight text-[#1a2b3c]">Aptia</span>
+            </div>
             <div className="h-6 w-px bg-border mx-2" />
             <div className="flex items-center gap-2">
               <span className="text-[11px] font-bold text-muted-foreground uppercase tracking-widest hidden md:inline">Project:</span>
