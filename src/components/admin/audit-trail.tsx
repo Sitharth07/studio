@@ -120,11 +120,11 @@ export function AuditTrail() {
                   <TableHead className="px-8 font-bold text-[10px] uppercase tracking-widest py-6">Timestamp</TableHead>
                   <TableHead className="font-bold text-[10px] uppercase tracking-widest">User</TableHead>
                   <TableHead className="font-bold text-[10px] uppercase tracking-widest">Action</TableHead>
-                  <TableHead className="font-bold text-[10px] uppercase tracking-widest">Field</TableHead>
-                  <TableHead className="font-bold text-[10px] uppercase tracking-widest">Confidence</TableHead>
-                  <TableHead className="font-bold text-[10px] uppercase tracking-widest">Result</TableHead>
-                  <TableHead className="font-bold text-[10px] uppercase tracking-widest text-primary">Admin Edit</TableHead>
-                  <TableHead className="px-8 font-bold text-[10px] uppercase tracking-widest text-right">Source</TableHead>
+                  <TableHead className="font-bold text-[10px] uppercase tracking-widest">Field or Question</TableHead>
+                  <TableHead className="font-bold text-[10px] uppercase tracking-widest">AI Result</TableHead>
+                  <TableHead className="font-bold text-[10px] uppercase tracking-widest">Confidence Score</TableHead>
+                  <TableHead className="font-bold text-[10px] uppercase tracking-widest text-primary">Human Edit</TableHead>
+                  <TableHead className="px-8 font-bold text-[10px] uppercase tracking-widest text-right">Source Document</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -151,11 +151,11 @@ export function AuditTrail() {
                       <TableCell className="text-[12px] font-semibold text-[#1a2b3c]">
                         {log.questionAsked}
                       </TableCell>
-                      <TableCell>
-                        {renderConfidence(log.confidence)}
-                      </TableCell>
                       <TableCell className="text-[12px] text-muted-foreground italic font-serif">
                         "{log.aiAnswer}"
+                      </TableCell>
+                      <TableCell>
+                        {renderConfidence(log.confidence)}
                       </TableCell>
                       <TableCell>
                         {log.humanEdit ? (
