@@ -8,7 +8,8 @@ export type AppView =
   | 'reports' 
   | 'projects' 
   | 'tuning' 
-  | 'operations';
+  | 'audit'
+  | 'system';
 
 export type UserRole = 'user' | 'admin' | null;
 

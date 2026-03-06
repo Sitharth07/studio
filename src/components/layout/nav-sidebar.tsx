@@ -1,3 +1,4 @@
+
 "use client";
 
 import React from 'react';
@@ -5,7 +6,8 @@ import { cn } from '@/lib/utils';
 import { 
   FolderKanban, 
   Settings2, 
-  History, 
+  ShieldCheck,
+  Terminal,
 } from 'lucide-react';
 import { useApp, AppView } from '@/lib/store';
 import { AptiaLogo } from '@/components/ui/aptia-logo';
@@ -22,7 +24,8 @@ export function NavSidebar() {
   const adminItems: NavItem[] = [
     { id: 'projects', name: 'Projects', icon: FolderKanban },
     { id: 'tuning', name: 'CCW Fields', icon: Settings2 },
-    { id: 'operations', name: 'Operations Log', icon: History },
+    { id: 'audit', name: 'Audit Trail', icon: ShieldCheck },
+    { id: 'system', name: 'System Logs', icon: Terminal },
   ];
 
   return (

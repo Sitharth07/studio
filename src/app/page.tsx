@@ -1,3 +1,4 @@
+
 "use client";
 
 import React from 'react';
@@ -6,7 +7,8 @@ import { Header } from '@/components/layout/header';
 import { UserWorkspace } from '@/components/user/workspace';
 import { ProjectManagement } from '@/components/admin/project-management';
 import { PromptTuning } from '@/components/admin-mode/prompt-tuning';
-import { OperationsLog } from '@/components/admin/operations-log';
+import { AuditTrail } from '@/components/admin/audit-trail';
+import { SystemLogs } from '@/components/admin/system-logs';
 import { LoginScreen } from '@/components/auth/login-screen';
 import { useApp } from '@/lib/store';
 import { cn } from '@/lib/utils';
@@ -19,8 +21,10 @@ export function AdminViewSwitcher() {
       return <ProjectManagement />;
     case 'tuning':
       return <PromptTuning />;
-    case 'operations':
-      return <OperationsLog />;
+    case 'audit':
+      return <AuditTrail />;
+    case 'system':
+      return <SystemLogs />;
     default:
       return <ProjectManagement />;
   }
