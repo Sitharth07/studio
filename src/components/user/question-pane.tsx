@@ -21,7 +21,15 @@ export function QuestionPane() {
   const [search, setSearch] = useState('');
   const [selected, setSelected] = useState<string[]>([]);
 
-  const categories = Array.from(new Set(COMPLIANCE_QUESTIONS.map(q => q.category)));
+  // Professional enterprise category order
+  const categories = [
+    'SCHEME INFORMATION',
+    'DEFINITIONS',
+    'REVALUATION',
+    'GMP',
+    'PCLS',
+    'DEATH BENEFITS'
+  ];
 
   const toggleSelectAll = () => {
     if (selected.length === COMPLIANCE_QUESTIONS.length) {
@@ -50,12 +58,11 @@ export function QuestionPane() {
   };
 
   const handleRunExtraction = () => {
-    // Simulate running extraction for all selected questions
+    // Simulate extraction for all selected fields
     const results: AnalysisResult[] = selected.map(id => {
       const q = COMPLIANCE_QUESTIONS.find(item => item.id === id);
       if (!q) return null;
 
-      // Mock data generation based on the question type
       let answer = "N/A";
       let explanation = "No explicit information found in the primary trust deed.";
       let confidence = Math.floor(Math.random() * 20) + 75;
@@ -93,8 +100,9 @@ export function QuestionPane() {
   };
 
   return (
-    <div className="w-[340px] border-r bg-[#f8fafc] h-full flex flex-col shadow-none z-10 shrink-0 overflow-hidden font-body">
-      <div className="px-6 pt-8 pb-4 space-y-5 shrink-0">
+    <div className="w-[340px] border-r bg-white h-full flex flex-col shadow-none z-10 shrink-0 overflow-hidden font-body">
+      {/* Search Header */}
+      <div className="px-6 pt-8 pb-4 space-y-6 shrink-0">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-3">
             <BookOpen className="w-5 h-5 text-primary" />
@@ -109,24 +117,28 @@ export function QuestionPane() {
           <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
           <Input 
             placeholder="Search checks..." 
-            className="pl-11 bg-white border-slate-200 h-10 text-[14px] rounded-xl focus-visible:ring-1 focus-visible:ring-primary/20 placeholder:text-slate-400 font-normal" 
+            className="pl-11 bg-slate-50 border-slate-200 h-11 text-[14px] rounded-xl focus-visible:ring-1 focus-visible:ring-primary/20 placeholder:text-slate-400 font-normal" 
             value={search}
             onChange={(e) => setSearch(e.target.value)}
           />
         </div>
+      </div>
 
-        <div className="flex items-center gap-3 px-1 group cursor-pointer" onClick={toggleSelectAll}>
+      {/* Select All Section */}
+      <div className="px-6 py-4 shrink-0 border-b border-slate-100">
+        <div className="flex items-center gap-3 group cursor-pointer" onClick={toggleSelectAll}>
           <Checkbox 
             checked={selected.length === COMPLIANCE_QUESTIONS.length && selected.length > 0}
             onCheckedChange={toggleSelectAll}
             className="rounded border-slate-300 h-5 w-5 data-[state=checked]:bg-primary data-[state=checked]:border-primary"
           />
-          <span className="text-[14px] font-medium text-[#334155]">Select All Checks</span>
+          <span className="text-[14px] font-bold text-slate-600 uppercase tracking-tight">Select All Questions</span>
         </div>
       </div>
 
-      <div className="flex-1 overflow-y-auto px-4 py-2 custom-scrollbar">
-        <Accordion type="multiple" defaultValue={['SCHEME INFORMATION', 'DEFINITIONS']} className="space-y-3">
+      {/* Hierarchical Selector */}
+      <div className="flex-1 overflow-y-auto custom-scrollbar">
+        <Accordion type="multiple" defaultValue={['SCHEME INFORMATION', 'DEFINITIONS']} className="space-y-0">
           {categories.map((cat) => {
             const catQuestions = COMPLIANCE_QUESTIONS.filter(q => 
               q.category === cat && 
@@ -137,45 +149,45 @@ export function QuestionPane() {
             const isCatSelected = catQuestions.every(q => selected.includes(q.id)) && catQuestions.length > 0;
             
             return (
-              <AccordionItem key={cat} value={cat} className="border-none">
-                <div className="bg-[#f1f5f9]/40 rounded-xl overflow-hidden">
-                  <div className="flex items-center px-4 hover:bg-[#f1f5f9]/80 transition-colors">
-                    <Checkbox 
-                      checked={isCatSelected}
-                      onCheckedChange={() => toggleCategory(cat)}
-                      className="rounded border-slate-300 h-4 w-4 data-[state=checked]:bg-primary data-[state=checked]:border-primary"
-                    />
-                    <AccordionTrigger className="flex-1 hover:no-underline py-3 text-[14px] font-semibold text-[#0f172a] justify-between gap-2 ml-3 text-left">
-                      <span className="capitalize">{cat.toLowerCase()}</span>
-                    </AccordionTrigger>
-                  </div>
-                  <AccordionContent className="pb-3 pt-1 px-4 bg-transparent">
-                    <div className="space-y-3 pl-8">
-                      {catQuestions.map((q) => (
-                        <div key={q.id} className="flex items-start gap-3 group">
-                          <Checkbox 
-                            id={q.id} 
-                            checked={selected.includes(q.id)}
-                            onCheckedChange={() => toggleQuestion(q.id)}
-                            className="mt-0.5 rounded border-slate-300 h-4 w-4 data-[state=checked]:bg-primary data-[state=checked]:border-primary"
-                          />
-                          <label 
-                            htmlFor={q.id} 
-                            className="text-[13px] leading-snug text-[#64748b] font-medium cursor-pointer group-hover:text-[#334155] transition-colors"
-                          >
-                            {q.question}
-                          </label>
-                        </div>
-                      ))}
-                    </div>
-                  </AccordionContent>
+              <AccordionItem key={cat} value={cat} className="border-b border-slate-100 last:border-0">
+                <div className="flex items-center px-6 h-[48px] hover:bg-slate-50 transition-colors">
+                  <Checkbox 
+                    checked={isCatSelected}
+                    onCheckedChange={() => toggleCategory(cat)}
+                    className="rounded border-slate-300 h-5 w-5 data-[state=checked]:bg-primary data-[state=checked]:border-primary"
+                    onClick={(e) => e.stopPropagation()}
+                  />
+                  <AccordionTrigger className="flex-1 hover:no-underline py-0 h-full text-[14px] font-bold text-slate-900 justify-between ml-3 group">
+                    <span className="uppercase tracking-tight text-left">{cat}</span>
+                  </AccordionTrigger>
                 </div>
+                <AccordionContent className="pb-4 pt-1 px-6 bg-slate-50/30">
+                  <div className="space-y-4 pt-2 border-l border-slate-200 ml-8.5">
+                    {catQuestions.map((q) => (
+                      <div key={q.id} className="flex items-start gap-3 group ml-8">
+                        <Checkbox 
+                          id={q.id} 
+                          checked={selected.includes(q.id)}
+                          onCheckedChange={() => toggleQuestion(q.id)}
+                          className="mt-0.5 rounded border-slate-300 h-4 w-4 data-[state=checked]:bg-primary data-[state=checked]:border-primary"
+                        />
+                        <label 
+                          htmlFor={q.id} 
+                          className="text-[13px] leading-snug text-slate-600 font-normal cursor-pointer group-hover:text-slate-900 transition-colors"
+                        >
+                          {q.question}
+                        </label>
+                      </div>
+                    ))}
+                  </div>
+                </AccordionContent>
               </AccordionItem>
             );
           })}
         </Accordion>
       </div>
 
+      {/* Action Footer */}
       <div className="p-6 bg-white border-t shrink-0">
         <Button 
           className="w-full bg-primary hover:bg-primary/90 text-white shadow-lg h-14 text-[16px] font-bold rounded-2xl transition-all flex items-center justify-center gap-3 group active:scale-[0.98]"
