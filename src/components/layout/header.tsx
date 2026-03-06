@@ -13,7 +13,6 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { cn } from '@/lib/utils';
-import { AptiaLogo } from '@/components/ui/aptia-logo';
 
 export function Header() {
   const { 
@@ -37,13 +36,11 @@ export function Header() {
   };
 
   return (
-    <header className="h-16 border-b bg-white flex items-center justify-between px-6 sticky top-0 z-50 shadow-sm transition-all">
+    <header className="h-16 border-b bg-white flex items-center justify-between px-6 sticky top-0 z-50 shadow-sm transition-all font-body">
       <div className="flex items-center gap-6 flex-1">
-        <AptiaLogo size="sm" showText={false} className="p-1 rounded-lg" />
-        <span className="text-xl font-bold tracking-tight text-[#1a2b3c] -ml-4">Aptia</span>
-
-        {!isAdminConsoleOpen && (
+        {!isAdminConsoleOpen ? (
           <div className="flex items-center gap-3">
+            <span className="text-xl font-bold tracking-tight text-[#1a2b3c]">Aptia</span>
             <div className="h-6 w-px bg-border mx-2" />
             <div className="flex items-center gap-2">
               <span className="text-[11px] font-bold text-muted-foreground uppercase tracking-widest hidden md:inline">Project:</span>
@@ -69,6 +66,10 @@ export function Header() {
                 </SelectContent>
               </Select>
             </div>
+          </div>
+        ) : (
+          <div className="flex items-center gap-3">
+            <p className="text-xs font-bold text-muted-foreground uppercase tracking-[0.2em]">Admin Mode</p>
           </div>
         )}
       </div>
@@ -106,15 +107,15 @@ export function Header() {
           <div className="flex items-center gap-3">
             <div className="text-right hidden sm:block">
               <p className="text-[12px] font-bold text-[#1a2b3c] leading-tight">
-                {userRole === 'admin' ? 'Sarah Mitchell' : 'Senior Analyst'}
+                Sarah Mitchell
               </p>
               <p className="text-[10px] text-muted-foreground font-medium mt-0.5">
                 {userRole === 'admin' ? (isAdminConsoleOpen ? 'Administrator' : 'Admin Mode') : 'Scheme Analyst'}
               </p>
             </div>
-            <Avatar className="w-9 h-9 border border-border bg-primary/10">
-              <AvatarFallback className="font-bold text-[10px] text-primary bg-transparent">
-                {userRole === 'admin' ? 'SM' : 'AN'}
+            <Avatar className="w-9 h-9 border border-border bg-primary">
+              <AvatarFallback className="font-bold text-[11px] text-white bg-transparent">
+                SM
               </AvatarFallback>
             </Avatar>
           </div>

@@ -1,4 +1,3 @@
-
 "use client";
 
 import React, { useState, useRef } from 'react';
@@ -293,7 +292,7 @@ export function ProjectManagement() {
 
   if (selectedProjectId && selectedProject) {
     return (
-      <div className="p-10 bg-[#f4f7f9] min-h-[calc(100vh-64px)] w-full space-y-8 animate-in fade-in duration-300">
+      <div className="p-10 bg-[#f4f7f9] min-h-[calc(100vh-64px)] w-full space-y-8 animate-in fade-in duration-300 font-body">
         <div className="flex items-center justify-between max-w-6xl mx-auto">
           <div className="flex items-center gap-4">
             <Button 
@@ -305,7 +304,7 @@ export function ProjectManagement() {
               <X className="w-4 h-4" />
             </Button>
             <div className="space-y-1">
-              <h1 className="text-3xl font-bold text-[#1a2b3c]">{selectedProject.name}</h1>
+              <h1 className="text-2xl font-bold text-[#1a2b3c]">{selectedProject.name}</h1>
               <p className="text-xs font-medium text-muted-foreground">Manage documents and run knowledge base builds</p>
             </div>
           </div>
@@ -315,12 +314,12 @@ export function ProjectManagement() {
               if (!open) setPendingUploads([]);
             }}>
               <DialogTrigger asChild>
-                <Button variant="outline" className="rounded-full h-12 px-6 font-bold border-primary text-primary bg-transparent hover:bg-primary/10 active:bg-primary/15 shadow-none gap-2 transition-all border">
+                <Button variant="outline" className="rounded-xl h-11 px-6 font-bold border-primary text-primary bg-transparent hover:bg-primary/10 active:bg-primary/15 shadow-none gap-2 transition-all border">
                   <UploadCloud className="w-5 h-5" />
                   Add Documents
                 </Button>
               </DialogTrigger>
-              <DialogContent className="max-w-2xl">
+              <DialogContent className="max-w-2xl font-body">
                 <DialogHeader>
                   <DialogTitle className="text-xl font-bold">Local File Upload</DialogTitle>
                 </DialogHeader>
@@ -404,7 +403,7 @@ export function ProjectManagement() {
             </Dialog>
 
             <Button 
-              className="bg-primary hover:bg-primary/90 rounded-full h-12 px-8 font-bold shadow-lg gap-2 text-white transition-all active:scale-[0.98] disabled:opacity-50 disabled:grayscale disabled:cursor-not-allowed"
+              className="bg-primary hover:bg-primary/90 rounded-xl h-11 px-8 font-bold shadow-lg gap-2 text-white transition-all active:scale-[0.98] disabled:opacity-50 disabled:grayscale disabled:cursor-not-allowed"
               onClick={handleBuildKB}
               disabled={isProcessing || !hasUnprocessedDocs}
             >
@@ -428,7 +427,7 @@ export function ProjectManagement() {
               <Table>
                 <TableHeader className="bg-muted/10">
                   <TableRow className="hover:bg-transparent">
-                    <TableHead className="px-8 text-[10px] font-bold uppercase tracking-widest py-5">File Name</TableHead>
+                    <TableHead className="px-8 text-[10px] font-bold uppercase tracking-widest py-4">File Name</TableHead>
                     <TableHead className="text-[10px] font-bold uppercase tracking-widest">Category</TableHead>
                     <TableHead className="text-[10px] font-bold uppercase tracking-widest">Status</TableHead>
                     <TableHead className="px-8 text-right text-[10px] font-bold uppercase tracking-widest">Action</TableHead>
@@ -444,7 +443,7 @@ export function ProjectManagement() {
                   ) : (
                     projectDocs.map(doc => (
                       <TableRow key={doc.id} className="hover:bg-muted/5 group border-b-muted/30">
-                        <TableCell className="px-8 py-4">
+                        <TableCell className="px-8 py-3">
                           <div className="flex items-center gap-3">
                             <div className="w-8 h-8 rounded-lg bg-primary/5 flex items-center justify-center border border-primary/10">
                               <FileText className="w-4 h-4 text-primary" />
@@ -481,24 +480,24 @@ export function ProjectManagement() {
   }
 
   return (
-    <div className="p-10 bg-[#f4f7f9] min-h-[calc(100vh-64px)] w-full space-y-8 animate-in fade-in duration-300">
+    <div className="p-10 bg-[#f4f7f9] min-h-[calc(100vh-64px)] w-full space-y-8 animate-in fade-in duration-300 font-body">
       <div className="flex items-center justify-between">
         <div className="space-y-1">
-          <h1 className="text-3xl font-bold text-[#1a2b3c] flex items-center gap-3">
-            <Briefcase className="w-8 h-8 text-primary" />
+          <h1 className="text-2xl font-bold text-[#1a2b3c] flex items-center gap-3">
+            <Briefcase className="w-6 h-6 text-primary" />
             Projects
           </h1>
-          <p className="text-muted-foreground font-medium">Manage Clients, Projects, and Ingestion Pipeline</p>
+          <p className="text-sm text-muted-foreground font-medium">Manage Clients, Projects, and Ingestion Pipeline</p>
         </div>
         <div className="flex items-center gap-3">
           <Dialog open={isClientModalOpen} onOpenChange={setIsClientModalOpen}>
             <DialogTrigger asChild>
-              <Button variant="outline" className="rounded-full h-12 px-6 font-bold border-primary text-primary bg-transparent hover:bg-primary/10 active:bg-primary/15 shadow-none transition-all border gap-2">
+              <Button variant="outline" className="rounded-xl h-11 px-6 font-bold border-primary text-primary bg-transparent hover:bg-primary/10 active:bg-primary/15 shadow-none transition-all border gap-2">
                 <Building2 className="w-5 h-5" />
                 Add New Client
               </Button>
             </DialogTrigger>
-            <DialogContent className="max-w-md">
+            <DialogContent className="max-w-md font-body">
               <DialogHeader>
                 <DialogTitle className="text-xl font-bold">New Client Profile</DialogTitle>
               </DialogHeader>
@@ -531,12 +530,12 @@ export function ProjectManagement() {
 
           <Dialog open={isProjectModalOpen} onOpenChange={setIsProjectModalOpen}>
             <DialogTrigger asChild>
-              <Button className="bg-primary hover:bg-primary/90 rounded-full h-12 px-8 font-bold shadow-lg gap-2 text-white transition-all transform hover:scale-[1.02] active:scale-[0.98]">
+              <Button className="bg-primary hover:bg-primary/90 rounded-xl h-11 px-8 font-bold shadow-lg gap-2 text-white transition-all transform hover:scale-[1.02] active:scale-[0.98]">
                 <Plus className="w-5 h-5" />
                 New Project
               </Button>
             </DialogTrigger>
-            <DialogContent className="max-w-md">
+            <DialogContent className="max-w-md font-body">
               <DialogHeader>
                 <DialogTitle className="text-xl font-bold">Create Project</DialogTitle>
               </DialogHeader>
@@ -583,7 +582,7 @@ export function ProjectManagement() {
       </div>
 
       <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-6">
-        <TabsList className="bg-white p-1 rounded-2xl shadow-sm border h-12">
+        <TabsList className="bg-white p-1 rounded-2xl shadow-sm border h-11">
           <TabsTrigger value="clients" className="rounded-xl px-8 font-bold text-xs uppercase tracking-tight data-[state=active]:bg-primary data-[state=active]:text-white transition-all">Clients</TabsTrigger>
           <TabsTrigger value="projects" className="rounded-xl px-8 font-bold text-xs uppercase tracking-tight data-[state=active]:bg-primary data-[state=active]:text-white transition-all">Projects</TabsTrigger>
         </TabsList>
@@ -640,7 +639,7 @@ export function ProjectManagement() {
                     </button>
                   )}
                 </div>
-                <div className="flex items-center gap-2">
+                <div>
                   <p className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest">Total Projects: {filteredProjects.length}</p>
                 </div>
               </div>
@@ -649,7 +648,7 @@ export function ProjectManagement() {
               <Table>
                 <TableHeader className="bg-muted/10">
                   <TableRow className="hover:bg-transparent">
-                    <TableHead className="px-8 text-[10px] font-bold uppercase tracking-widest py-5">Project Name</TableHead>
+                    <TableHead className="px-8 text-[10px] font-bold uppercase tracking-widest py-4">Project Name</TableHead>
                     <TableHead className="text-[10px] font-bold uppercase tracking-widest">Clients</TableHead>
                     <TableHead className="text-[10px] font-bold uppercase tracking-widest">Last Build</TableHead>
                     <TableHead className="px-8 text-right text-[10px] font-bold uppercase tracking-widest">Action</TableHead>
@@ -658,10 +657,10 @@ export function ProjectManagement() {
                 <TableBody>
                   {filteredProjects.map(project => (
                     <TableRow key={project.id} className="hover:bg-muted/5 group border-b-muted/30 transition-colors">
-                      <TableCell className="px-8 py-5">
+                      <TableCell className="px-8 py-3.5">
                         <div className="flex items-center gap-3">
-                          <div className="w-10 h-10 rounded-xl bg-primary/5 flex items-center justify-center border border-primary/10 transition-colors group-hover:bg-primary/10">
-                            <Layers className="w-5 h-5 text-primary" />
+                          <div className="w-9 h-9 rounded-xl bg-primary/5 flex items-center justify-center border border-primary/10 transition-colors group-hover:bg-primary/10">
+                            <Layers className="w-4.5 h-4.5 text-primary" />
                           </div>
                           <p className="text-sm font-bold text-[#1a2b3c]">{project.name}</p>
                         </div>
@@ -693,7 +692,7 @@ export function ProjectManagement() {
                           </Button>
                           <Button 
                             onClick={() => setSelectedProjectId(project.id)}
-                            className="h-9 px-4 rounded-xl bg-[#1a2b3c] hover:bg-primary text-white text-[10px] font-bold gap-2 shadow-sm transition-all"
+                            className="h-8 px-4 rounded-xl bg-[#1a2b3c] hover:bg-primary text-white text-[10px] font-bold gap-2 shadow-sm transition-all"
                           >
                             Manage Ingestion
                             <ChevronRight className="w-3.5 h-3.5" />
@@ -711,7 +710,7 @@ export function ProjectManagement() {
 
       {/* Manage Project Access Modal */}
       <Dialog open={isAccessModalOpen} onOpenChange={setIsAccessModalOpen}>
-        <DialogContent className="max-w-md">
+        <DialogContent className="max-w-md font-body">
           <DialogHeader>
             <div className="flex items-center gap-3 mb-2">
               <div className="w-10 h-10 bg-primary/10 rounded-xl flex items-center justify-center">
