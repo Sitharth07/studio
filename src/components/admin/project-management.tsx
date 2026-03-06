@@ -84,9 +84,14 @@ export function ProjectManagement() {
   const projectDocs = documents.filter(d => d.projectId === selectedProjectId);
   const hasUnprocessedDocs = projectDocs.some(doc => doc.status === 'Uploaded');
 
-  const filteredProjects = projects.filter(p => 
-    p.name.toLowerCase().includes(projectSearch.toLowerCase())
-  );
+  const filteredProjects = projects.filter(p => {
+    const searchTerm = projectSearch.toLowerCase();
+    const matchesProjectName = p.name.toLowerCase().includes(searchTerm);
+    const matchesClientName = p.clientIds.some(cid => 
+      clients.find(c => c.id === cid)?.name.toLowerCase().includes(searchTerm)
+    );
+    return matchesProjectName || matchesClientName;
+  });
 
   const handleBuildKB = () => {
     if (!selectedProjectId) return;
@@ -223,7 +228,7 @@ export function ProjectManagement() {
   if (selectedProjectId && selectedProject) {
     return (
       <div className="p-10 bg-[#f4f7f9] min-h-[calc(100vh-64px)] w-full space-y-8 animate-in fade-in duration-300">
-        <div className="flex items-center justify-between">
+        <div className="flex items-center justify-between max-w-6xl mx-auto">
           <div className="flex items-center gap-4">
             <Button 
               variant="ghost" 
@@ -348,36 +353,7 @@ export function ProjectManagement() {
           </div>
         </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
-          <Card className="border-none shadow-sm rounded-3xl overflow-hidden bg-white">
-            <CardHeader className="border-b px-8 py-6">
-              <CardTitle className="text-lg font-bold">Project Details</CardTitle>
-              <CardDescription className="text-xs font-medium">Core metadata and knowledge base summary</CardDescription>
-            </CardHeader>
-            <CardContent className="p-8 space-y-8">
-              <div className="grid grid-cols-2 gap-6">
-                <div className="p-5 bg-muted/20 rounded-2xl border border-border/30">
-                  <p className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest mb-1">Total Documents</p>
-                  <p className="text-3xl font-black text-[#1a2b3c]">{projectDocs.length}</p>
-                </div>
-                <div className="p-5 bg-muted/20 rounded-2xl border border-border/30">
-                  <p className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest mb-1">Knowledge Tokens</p>
-                  <p className="text-3xl font-black text-[#1a2b3c]">{selectedProject.totalTokens}</p>
-                </div>
-              </div>
-              <div className="space-y-4 pt-4 border-t border-border/30">
-                <div className="flex items-center justify-between">
-                  <span className="text-xs font-bold text-muted-foreground uppercase tracking-tight">Last Build Time</span>
-                  <span className="text-xs font-bold text-[#1a2b3c]">{selectedProject.lastBuild}</span>
-                </div>
-                <div className="flex items-center justify-between">
-                  <span className="text-xs font-bold text-muted-foreground uppercase tracking-tight">Indexing Engine</span>
-                  <Badge variant="outline" className="text-[10px] font-bold border-primary/20 text-primary px-2">v2.4-stable</Badge>
-                </div>
-              </div>
-            </CardContent>
-          </Card>
-
+        <div className="max-w-6xl mx-auto">
           <Card className="border-none shadow-sm rounded-3xl overflow-hidden bg-white">
             <CardHeader className="border-b px-8 py-6">
               <CardTitle className="text-lg font-bold">Documents & Ingestion</CardTitle>
@@ -541,7 +517,7 @@ export function ProjectManagement() {
         </div>
       </div>
 
-      <Tabs defaultValue="projects" onValueChange={setActiveTab} className="space-y-6">
+      <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-6">
         <TabsList className="bg-white p-1 rounded-2xl shadow-sm border h-12">
           <TabsTrigger value="clients" className="rounded-xl px-8 font-bold text-xs uppercase tracking-tight data-[state=active]:bg-primary data-[state=active]:text-white transition-all">Clients</TabsTrigger>
           <TabsTrigger value="projects" className="rounded-xl px-8 font-bold text-xs uppercase tracking-tight data-[state=active]:bg-primary data-[state=active]:text-white transition-all">Active Projects</TabsTrigger>
