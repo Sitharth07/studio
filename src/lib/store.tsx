@@ -106,10 +106,21 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
   ]);
 
   const addTab = (citation: Omit<Citation, 'id'>) => {
-    const existingTab = openTabs.find(t => t.docName === citation.docName && t.page === citation.page);
-    if (existingTab) {
-      setActiveTabId(existingTab.id);
+    // Check if a tab with this document name is already open
+    const existingTabIndex = openTabs.findIndex(t => t.docName === citation.docName);
+    
+    if (existingTabIndex !== -1) {
+      // Document is already open. Update its current page and text instead of creating a new tab.
+      const updatedTabs = [...openTabs];
+      updatedTabs[existingTabIndex] = {
+        ...updatedTabs[existingTabIndex],
+        page: citation.page,
+        text: citation.text
+      };
+      setOpenTabs(updatedTabs);
+      setActiveTabId(updatedTabs[existingTabIndex].id);
     } else {
+      // New document, create a new tab and set it active
       const newId = Math.random().toString(36).substr(2, 9);
       const newTab = { ...citation, id: newId };
       setOpenTabs(prev => [...prev, newTab]);
