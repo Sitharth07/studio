@@ -1,3 +1,4 @@
+
 "use client";
 
 import React, { useState, useRef } from 'react';
@@ -63,7 +64,7 @@ export function ProjectManagement() {
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const [newClient, setNewClient] = useState({ name: '', description: '' });
-  const [newProject, setNewProject] = useState({ name: '', clientIds: [] as string[], schemeName: '', schemeType: 'DB' as Project['schemeType'] });
+  const [newProject, setNewProject] = useState({ name: '', clientIds: [] as string[] });
   const [newDocument, setNewDocument] = useState<{ name: string; tag: Document['tag']; file: File | null }>({ 
     name: '', 
     tag: 'Trust Deed',
@@ -78,8 +79,7 @@ export function ProjectManagement() {
   const projectDocs = documents.filter(d => d.projectId === selectedProjectId);
 
   const filteredProjects = projects.filter(p => 
-    p.name.toLowerCase().includes(projectSearch.toLowerCase()) ||
-    p.schemeName.toLowerCase().includes(projectSearch.toLowerCase())
+    p.name.toLowerCase().includes(projectSearch.toLowerCase())
   );
 
   const handleBuildKB = () => {
@@ -142,7 +142,7 @@ export function ProjectManagement() {
       newProject.clientIds.includes(c.id) ? { ...c, projectCount: c.projectCount + 1 } : c
     ));
 
-    setNewProject({ name: '', clientIds: [], schemeName: '', schemeType: 'DB' });
+    setNewProject({ name: '', clientIds: [] });
     setIsProjectModalOpen(false);
     toast({
       title: "Project Created",
@@ -215,11 +215,7 @@ export function ProjectManagement() {
             <div className="space-y-1">
               <div className="flex items-center gap-3">
                 <h1 className="text-3xl font-bold text-[#1a2b3c]">{selectedProject.name}</h1>
-                <Badge className="bg-primary/10 text-primary border-none text-[10px] font-bold px-3 py-1">
-                  {selectedProject.schemeType}
-                </Badge>
               </div>
-              <p className="text-muted-foreground text-sm font-medium">Project: {selectedProject.schemeName}</p>
             </div>
           </div>
           <div className="flex items-center gap-3">
@@ -500,30 +496,6 @@ export function ProjectManagement() {
                     ))}
                   </div>
                 </div>
-                <div className="grid grid-cols-2 gap-4">
-                  <div className="space-y-2">
-                    <Label className="text-xs font-bold uppercase tracking-widest text-muted-foreground">Scheme Name</Label>
-                    <Input 
-                      value={newProject.schemeName} 
-                      onChange={(e) => setNewProject({ ...newProject, schemeName: e.target.value })} 
-                      placeholder="e.g. Alpha Trust" 
-                      className="h-11 rounded-xl focus:ring-primary/20"
-                    />
-                  </div>
-                  <div className="space-y-2">
-                    <Label className="text-xs font-bold uppercase tracking-widest text-muted-foreground">Scheme Type</Label>
-                    <Select value={newProject.schemeType} onValueChange={(v: any) => setNewProject({ ...newProject, schemeType: v })}>
-                      <SelectTrigger className="h-11 rounded-xl border-muted-foreground/20">
-                        <SelectValue />
-                      </SelectTrigger>
-                      <SelectContent>
-                        <SelectItem value="DB">DB</SelectItem>
-                        <SelectItem value="DC">DC</SelectItem>
-                        <SelectItem value="Hybrid">Hybrid</SelectItem>
-                      </SelectContent>
-                    </Select>
-                  </div>
-                </div>
               </div>
               <DialogFooter>
                 <Button variant="ghost" className="rounded-xl" onClick={() => setIsProjectModalOpen(false)}>Cancel</Button>
@@ -597,7 +569,6 @@ export function ProjectManagement() {
                   <TableRow className="hover:bg-transparent">
                     <TableHead className="px-8 text-[10px] font-bold uppercase tracking-widest py-5">Project Name</TableHead>
                     <TableHead className="text-[10px] font-bold uppercase tracking-widest">Clients</TableHead>
-                    <TableHead className="text-[10px] font-bold uppercase tracking-widest">Scheme Type</TableHead>
                     <TableHead className="text-[10px] font-bold uppercase tracking-widest">Last Build</TableHead>
                     <TableHead className="px-8 text-right text-[10px] font-bold uppercase tracking-widest">Action</TableHead>
                   </TableRow>
@@ -612,7 +583,6 @@ export function ProjectManagement() {
                           </div>
                           <div>
                             <p className="text-sm font-bold text-[#1a2b3c]">{project.name}</p>
-                            <p className="text-[10px] text-muted-foreground font-medium uppercase tracking-tight">Project: {project.schemeName}</p>
                           </div>
                         </div>
                       </TableCell>
@@ -624,11 +594,6 @@ export function ProjectManagement() {
                             </Badge>
                           ))}
                         </div>
-                      </TableCell>
-                      <TableCell>
-                        <Badge variant="outline" className="bg-primary/5 text-primary border-primary/10 text-[10px] font-bold">
-                          {project.schemeType}
-                        </Badge>
                       </TableCell>
                       <TableCell>
                         <div className="flex items-center gap-2 text-xs font-medium text-muted-foreground">

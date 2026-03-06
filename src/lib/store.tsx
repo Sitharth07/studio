@@ -23,8 +23,6 @@ export interface Project {
   id: string;
   clientIds: string[];
   name: string;
-  schemeName: string;
-  schemeType: 'DB' | 'DC' | 'Hybrid';
   lastBuild: string;
   totalTokens: string;
 }
@@ -92,9 +90,9 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
   ]);
 
   const [projects, setProjects] = useState<Project[]>([
-    { id: '1', clientIds: ['c2'], name: 'Global Pension Plan', schemeName: 'GPP-2024', schemeType: 'DB', lastBuild: '2h ago', totalTokens: '142k' },
-    { id: '2', clientIds: ['c1'], name: 'Local Retirement Trust', schemeName: 'LRT-V2', schemeType: 'DC', lastBuild: '1d ago', totalTokens: '88k' },
-    { id: '3', clientIds: ['c1'], name: 'Master Trust 2024', schemeName: 'MT-Alpha', schemeType: 'Hybrid', lastBuild: 'Never', totalTokens: '0' },
+    { id: '1', clientIds: ['c2'], name: 'Global Pension Plan', lastBuild: '2h ago', totalTokens: '142k' },
+    { id: '2', clientIds: ['c1'], name: 'Local Retirement Trust', lastBuild: '1d ago', totalTokens: '88k' },
+    { id: '3', clientIds: ['c1'], name: 'Master Trust 2024', lastBuild: 'Never', totalTokens: '0' },
   ]);
 
   const [selectedProject, setSelectedProject] = useState<Project | null>(projects[0]);
