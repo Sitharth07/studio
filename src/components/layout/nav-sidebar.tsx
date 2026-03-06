@@ -70,23 +70,6 @@ export function NavSidebar() {
           </nav>
         </div>
       </div>
-
-      {/* Footer Status */}
-      <div className="p-5 mt-auto">
-        <div className="bg-white/5 rounded-xl p-4 border border-white/5 text-[11px]">
-          <div className="flex items-center justify-between mb-2">
-            <span className="text-white/30 font-medium">System Status</span>
-            <div className="flex items-center gap-1.5">
-              <div className="w-1.5 h-1.5 bg-emerald-500 rounded-full shadow-[0_0_8px_rgba(16,185,129,0.5)]" />
-              <span className="text-emerald-400 font-bold uppercase tracking-wider text-[9px]">Online</span>
-            </div>
-          </div>
-          <div className="flex items-center justify-between">
-            <span className="text-white/30 font-medium">Node</span>
-            <span className="text-white/60 font-mono">prod-ext-01</span>
-          </div>
-        </div>
-      </div>
     </div>
   );
 }

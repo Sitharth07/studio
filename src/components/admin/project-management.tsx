@@ -73,7 +73,6 @@ export function ProjectManagement() {
   const [newClient, setNewClient] = useState({ name: '', description: '' });
   const [newProject, setNewProject] = useState({ name: '', clientIds: [] as string[] });
   
-  // Pending uploads state
   const [pendingUploads, setPendingUploads] = useState<PendingUpload[]>([]);
   
   const [isClientModalOpen, setIsClientModalOpen] = useState(false);
@@ -97,7 +96,6 @@ export function ProjectManagement() {
     if (!selectedProjectId) return;
     setIsProcessing(true);
     
-    // Simulate processing
     setDocuments(prev => prev.map(d => 
       (d.projectId === selectedProjectId && d.status === 'Uploaded') ? { ...d, status: 'Processing' } : d
     ));
@@ -114,10 +112,10 @@ export function ProjectManagement() {
         setIsProcessing(false);
         toast({
           title: "Knowledge Base Updated",
-          description: "All new documents have been successfully indexed.",
+          description: "All new documents have been successfully processed.",
         });
-      }, 2000);
-    }, 2000);
+      }, 1500);
+    }, 1500);
   };
 
   const handleAddClient = () => {
@@ -141,7 +139,7 @@ export function ProjectManagement() {
       });
       return;
     }
-    const id = `${projects.length + 1}`;
+    const id = `${Date.now()}`;
     
     setProjects(prev => [...prev, { 
       ...newProject, 
@@ -162,6 +160,15 @@ export function ProjectManagement() {
     });
   };
 
+  const handleDeleteProject = (id: string) => {
+    setProjects(prev => prev.filter(p => p.id !== id));
+    setDocuments(prev => prev.filter(d => d.projectId !== id));
+    toast({
+      title: "Project Deleted",
+      description: "The project and its documents have been removed.",
+    });
+  };
+
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     if (e.target.files && e.target.files.length > 0) {
       const files = Array.from(e.target.files);
@@ -171,7 +178,6 @@ export function ProjectManagement() {
         tag: 'Trust Deed'
       }));
       setPendingUploads(prev => [...prev, ...newUploads]);
-      // Clear input so same file can be selected again if needed
       if (fileInputRef.current) fileInputRef.current.value = '';
     }
   };
@@ -188,7 +194,7 @@ export function ProjectManagement() {
     if (pendingUploads.length === 0 || !selectedProjectId) return;
     
     const newDocs: Document[] = pendingUploads.map((u, index) => ({
-      id: `d${documents.length + index + 1}`,
+      id: `d${Date.now()}${index}`,
       projectId: selectedProjectId,
       name: u.file.name,
       tag: u.tag,
@@ -202,7 +208,7 @@ export function ProjectManagement() {
     setIsUploadModalOpen(false);
     toast({
       title: "Documents Uploaded",
-      description: `${newDocs.length} files added to the project for processing.`,
+      description: `${newDocs.length} files added for processing.`,
     });
   };
 
@@ -210,7 +216,7 @@ export function ProjectManagement() {
     switch (status) {
       case 'Ready':
         return <Badge className="bg-emerald-50 text-emerald-600 border-emerald-100 hover:bg-emerald-50 gap-1.5 px-2">
-          <CheckCircle2 className="w-3 h-3" /> Ready
+          <CheckCircle2 className="w-3 h-3" /> Processed
         </Badge>;
       case 'Processing':
         return <Badge className="bg-primary/5 text-primary border-primary/20 hover:bg-primary/5 gap-1.5 px-2 animate-pulse">
@@ -239,9 +245,8 @@ export function ProjectManagement() {
               <X className="w-4 h-4" />
             </Button>
             <div className="space-y-1">
-              <div className="flex items-center gap-3">
-                <h1 className="text-3xl font-bold text-[#1a2b3c]">{selectedProject.name}</h1>
-              </div>
+              <h1 className="text-3xl font-bold text-[#1a2b3c]">{selectedProject.name}</h1>
+              <p className="text-xs font-medium text-muted-foreground">Manage documents and run knowledge base builds</p>
             </div>
           </div>
           <div className="flex items-center gap-3">
@@ -547,7 +552,7 @@ export function ProjectManagement() {
                       setActiveTab('projects');
                     }}
                   >
-                    Manage Client
+                    View Projects
                     <ChevronRight className="w-4 h-4" />
                   </Button>
                 </CardContent>
@@ -568,6 +573,14 @@ export function ProjectManagement() {
                     onChange={(e) => setProjectSearch(e.target.value)}
                     className="pl-10 h-10 rounded-xl bg-muted/30 border-none text-xs focus:ring-primary/20" 
                   />
+                  {projectSearch && (
+                    <button 
+                      onClick={() => setProjectSearch('')}
+                      className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
+                    >
+                      <X className="w-3.5 h-3.5" />
+                    </button>
+                  )}
                 </div>
                 <div className="flex items-center gap-2">
                   <p className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest">Total Projects: {filteredProjects.length}</p>
@@ -592,9 +605,7 @@ export function ProjectManagement() {
                           <div className="w-10 h-10 rounded-xl bg-primary/5 flex items-center justify-center border border-primary/10 transition-colors group-hover:bg-primary/10">
                             <Layers className="w-5 h-5 text-primary" />
                           </div>
-                          <div>
-                            <p className="text-sm font-bold text-[#1a2b3c]">{project.name}</p>
-                          </div>
+                          <p className="text-sm font-bold text-[#1a2b3c]">{project.name}</p>
                         </div>
                       </TableCell>
                       <TableCell>
@@ -613,13 +624,23 @@ export function ProjectManagement() {
                         </div>
                       </TableCell>
                       <TableCell className="px-8 text-right">
-                        <Button 
-                          onClick={() => setSelectedProjectId(project.id)}
-                          className="h-9 px-4 rounded-xl bg-[#1a2b3c] hover:bg-primary text-white text-[10px] font-bold gap-2 shadow-sm transition-all"
-                        >
-                          Manage Ingestion
-                          <ChevronRight className="w-3.5 h-3.5" />
-                        </Button>
+                        <div className="flex items-center justify-end gap-2">
+                          <Button 
+                            variant="ghost" 
+                            size="icon" 
+                            className="h-8 w-8 text-muted-foreground hover:text-destructive rounded-lg transition-colors opacity-0 group-hover:opacity-100"
+                            onClick={() => handleDeleteProject(project.id)}
+                          >
+                            <Trash2 className="w-4 h-4" />
+                          </Button>
+                          <Button 
+                            onClick={() => setSelectedProjectId(project.id)}
+                            className="h-9 px-4 rounded-xl bg-[#1a2b3c] hover:bg-primary text-white text-[10px] font-bold gap-2 shadow-sm transition-all"
+                          >
+                            Manage Ingestion
+                            <ChevronRight className="w-3.5 h-3.5" />
+                          </Button>
+                        </div>
                       </TableCell>
                     </TableRow>
                   ))}
