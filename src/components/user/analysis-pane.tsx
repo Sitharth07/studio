@@ -121,7 +121,7 @@ export function AnalysisPane() {
                         <Button 
                           variant="ghost" 
                           size="sm" 
-                          className="h-8 px-3 rounded-lg text-[10px] font-bold gap-1.5 hover:bg-primary/10 transition-all"
+                          className="h-8 px-3 rounded-lg text-[10px] font-bold gap-1.5 hover:bg-primary/10 hover:text-primary transition-all"
                           onClick={() => handleCopy(result.shortAnswer, result.id)}
                         >
                           {copiedId === result.id ? <Check className="w-3 h-3 text-primary" /> : <Copy className="w-3 h-3" />}
@@ -131,7 +131,7 @@ export function AnalysisPane() {
                           <Button 
                             variant="outline" 
                             size="sm" 
-                            className="h-8 px-3 rounded-lg text-[10px] font-bold gap-1.5 text-primary border-primary/20 hover:bg-primary/10 bg-white"
+                            className="h-8 px-3 rounded-lg text-[10px] font-bold gap-1.5 text-primary border-primary/20 hover:bg-primary/10 hover:text-primary bg-white transition-all"
                           >
                             <Edit3 className="w-3 h-3" />
                             Edit Answer

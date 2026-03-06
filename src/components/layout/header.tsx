@@ -81,7 +81,9 @@ export function Header() {
             variant={isAdminConsoleOpen ? "default" : "outline"} 
             className={cn(
               "h-9 rounded-full text-[11px] font-bold gap-2 px-4 transition-all",
-              isAdminConsoleOpen ? "bg-primary text-white" : "border-primary text-primary hover:bg-primary/5"
+              isAdminConsoleOpen 
+                ? "bg-primary text-white hover:bg-primary/90" 
+                : "border-primary text-primary hover:bg-primary/10 hover:text-primary"
             )}
           >
             {isAdminConsoleOpen ? (
