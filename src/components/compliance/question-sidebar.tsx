@@ -47,7 +47,7 @@ export function QuestionSidebar({ onRunCheck }: QuestionSidebarProps) {
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2 font-bold text-[#1a2b3c] text-sm">
             <ListFilter className="w-4 h-4 text-primary" />
-            <span>Pension Scheme Checks</span>
+            <span>CCW Fields</span>
           </div>
           <Button variant="ghost" size="icon" className="h-6 w-6 text-muted-foreground">
             <X className="w-4 h-4" />
@@ -118,7 +118,7 @@ export function QuestionSidebar({ onRunCheck }: QuestionSidebarProps) {
           disabled={selected.length === 0}
           onClick={() => onRunCheck(selected.length)}
         >
-          <span>Run Pension Scheme Check ({selected.length})</span>
+          <span>Run CCW Check ({selected.length})</span>
           <ArrowRight className="w-4 h-4" />
         </Button>
       </div>

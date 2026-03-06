@@ -1,4 +1,3 @@
-
 "use client";
 
 import React, { useState, useRef } from 'react';
@@ -49,7 +48,8 @@ import {
   FileUp,
   X,
   Book,
-  ShieldCheck
+  ShieldCheck,
+  Edit3
 } from 'lucide-react';
 import { useApp, Project, Document, Client } from '@/lib/store';
 import { useToast } from '@/hooks/use-toast';
@@ -314,7 +314,7 @@ export function ProjectManagement() {
               if (!open) setPendingUploads([]);
             }}>
               <DialogTrigger asChild>
-                <Button className="rounded-full h-12 px-6 font-bold border-primary text-primary bg-transparent hover:bg-primary/10 active:bg-primary/15 shadow-none gap-2 transition-all border">
+                <Button variant="outline" className="rounded-full h-12 px-6 font-bold border-primary text-primary bg-transparent hover:bg-primary/10 active:bg-primary/15 shadow-none gap-2 transition-all border">
                   <UploadCloud className="w-5 h-5" />
                   Add Documents
                 </Button>
@@ -485,14 +485,14 @@ export function ProjectManagement() {
         <div className="space-y-1">
           <h1 className="text-3xl font-bold text-[#1a2b3c] flex items-center gap-3">
             <Briefcase className="w-8 h-8 text-primary" />
-            Projects & Ingestion
+            Projects
           </h1>
           <p className="text-muted-foreground font-medium">Manage Clients, Projects, and Ingestion Pipeline</p>
         </div>
         <div className="flex items-center gap-3">
           <Dialog open={isClientModalOpen} onOpenChange={setIsClientModalOpen}>
             <DialogTrigger asChild>
-              <Button className="rounded-full h-12 px-6 font-bold border-primary text-primary bg-transparent hover:bg-primary/10 active:bg-primary/15 shadow-none transition-all border gap-2">
+              <Button variant="outline" className="rounded-full h-12 px-6 font-bold border-primary text-primary bg-transparent hover:bg-primary/10 active:bg-primary/15 shadow-none transition-all border gap-2">
                 <Building2 className="w-5 h-5" />
                 Add New Client
               </Button>
@@ -584,7 +584,7 @@ export function ProjectManagement() {
       <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-6">
         <TabsList className="bg-white p-1 rounded-2xl shadow-sm border h-12">
           <TabsTrigger value="clients" className="rounded-xl px-8 font-bold text-xs uppercase tracking-tight data-[state=active]:bg-primary data-[state=active]:text-white transition-all">Clients</TabsTrigger>
-          <TabsTrigger value="projects" className="rounded-xl px-8 font-bold text-xs uppercase tracking-tight data-[state=active]:bg-primary data-[state=active]:text-white transition-all">Active Projects</TabsTrigger>
+          <TabsTrigger value="projects" className="rounded-xl px-8 font-bold text-xs uppercase tracking-tight data-[state=active]:bg-primary data-[state=active]:text-white transition-all">Projects</TabsTrigger>
         </TabsList>
 
         <TabsContent value="clients" className="space-y-6">
@@ -605,6 +605,7 @@ export function ProjectManagement() {
                 </CardHeader>
                 <CardContent className="pt-0 pb-6 flex justify-end">
                   <Button 
+                    variant="outline"
                     className="border-primary text-primary bg-transparent hover:bg-primary/10 active:bg-primary/15 font-bold text-xs gap-2 rounded-xl transition-all border h-9 px-4 shadow-none"
                     onClick={() => handleOpenAccessModal(client)}
                   >

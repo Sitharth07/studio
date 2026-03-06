@@ -59,7 +59,7 @@ export function QuestionPane() {
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-3">
             <BookOpen className="w-5 h-5 text-primary" />
-            <h2 className="text-[20px] font-bold text-[#0f172a] tracking-tight">Pension Scheme Checks</h2>
+            <h2 className="text-[20px] font-bold text-[#0f172a] tracking-tight">CCW Fields</h2>
           </div>
           <button className="text-slate-400 hover:text-slate-600 transition-colors">
             <X className="w-4 h-4" />
@@ -147,7 +147,7 @@ export function QuestionPane() {
           disabled={selected.length === 0}
           onClick={handleRunExtraction}
         >
-          <span>Run Pension Scheme Check ({selected.length})</span>
+          <span>Run CCW Check ({selected.length})</span>
           <ArrowRight className="w-5 h-5 transition-transform group-hover:translate-x-1" />
         </Button>
       </div>

@@ -154,7 +154,7 @@ export function PromptTuning() {
           <div className="space-y-0.5">
             <h1 className="text-2xl font-bold text-[#1a2b3c] flex items-center gap-2.5">
               <Settings2 className="w-6 h-6 text-primary" />
-              Schema Tuning
+              CCW Fields
             </h1>
             <p className="text-sm text-muted-foreground font-medium">Define AI extraction instructions and data models for automated compliance checks.</p>
           </div>
@@ -302,7 +302,7 @@ export function PromptTuning() {
                       <div className="w-7 h-7 rounded-lg bg-primary/5 flex items-center justify-center border border-primary/10 transition-colors group-hover:bg-primary/10 shrink-0">
                         <ListFilter className="w-3.5 h-3.5 text-primary" />
                       </div>
-                      <span className="text-base font-semibold text-[#1a2b3c] capitalize">{category.toLowerCase()}</span>
+                      <span className="text-base font-semibold text-[#1a2b3c]">{category}</span>
                     </div>
                     <div className="flex items-center gap-6">
                       <div className="flex items-center gap-1.5">
@@ -350,14 +350,14 @@ export function PromptTuning() {
                             <TableCell className="text-right align-top py-3">
                               <div className="flex justify-end gap-1 opacity-0 group-hover:opacity-100 transition-all">
                                 <Button 
-                                  variant="ghost"
-                                  className="h-7 w-7 text-primary hover:bg-primary/10 rounded-md border-none p-0 shadow-none transition-colors"
+                                  variant="outline"
+                                  className="h-7 px-2 rounded-lg text-[10px] font-bold border-primary text-primary bg-transparent hover:bg-primary/10 active:bg-primary/15 transition-all shadow-none"
                                   onClick={(e) => {
                                     e.stopPropagation();
                                     openEditModal(field);
                                   }}
                                 >
-                                  <Edit3 className="w-4 h-4" />
+                                  <Edit3 className="w-3.5 h-3.5" />
                                 </Button>
                                 <Button 
                                   variant="ghost"
