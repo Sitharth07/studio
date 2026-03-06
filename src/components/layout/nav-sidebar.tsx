@@ -22,7 +22,7 @@ export function NavSidebar() {
   const { activeView, setActiveView } = useApp();
 
   const adminItems: NavItem[] = [
-    { id: 'projects', name: 'Projects', icon: FolderKanban },
+    { id: 'projects', name: 'Projects & Clients', icon: FolderKanban },
     { id: 'tuning', name: 'CCW Fields', icon: Settings2 },
     { id: 'audit', name: 'Audit Trail', icon: ShieldCheck },
     { id: 'system', name: 'System Logs', icon: Terminal },

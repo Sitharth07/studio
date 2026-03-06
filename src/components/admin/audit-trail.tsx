@@ -61,7 +61,7 @@ export function AuditTrail() {
               <ShieldCheck className="w-8 h-8 text-primary" />
               Audit Trail
             </h1>
-            <p className="text-muted-foreground font-medium">Full traceability for compliance extractions and human overrides.</p>
+            <p className="text-muted-foreground font-medium">Full traceability for compliance extractions and admin overrides.</p>
           </div>
           <div className="flex items-center gap-4">
             <div className="flex items-center gap-2">
@@ -122,8 +122,8 @@ export function AuditTrail() {
                   <TableHead className="font-bold text-[10px] uppercase tracking-widest">Action</TableHead>
                   <TableHead className="font-bold text-[10px] uppercase tracking-widest">Field</TableHead>
                   <TableHead className="font-bold text-[10px] uppercase tracking-widest">Confidence</TableHead>
-                  <TableHead className="font-bold text-[10px] uppercase tracking-widest">AI Result</TableHead>
-                  <TableHead className="font-bold text-[10px] uppercase tracking-widest text-primary">Human Edit</TableHead>
+                  <TableHead className="font-bold text-[10px] uppercase tracking-widest">Result</TableHead>
+                  <TableHead className="font-bold text-[10px] uppercase tracking-widest text-primary">Admin Edit</TableHead>
                   <TableHead className="px-8 font-bold text-[10px] uppercase tracking-widest text-right">Source</TableHead>
                 </TableRow>
               </TableHeader>

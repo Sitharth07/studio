@@ -1,3 +1,4 @@
+
 "use client";
 
 import React, { useState } from 'react';
@@ -12,7 +13,9 @@ import {
   ArrowRight,
   FileText,
   Copy,
-  Check
+  Check,
+  Save,
+  X
 } from 'lucide-react';
 import { useApp } from '@/lib/store';
 import { useToast } from '@/hooks/use-toast';
@@ -26,7 +29,7 @@ interface AnalysisResult {
   sources: { name: string; page: number; text: string }[];
 }
 
-const MOCK_RESULTS: AnalysisResult[] = [
+const INITIAL_RESULTS: AnalysisResult[] = [
   {
     id: 'res1',
     title: 'NORMAL RETIREMENT AGE',
@@ -55,6 +58,9 @@ export function AnalysisPane() {
   const { toast } = useToast();
   const [customQuery, setCustomQuery] = useState('');
   const [copiedId, setCopiedId] = useState<string | null>(null);
+  const [results, setResults] = useState<AnalysisResult[]>(INITIAL_RESULTS);
+  const [editingId, setEditingId] = useState<string | null>(null);
+  const [editValue, setEditValue] = useState('');
 
   const handleSourceClick = (docName: string, page: number, text: string) => {
     addTab({ docName, page, text });
@@ -76,6 +82,20 @@ export function AnalysisPane() {
     setTimeout(() => setCopiedId(null), 2000);
   };
 
+  const startEditing = (result: AnalysisResult) => {
+    setEditingId(result.id);
+    setEditValue(result.shortAnswer);
+  };
+
+  const saveEdit = (id: string) => {
+    setResults(prev => prev.map(r => r.id === id ? { ...r, shortAnswer: editValue } : r));
+    setEditingId(null);
+    toast({
+      title: "Answer Updated",
+      description: "The direct answer has been modified successfully.",
+    });
+  };
+
   return (
     <div className="flex-1 flex flex-col h-full bg-[#f4f7f9] relative overflow-hidden">
       <div className="flex-1 overflow-y-auto custom-scrollbar">
@@ -93,7 +113,7 @@ export function AnalysisPane() {
             </div>
           ) : (
             <div className="space-y-6 pb-10">
-              {MOCK_RESULTS.map((result) => (
+              {results.map((result) => (
                 <Card key={result.id} className="border border-border/40 shadow-sm rounded-xl bg-white overflow-hidden p-6 space-y-5 group hover:shadow-md transition-all animate-in slide-in-from-bottom-2 duration-300">
                   
                   <div className="flex items-start justify-between gap-4">
@@ -115,28 +135,61 @@ export function AnalysisPane() {
                         Direct Answer
                       </p>
                       <div className="flex items-center gap-2">
-                        <Button 
-                          variant="outline" 
-                          size="sm" 
-                          className="h-7 px-2.5 rounded-lg text-[10px] font-bold gap-1.5 border-primary text-primary bg-transparent hover:bg-primary/10 active:bg-primary/15 transition-all shadow-none"
-                          onClick={() => handleCopy(result.shortAnswer, result.id)}
-                        >
-                          {copiedId === result.id ? <Check className="w-3 h-3" /> : <Copy className="w-3 h-3" />}
-                          {copiedId === result.id ? 'Copied' : 'Copy'}
-                        </Button>
-                        {userRole === 'admin' && (
-                          <Button 
-                            variant="outline" 
-                            size="sm" 
-                            className="h-7 px-2.5 rounded-lg text-[10px] font-bold gap-1.5 border-primary text-primary bg-transparent hover:bg-primary/10 active:bg-primary/15 transition-all shadow-none"
-                          >
-                            <Edit3 className="w-3 h-3" />
-                            Edit Answer
-                          </Button>
+                        {editingId === result.id ? (
+                          <div className="flex items-center gap-1">
+                            <Button 
+                              variant="ghost" 
+                              size="sm" 
+                              className="h-7 w-7 p-0 rounded-lg text-emerald-600 hover:bg-emerald-50"
+                              onClick={() => saveEdit(result.id)}
+                            >
+                              <Save className="w-3.5 h-3.5" />
+                            </Button>
+                            <Button 
+                              variant="ghost" 
+                              size="sm" 
+                              className="h-7 w-7 p-0 rounded-lg text-rose-600 hover:bg-rose-50"
+                              onClick={() => setEditingId(null)}
+                            >
+                              <X className="w-3.5 h-3.5" />
+                            </Button>
+                          </div>
+                        ) : (
+                          <>
+                            <Button 
+                              variant="outline" 
+                              size="sm" 
+                              className="h-7 px-2.5 rounded-lg text-[10px] font-bold gap-1.5 border-primary text-primary bg-transparent hover:bg-primary/10 active:bg-primary/15 transition-all shadow-none"
+                              onClick={() => handleCopy(result.shortAnswer, result.id)}
+                            >
+                              {copiedId === result.id ? <Check className="w-3 h-3" /> : <Copy className="w-3 h-3" />}
+                              {copiedId === result.id ? 'Copied' : 'Copy'}
+                            </Button>
+                            {userRole === 'admin' && (
+                              <Button 
+                                variant="outline" 
+                                size="sm" 
+                                className="h-7 px-2.5 rounded-lg text-[10px] font-bold gap-1.5 border-primary text-primary bg-transparent hover:bg-primary/10 active:bg-primary/15 transition-all shadow-none"
+                                onClick={() => startEditing(result)}
+                              >
+                                <Edit3 className="w-3 h-3" />
+                                Edit Answer
+                              </Button>
+                            )}
+                          </>
                         )}
                       </div>
                     </div>
-                    <div className="text-3xl font-black text-[#1a2b3c] tracking-tight">{result.shortAnswer}</div>
+                    {editingId === result.id ? (
+                      <Input 
+                        value={editValue}
+                        onChange={(e) => setEditValue(e.target.value)}
+                        className="text-3xl font-black text-[#1a2b3c] tracking-tight bg-white border-primary/20 h-14"
+                        autoFocus
+                      />
+                    ) : (
+                      <div className="text-3xl font-black text-[#1a2b3c] tracking-tight">{result.shortAnswer}</div>
+                    )}
                   </div>
 
                   <div className="space-y-2">
