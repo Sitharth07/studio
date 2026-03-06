@@ -299,15 +299,15 @@ export function PromptTuning() {
                 <AccordionTrigger className="hover:no-underline h-[60px] py-0 group">
                   <div className="flex items-center justify-between w-full pr-4">
                     <div className="flex items-center gap-3">
-                      <div className="w-8 h-8 rounded-lg bg-primary/5 flex items-center justify-center border border-primary/10 transition-colors group-hover:bg-primary/10 shrink-0">
-                        <ListFilter className="w-4 h-4 text-primary" />
+                      <div className="w-7 h-7 rounded-lg bg-primary/5 flex items-center justify-center border border-primary/10 transition-colors group-hover:bg-primary/10 shrink-0">
+                        <ListFilter className="w-3.5 h-3.5 text-primary" />
                       </div>
-                      <span className="text-sm font-bold text-[#1a2b3c] uppercase tracking-wide">{category}</span>
+                      <span className="text-base font-semibold text-[#1a2b3c] capitalize">{category.toLowerCase()}</span>
                     </div>
                     <div className="flex items-center gap-6">
                       <div className="flex items-center gap-1.5">
                         <CheckCircle2 className="w-3.5 h-3.5 text-emerald-500" />
-                        <span className="text-[11px] font-bold text-muted-foreground/80 uppercase tracking-tight">Configured Schema</span>
+                        <span className="text-[11px] font-bold text-muted-foreground/80 tracking-tight">Configured</span>
                       </div>
                       <Badge variant="secondary" className="bg-muted text-muted-foreground text-[10px] font-bold border-none px-2 py-0.5 rounded-md min-w-[50px] justify-center">
                         {catFields.length} {catFields.length === 1 ? 'Field' : 'Fields'}
@@ -315,59 +315,59 @@ export function PromptTuning() {
                     </div>
                   </div>
                 </AccordionTrigger>
-                <AccordionContent className="pt-0 pb-4">
-                  <div className="border-t border-border/30 pt-4 overflow-hidden">
+                <AccordionContent className="pt-0 pb-3">
+                  <div className="border-t border-border/30 pt-2 overflow-hidden">
                     <Table>
-                      <TableHeader className="bg-muted/5">
+                      <TableHeader className="bg-transparent">
                         <TableRow className="hover:bg-transparent border-none">
-                          <TableHead className="font-bold text-[10px] uppercase tracking-widest text-muted-foreground py-3 w-[150px]">Field Name</TableHead>
-                          <TableHead className="font-bold text-[10px] uppercase tracking-widest text-muted-foreground py-3 w-[180px]">Description</TableHead>
-                          <TableHead className="font-bold text-[10px] uppercase tracking-widest text-muted-foreground py-3">Handling Logic</TableHead>
-                          <TableHead className="font-bold text-[10px] uppercase tracking-widest text-muted-foreground py-3 w-[100px]">Valid Values</TableHead>
-                          <TableHead className="font-bold text-[10px] uppercase tracking-widest text-muted-foreground py-3 text-right w-[80px]">Actions</TableHead>
+                          <TableHead className="font-medium text-[12px] text-muted-foreground/70 py-2 w-[150px]">Field Name</TableHead>
+                          <TableHead className="font-medium text-[12px] text-muted-foreground/70 py-2 w-[180px]">Description</TableHead>
+                          <TableHead className="font-medium text-[12px] text-muted-foreground/70 py-2">Handling Logic</TableHead>
+                          <TableHead className="font-medium text-[12px] text-muted-foreground/70 py-2 w-[100px]">Valid Values</TableHead>
+                          <TableHead className="font-medium text-[12px] text-muted-foreground/70 py-2 text-right w-[80px]">Actions</TableHead>
                         </TableRow>
                       </TableHeader>
                       <TableBody>
                         {catFields.map((field) => (
-                          <TableRow key={field.id} className="hover:bg-muted/10 transition-colors border-b-border/30 last:border-0 group">
-                            <TableCell className="py-4 align-top">
-                              <p className="text-[13px] font-bold text-[#1a2b3c] leading-tight">{field.fieldName}</p>
+                          <TableRow key={field.id} className="hover:bg-muted/5 transition-colors border-b-border/30 last:border-0 group">
+                            <TableCell className="py-3 align-top">
+                              <p className="text-[13.5px] font-semibold text-[#1a2b3c] leading-tight">{field.fieldName}</p>
                             </TableCell>
-                            <TableCell className="text-[12px] text-muted-foreground/80 align-top py-4 leading-relaxed font-medium">
+                            <TableCell className="text-[12px] text-muted-foreground/80 align-top py-3 leading-relaxed font-medium">
                               <div className="line-clamp-2">{field.description}</div>
                             </TableCell>
-                            <TableCell className="text-[11px] text-muted-foreground/70 align-top py-4 leading-relaxed font-mono">
+                            <TableCell className="text-[12px] text-slate-700 align-top py-3 leading-6 font-mono">
                               <div className="line-clamp-2 italic flex items-start gap-1.5">
-                                <Terminal className="w-3 h-3 mt-0.5 shrink-0 opacity-40" />
+                                <Terminal className="w-3 h-3 mt-1.5 shrink-0 opacity-40" />
                                 {field.handlingLogic}
                               </div>
                             </TableCell>
-                            <TableCell className="align-top py-4">
+                            <TableCell className="align-top py-3">
                               <span className="text-[10px] font-bold text-muted-foreground/50 uppercase tracking-tight truncate block">
                                 {field.validValues || 'Any value'}
                               </span>
                             </TableCell>
-                            <TableCell className="text-right align-top py-4">
+                            <TableCell className="text-right align-top py-3">
                               <div className="flex justify-end gap-1 opacity-0 group-hover:opacity-100 transition-all">
                                 <Button 
                                   variant="ghost"
-                                  className="h-8 w-8 text-primary hover:bg-primary/5 rounded-md border-none p-0 shadow-none"
+                                  className="h-7 w-7 text-primary hover:bg-primary/10 rounded-md border-none p-0 shadow-none transition-colors"
                                   onClick={(e) => {
                                     e.stopPropagation();
                                     openEditModal(field);
                                   }}
                                 >
-                                  <Edit3 className="w-3.5 h-3.5" />
+                                  <Edit3 className="w-4 h-4" />
                                 </Button>
                                 <Button 
                                   variant="ghost"
-                                  className="h-8 w-8 text-muted-foreground hover:text-destructive hover:bg-destructive/5 rounded-md border-none p-0 shadow-none"
+                                  className="h-7 w-7 text-muted-foreground hover:text-destructive hover:bg-destructive/10 rounded-md border-none p-0 shadow-none transition-colors"
                                   onClick={(e) => {
                                     e.stopPropagation();
                                     setFields(prev => prev.filter(f => f.id !== field.id));
                                   }}
                                 >
-                                  <Trash2 className="w-3.5 h-3.5" />
+                                  <Trash2 className="w-4 h-4" />
                                 </Button>
                               </div>
                             </TableCell>
