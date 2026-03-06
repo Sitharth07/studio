@@ -239,7 +239,7 @@ export function ProjectManagement() {
             <Button 
               variant="ghost" 
               size="icon" 
-              className="rounded-full bg-white shadow-sm border"
+              className="rounded-full bg-white shadow-sm border hover:bg-primary/10 hover:text-primary transition-all"
               onClick={() => setSelectedProjectId(null)}
             >
               <X className="w-4 h-4" />
@@ -552,7 +552,7 @@ export function ProjectManagement() {
                       setActiveTab('projects');
                     }}
                   >
-                    View Projects
+                    Add/Remove Projects
                     <ChevronRight className="w-4 h-4" />
                   </Button>
                 </CardContent>
