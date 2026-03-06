@@ -78,9 +78,8 @@ export function AnalysisPane() {
 
   return (
     <div className="flex-1 flex flex-col h-full bg-[#f4f7f9] relative overflow-hidden">
-      {/* Scrollable Conversation History */}
       <div className="flex-1 overflow-y-auto custom-scrollbar">
-        <div className="max-w-3xl mx-auto space-y-4 px-6 py-8">
+        <div className="max-w-2xl mx-auto space-y-4 px-6 py-8">
           
           {!hasResults ? (
             <div className="flex flex-col items-center justify-center py-20 text-center animate-in fade-in duration-700 h-full min-h-[400px]">
@@ -95,43 +94,41 @@ export function AnalysisPane() {
           ) : (
             <div className="space-y-6 pb-10">
               {MOCK_RESULTS.map((result) => (
-                <Card key={result.id} className="border border-border/40 shadow-sm rounded-xl bg-white overflow-hidden p-6 space-y-6 group hover:shadow-md transition-all animate-in slide-in-from-bottom-2 duration-300">
+                <Card key={result.id} className="border border-border/40 shadow-sm rounded-xl bg-white overflow-hidden p-6 space-y-5 group hover:shadow-md transition-all animate-in slide-in-from-bottom-2 duration-300">
                   
-                  {/* 1. Header with Title and Confidence Score */}
                   <div className="flex items-start justify-between gap-4">
-                    <h2 className="text-[14px] font-black text-[#1a2b3c] uppercase tracking-[0.12em] leading-tight">
+                    <h2 className="text-[13px] font-black text-[#1a2b3c] uppercase tracking-[0.12em] leading-tight">
                       {result.title}
                     </h2>
                     <div className="flex flex-col items-end gap-1 shrink-0">
                       <div className="flex items-center gap-2">
                         <ShieldCheck className="w-3.5 h-3.5 text-primary" />
-                        <span className="text-[11px] font-bold text-[#1a2b3c] uppercase tracking-wider">Confidence Score: {result.confidence}%</span>
+                        <span className="text-[10px] font-bold text-[#1a2b3c] uppercase tracking-wider">Confidence Score: {result.confidence}%</span>
                       </div>
-                      <Progress value={result.confidence} className="w-24 h-1.5 bg-primary/10" />
+                      <Progress value={result.confidence} className="w-20 h-1.5 bg-primary/10" />
                     </div>
                   </div>
 
-                  {/* 2. Direct Answer Section */}
                   <div className="bg-primary/5 border border-primary/10 rounded-xl p-5 space-y-4">
                     <div className="flex items-center justify-between">
-                      <p className="text-[10px] font-bold text-primary/70 uppercase tracking-widest">
+                      <p className="text-[9px] font-bold text-primary/70 uppercase tracking-widest">
                         Direct Answer
                       </p>
                       <div className="flex items-center gap-2">
                         <Button 
-                          variant="ghost" 
+                          variant="outline" 
                           size="sm" 
-                          className="h-8 px-3 rounded-lg text-[10px] font-bold gap-1.5 hover:bg-primary/10 hover:text-primary transition-all"
+                          className="h-7 px-2.5 rounded-lg text-[10px] font-bold gap-1.5 border-primary text-primary bg-transparent hover:bg-primary/10 active:bg-primary/15 transition-all shadow-none"
                           onClick={() => handleCopy(result.shortAnswer, result.id)}
                         >
-                          {copiedId === result.id ? <Check className="w-3 h-3 text-primary" /> : <Copy className="w-3 h-3" />}
+                          {copiedId === result.id ? <Check className="w-3 h-3" /> : <Copy className="w-3 h-3" />}
                           {copiedId === result.id ? 'Copied' : 'Copy'}
                         </Button>
                         {userRole === 'admin' && (
                           <Button 
                             variant="outline" 
                             size="sm" 
-                            className="h-8 px-3 rounded-lg text-[10px] font-bold gap-1.5 text-primary border-primary/20 hover:bg-primary/10 hover:text-primary bg-white transition-all"
+                            className="h-7 px-2.5 rounded-lg text-[10px] font-bold gap-1.5 border-primary text-primary bg-transparent hover:bg-primary/10 active:bg-primary/15 transition-all shadow-none"
                           >
                             <Edit3 className="w-3 h-3" />
                             Edit Answer
@@ -139,26 +136,24 @@ export function AnalysisPane() {
                         )}
                       </div>
                     </div>
-                    <div className="text-4xl font-black text-[#1a2b3c] tracking-tight">{result.shortAnswer}</div>
+                    <div className="text-3xl font-black text-[#1a2b3c] tracking-tight">{result.shortAnswer}</div>
                   </div>
 
-                  {/* 3. Detailed Explanation */}
                   <div className="space-y-2">
-                    <p className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest">Explanation</p>
-                    <p className="text-[14px] text-[#2d3748] leading-relaxed font-medium">
+                    <p className="text-[9px] font-bold text-muted-foreground uppercase tracking-widest">Explanation</p>
+                    <p className="text-[13px] text-[#2d3748] leading-relaxed font-medium">
                       {result.explanation}
                     </p>
                   </div>
 
-                  {/* 4. Sources Section */}
                   <div className="space-y-3 pt-4 border-t border-border/20">
-                    <p className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest">Sources</p>
+                    <p className="text-[9px] font-bold text-muted-foreground uppercase tracking-widest">Sources</p>
                     <div className="flex flex-wrap gap-2">
                       {result.sources.map((source, idx) => (
                         <button 
                           key={idx}
                           onClick={() => handleSourceClick(source.name, source.page, source.text)}
-                          className="flex items-center gap-2 px-3 py-2 rounded-lg bg-white text-[#1a2b3c] text-[11px] font-bold hover:bg-muted/50 transition-all border border-border/60 shadow-sm"
+                          className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-white text-[#1a2b3c] text-[10px] font-bold hover:bg-muted/50 transition-all border border-border/60 shadow-sm"
                         >
                           <FileText className="w-3 h-3 text-primary" />
                           {source.name} – P.{source.page}
@@ -173,9 +168,8 @@ export function AnalysisPane() {
         </div>
       </div>
 
-      {/* Permanently Fixed Chat Input Bar */}
       <div className="shrink-0 p-6 bg-gradient-to-t from-[#f4f7f9] via-[#f4f7f9] to-transparent border-t border-border/50 shadow-[0_-4px_12px_-4px_rgba(0,0,0,0.05)] z-20">
-        <div className="max-w-3xl mx-auto relative group">
+        <div className="max-w-2xl mx-auto relative group">
           <Input 
             className="pl-6 pr-14 py-6 bg-white border-none shadow-xl rounded-2xl text-xs placeholder:text-muted-foreground/50 transition-all focus-visible:ring-2 focus-visible:ring-primary/20 h-14"
             placeholder={userRole === 'admin' ? "Admin: Query the scheme knowledge base..." : "Ask a custom compliance question..."}
@@ -184,7 +178,7 @@ export function AnalysisPane() {
             onKeyDown={(e) => e.key === 'Enter' && handleRunCustomQuery()}
           />
           <Button 
-            className="absolute right-2.5 top-1/2 -translate-y-1/2 h-10 w-10 p-0 rounded-xl bg-primary hover:bg-primary/90 text-white shadow-lg transition-all active:scale-90 disabled:bg-muted-foreground/20"
+            className="absolute right-2.5 top-1/2 -translate-y-1/2 h-10 w-10 p-0 rounded-xl bg-primary hover:bg-primary/90 text-white shadow-lg transition-all active:scale-95 disabled:bg-muted-foreground/20"
             disabled={!customQuery.trim()}
             onClick={handleRunCustomQuery}
           >

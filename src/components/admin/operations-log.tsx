@@ -28,7 +28,7 @@ export function OperationsLog() {
             </h1>
             <p className="text-muted-foreground font-medium">Full traceability for compliance and AI-human interaction.</p>
           </div>
-          <Button variant="outline" className="rounded-full font-bold border-primary/20 text-primary bg-white h-11 px-6 shadow-sm gap-2 transition-all hover:bg-primary/5">
+          <Button className="rounded-full font-bold border-primary text-primary bg-transparent h-11 px-6 shadow-none gap-2 transition-all hover:bg-primary/10 active:bg-primary/15 border">
             <Download className="w-4 h-4" />
             Export Audit Trail
           </Button>

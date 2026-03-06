@@ -17,8 +17,7 @@ import {
   Edit3,
   Trash2,
   Settings2,
-  ListFilter,
-  ChevronRight
+  ListFilter
 } from 'lucide-react';
 import { EXTRACTION_FIELDS, ExtractionField } from '@/lib/mock-data';
 import { 
@@ -44,12 +43,10 @@ export function PromptTuning() {
   const { toast } = useToast();
   const [fields, setFields] = useState<ExtractionField[]>(EXTRACTION_FIELDS);
   
-  // Dialog states
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
   const [isEditModalOpen, setIsEditModalOpen] = useState(false);
   const [editingField, setEditingField] = useState<ExtractionField | null>(null);
   
-  // Form states
   const [formData, setFormData] = useState<Partial<ExtractionField>>({
     fieldName: '',
     category: '',
@@ -58,7 +55,6 @@ export function PromptTuning() {
     handlingLogic: ''
   });
 
-  // Group fields by category
   const categories = Array.from(new Set(fields.map(f => f.category)));
   const groupedFields = categories.reduce((acc, cat) => {
     const catFields = fields.filter(f => f.category === cat);
@@ -225,13 +221,12 @@ export function PromptTuning() {
               </div>
               <DialogFooter className="gap-3">
                 <Button variant="ghost" className="rounded-xl font-bold h-11 px-6" onClick={() => setIsAddModalOpen(false)}>Cancel</Button>
-                <Button onClick={handleAddField} className="bg-primary rounded-xl font-bold h-11 px-8 text-white">Save Extraction Field</Button>
+                <Button onClick={handleAddField} className="bg-primary rounded-xl font-bold h-11 px-8 text-white hover:bg-primary/90 transition-colors active:scale-95">Save Extraction Field</Button>
               </DialogFooter>
             </DialogContent>
           </Dialog>
         </div>
 
-        {/* Edit Modal */}
         <Dialog open={isEditModalOpen} onOpenChange={setIsEditModalOpen}>
           <DialogContent className="max-w-2xl">
             <DialogHeader>
@@ -290,7 +285,7 @@ export function PromptTuning() {
             </div>
             <DialogFooter className="gap-3">
               <Button variant="ghost" className="rounded-xl font-bold h-11 px-6" onClick={() => setIsEditModalOpen(false)}>Cancel</Button>
-              <Button onClick={handleUpdateField} className="bg-primary rounded-xl font-bold h-11 px-8 text-white">Update Field</Button>
+              <Button onClick={handleUpdateField} className="bg-primary rounded-xl font-bold h-11 px-8 text-white hover:bg-primary/90 transition-colors active:scale-95">Update Field</Button>
             </DialogFooter>
           </DialogContent>
         </Dialog>
@@ -347,9 +342,7 @@ export function PromptTuning() {
                             <TableCell className="text-right align-top py-6">
                               <div className="flex justify-end gap-2 opacity-0 group-hover:opacity-100 transition-all transform translate-x-2 group-hover:translate-x-0">
                                 <Button 
-                                  variant="ghost" 
-                                  size="icon" 
-                                  className="h-9 w-9 text-muted-foreground hover:text-primary rounded-xl bg-muted/20 transition-all"
+                                  className="h-9 w-9 border-primary text-primary bg-transparent hover:bg-primary/10 active:bg-primary/15 rounded-xl border p-0 shadow-none transition-all"
                                   onClick={(e) => {
                                     e.stopPropagation();
                                     openEditModal(field);
@@ -358,9 +351,7 @@ export function PromptTuning() {
                                   <Edit3 className="w-4 h-4" />
                                 </Button>
                                 <Button 
-                                  variant="ghost" 
-                                  size="icon" 
-                                  className="h-9 w-9 text-muted-foreground hover:text-destructive rounded-xl bg-muted/20 transition-all"
+                                  className="h-9 w-9 border-primary text-primary bg-transparent hover:bg-primary/10 active:bg-primary/15 rounded-xl border p-0 shadow-none transition-all"
                                   onClick={(e) => {
                                     e.stopPropagation();
                                     setFields(prev => prev.filter(f => f.id !== field.id));
@@ -389,7 +380,7 @@ export function PromptTuning() {
                 <p className="text-xl font-bold text-[#1a2b3c]">No Extraction Fields Defined</p>
                 <p className="text-sm text-muted-foreground max-w-sm mx-auto font-medium">Start building your AI schema by adding new extraction fields for your pension documents.</p>
               </div>
-              <Button onClick={() => setIsAddModalOpen(true)} className="bg-primary hover:bg-primary/90 rounded-full h-11 px-8 font-bold">
+              <Button onClick={() => setIsAddModalOpen(true)} className="bg-primary hover:bg-primary/90 rounded-full h-11 px-8 font-bold text-white transition-all active:scale-95">
                 Create First Field
               </Button>
             </div>

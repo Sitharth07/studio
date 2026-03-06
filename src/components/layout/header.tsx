@@ -42,7 +42,6 @@ export function Header() {
         <AptiaLogo size="sm" showText={false} className="p-1 rounded-lg" />
         <span className="text-xl font-bold tracking-tight text-[#1a2b3c] -ml-4">Aptia</span>
 
-        {/* Project Selector - Only visible in Workspace Mode */}
         {!isAdminConsoleOpen && (
           <div className="flex items-center gap-3">
             <div className="h-6 w-px bg-border mx-2" />
@@ -78,12 +77,11 @@ export function Header() {
         {userRole === 'admin' && (
           <Button 
             onClick={handleToggleAdminConsole}
-            variant={isAdminConsoleOpen ? "default" : "outline"} 
             className={cn(
-              "h-9 rounded-full text-[11px] font-bold gap-2 px-4 transition-all",
+              "h-9 rounded-full text-[11px] font-bold gap-2 px-4 transition-all shadow-none border",
               isAdminConsoleOpen 
-                ? "bg-primary text-white hover:bg-primary/90" 
-                : "border-primary text-primary hover:bg-primary/10 hover:text-primary"
+                ? "bg-primary text-white hover:bg-primary/90 border-primary" 
+                : "border-primary text-primary bg-transparent hover:bg-primary/10 active:bg-primary/15"
             )}
           >
             {isAdminConsoleOpen ? (

@@ -40,7 +40,6 @@ import {
   Database,
   Search,
   Plus,
-  ArrowLeft,
   Briefcase,
   Building2,
   Layers,
@@ -63,7 +62,6 @@ export function ProjectManagement() {
   const [projectSearch, setProjectSearch] = useState('');
   const fileInputRef = useRef<HTMLInputElement>(null);
 
-  // Form states
   const [newClient, setNewClient] = useState({ name: '', description: '' });
   const [newProject, setNewProject] = useState({ name: '', clientIds: [] as string[], schemeName: '', schemeType: 'DB' as Project['schemeType'] });
   const [newDocument, setNewDocument] = useState<{ name: string; tag: Document['tag']; file: File | null }>({ 
@@ -221,13 +219,13 @@ export function ProjectManagement() {
                   {selectedProject.schemeType}
                 </Badge>
               </div>
-              <p className="text-muted-foreground text-sm font-medium">Scheme: {selectedProject.schemeName}</p>
+              <p className="text-muted-foreground text-sm font-medium">Project: {selectedProject.schemeName}</p>
             </div>
           </div>
           <div className="flex items-center gap-3">
             <Dialog open={isUploadModalOpen} onOpenChange={setIsUploadModalOpen}>
               <DialogTrigger asChild>
-                <Button variant="outline" className="rounded-full h-12 px-6 font-bold border-primary/20 text-primary bg-white shadow-sm gap-2 transition-all hover:bg-primary/5">
+                <Button className="rounded-full h-12 px-6 font-bold border-primary text-primary bg-transparent hover:bg-primary/10 active:bg-primary/15 shadow-none gap-2 transition-all border">
                   <UploadCloud className="w-5 h-5" />
                   Add Documents
                 </Button>
@@ -294,7 +292,7 @@ export function ProjectManagement() {
                 <DialogFooter>
                   <Button variant="ghost" className="rounded-xl" onClick={() => setIsUploadModalOpen(false)}>Cancel</Button>
                   <Button 
-                    className="bg-primary text-white rounded-xl px-8" 
+                    className="bg-primary text-white rounded-xl px-8 hover:bg-primary/90 transition-colors active:scale-95" 
                     onClick={handleUploadDocument}
                     disabled={!newDocument.file}
                   >
@@ -305,7 +303,7 @@ export function ProjectManagement() {
             </Dialog>
 
             <Button 
-              className="bg-primary hover:bg-primary/90 rounded-full h-12 px-8 font-bold shadow-lg gap-2 text-white transition-all transform hover:scale-[1.02] active:scale-[0.98]"
+              className="bg-primary hover:bg-primary/90 rounded-full h-12 px-8 font-bold shadow-lg gap-2 text-white transition-all active:scale-[0.98]"
               onClick={handleBuildKB}
               disabled={isProcessing}
             >
@@ -423,7 +421,7 @@ export function ProjectManagement() {
         <div className="flex items-center gap-3">
           <Dialog open={isClientModalOpen} onOpenChange={setIsClientModalOpen}>
             <DialogTrigger asChild>
-              <Button variant="outline" className="rounded-full h-12 px-6 font-bold border-primary/20 text-primary bg-white shadow-sm gap-2 transition-all hover:bg-primary/5">
+              <Button className="rounded-full h-12 px-6 font-bold border-primary text-primary bg-transparent hover:bg-primary/10 active:bg-primary/15 shadow-none transition-all border gap-2">
                 <Building2 className="w-5 h-5" />
                 Add New Client
               </Button>
@@ -454,7 +452,7 @@ export function ProjectManagement() {
               </div>
               <DialogFooter>
                 <Button variant="ghost" className="rounded-xl" onClick={() => setIsClientModalOpen(false)}>Cancel</Button>
-                <Button className="bg-primary text-white rounded-xl px-8" onClick={handleAddClient}>Save Client</Button>
+                <Button className="bg-primary text-white rounded-xl px-8 hover:bg-primary/90 transition-colors active:scale-95" onClick={handleAddClient}>Save Client</Button>
               </DialogFooter>
             </DialogContent>
           </Dialog>
@@ -529,7 +527,7 @@ export function ProjectManagement() {
               </div>
               <DialogFooter>
                 <Button variant="ghost" className="rounded-xl" onClick={() => setIsProjectModalOpen(false)}>Cancel</Button>
-                <Button className="bg-primary text-white rounded-xl px-8" onClick={handleAddProject}>Create Project</Button>
+                <Button className="bg-primary text-white rounded-xl px-8 hover:bg-primary/90 transition-colors active:scale-95" onClick={handleAddProject}>Create Project</Button>
               </DialogFooter>
             </DialogContent>
           </Dialog>
@@ -560,8 +558,7 @@ export function ProjectManagement() {
                 </CardHeader>
                 <CardContent className="pt-0 pb-6 flex justify-end">
                   <Button 
-                    variant="ghost" 
-                    className="text-primary font-bold text-xs gap-2 hover:bg-primary/5 rounded-xl transition-all"
+                    className="border-primary text-primary bg-transparent hover:bg-primary/10 active:bg-primary/15 font-bold text-xs gap-2 rounded-xl transition-all border h-9 px-4 shadow-none"
                     onClick={() => {
                       setProjectSearch(client.name);
                       setActiveTab('projects');
@@ -615,7 +612,7 @@ export function ProjectManagement() {
                           </div>
                           <div>
                             <p className="text-sm font-bold text-[#1a2b3c]">{project.name}</p>
-                            <p className="text-[10px] text-muted-foreground font-medium uppercase tracking-tight">Scheme: {project.schemeName}</p>
+                            <p className="text-[10px] text-muted-foreground font-medium uppercase tracking-tight">Project: {project.schemeName}</p>
                           </div>
                         </div>
                       </TableCell>
