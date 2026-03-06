@@ -45,6 +45,16 @@ export interface Citation {
   text: string;
 }
 
+export interface AnalysisResult {
+  id: string;
+  fieldId: string;
+  title: string;
+  shortAnswer: string;
+  explanation: string;
+  confidence: number;
+  sources: { name: string; page: number; text: string }[];
+}
+
 interface AppState {
   isAuthenticated: boolean;
   setIsAuthenticated: (val: boolean) => void;
@@ -71,6 +81,8 @@ interface AppState {
   setActiveTabId: (id: string | null) => void;
   hasResults: boolean;
   setHasResults: (val: boolean) => void;
+  analysisResults: AnalysisResult[];
+  setAnalysisResults: React.Dispatch<React.SetStateAction<AnalysisResult[]>>;
 }
 
 const AppContext = createContext<AppState | undefined>(undefined);
@@ -84,6 +96,7 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
   const [openTabs, setOpenTabs] = useState<Citation[]>([]);
   const [activeTabId, setActiveTabId] = useState<string | null>(null);
   const [hasResults, setHasResults] = useState(false);
+  const [analysisResults, setAnalysisResults] = useState<AnalysisResult[]>([]);
   
   const [clients, setClients] = useState<Client[]>([
     { id: 'c1', name: 'Aptia Corporate', description: 'Internal testing and benchmarking', projectCount: 2 },
@@ -152,7 +165,8 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
       isPaneCOpen, setIsPaneCOpen,
       openTabs, addTab, removeTab,
       activeTabId, setActiveTabId,
-      hasResults, setHasResults
+      hasResults, setHasResults,
+      analysisResults, setAnalysisResults
     }}>
       {children}
     </AppContext.Provider>

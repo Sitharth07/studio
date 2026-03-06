@@ -17,48 +17,14 @@ import {
   Save,
   X
 } from 'lucide-react';
-import { useApp } from '@/lib/store';
+import { useApp, AnalysisResult } from '@/lib/store';
 import { useToast } from '@/hooks/use-toast';
 
-interface AnalysisResult {
-  id: string;
-  title: string;
-  shortAnswer: string;
-  explanation: string;
-  confidence: number;
-  sources: { name: string; page: number; text: string }[];
-}
-
-const INITIAL_RESULTS: AnalysisResult[] = [
-  {
-    id: 'res1',
-    title: 'NORMAL RETIREMENT AGE',
-    shortAnswer: '65',
-    explanation: 'The Normal Retirement Age for members of the scheme is generally defined as age 65, specifically stated as the last day of the month in which the member attains this age. This is specified in the context of the pension scheme\'s rules, indicating that retirement benefits are typically calculated based on this age milestone.',
-    confidence: 92,
-    sources: [
-      { name: 'Trust Deed 2023', page: 12, text: 'Clause 14.2: Final Salary Definition... benefits are calculated based on the final 3 years of pensionable service.' },
-      { name: 'Scheme Rules Document', page: 18, text: 'Page 18: Standard retirement ages defined. The Normal Retirement Age for a member is age 65.' }
-    ]
-  },
-  {
-    id: 'res2',
-    title: 'MINIMUM RETIREMENT AGE',
-    shortAnswer: '55',
-    explanation: 'The Minimum Retirement Age for the main UK scheme is not explicitly stated in the provided context. However, it is implied that a member must have reached the Minimum Pension Age to retire early, which typically aligns with age 55 in the UK. There are no specific jurisdictional differences mentioned for the Channel Islands in the provided context.',
-    confidence: 88,
-    sources: [
-      { name: 'Trust Deed 2023', page: 14, text: 'Early retirement is subject to the Minimum Pension Age as defined by the Finance Act 2004.' }
-    ]
-  }
-];
-
 export function AnalysisPane() {
-  const { addTab, userRole, hasResults, setHasResults } = useApp();
+  const { addTab, userRole, hasResults, setHasResults, analysisResults, setAnalysisResults } = useApp();
   const { toast } = useToast();
   const [customQuery, setCustomQuery] = useState('');
   const [copiedId, setCopiedId] = useState<string | null>(null);
-  const [results, setResults] = useState<AnalysisResult[]>(INITIAL_RESULTS);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [editValue, setEditValue] = useState('');
 
@@ -68,7 +34,21 @@ export function AnalysisPane() {
 
   const handleRunCustomQuery = () => {
     if (customQuery.trim()) {
+      // Simulate a custom query result
+      const newResult: AnalysisResult = {
+        id: `custom-${Date.now()}`,
+        fieldId: 'custom',
+        title: customQuery.toUpperCase(),
+        shortAnswer: "Analysis Pending",
+        explanation: "Custom compliance queries are processed against the indexed scheme knowledge base.",
+        confidence: 85,
+        sources: [
+          { name: 'Knowledge Base', page: 1, text: "Scanning indexed documents for contextual matches..." }
+        ]
+      };
+      setAnalysisResults(prev => [newResult, ...prev]);
       setHasResults(true);
+      setCustomQuery('');
     }
   };
 
@@ -77,7 +57,7 @@ export function AnalysisPane() {
     setCopiedId(id);
     toast({
       title: "Copied",
-      description: "Direct answer copied to clipboard.",
+      description: "Result copied to clipboard.",
     });
     setTimeout(() => setCopiedId(null), 2000);
   };
@@ -88,11 +68,11 @@ export function AnalysisPane() {
   };
 
   const saveEdit = (id: string) => {
-    setResults(prev => prev.map(r => r.id === id ? { ...r, shortAnswer: editValue } : r));
+    setAnalysisResults(prev => prev.map(r => r.id === id ? { ...r, shortAnswer: editValue } : r));
     setEditingId(null);
     toast({
       title: "Answer Updated",
-      description: "The direct answer has been modified successfully.",
+      description: "The analysis answer has been modified by admin.",
     });
   };
 
@@ -101,7 +81,7 @@ export function AnalysisPane() {
       <div className="flex-1 overflow-y-auto custom-scrollbar">
         <div className="max-w-2xl mx-auto space-y-4 px-6 py-8">
           
-          {!hasResults ? (
+          {!hasResults || analysisResults.length === 0 ? (
             <div className="flex flex-col items-center justify-center py-20 text-center animate-in fade-in duration-700 h-full min-h-[400px]">
               <div className="w-16 h-16 bg-primary/10 rounded-[2rem] flex items-center justify-center mb-6">
                 <ShieldCheck className="w-8 h-8 text-primary" />
@@ -113,11 +93,16 @@ export function AnalysisPane() {
             </div>
           ) : (
             <div className="space-y-6 pb-10">
-              {results.map((result) => (
+              <div className="flex items-center justify-between px-2">
+                <h3 className="text-[11px] font-bold text-muted-foreground uppercase tracking-[0.15em]">
+                  Extraction Results ({analysisResults.length})
+                </h3>
+              </div>
+              {analysisResults.map((result) => (
                 <Card key={result.id} className="border border-border/40 shadow-sm rounded-xl bg-white overflow-hidden p-6 space-y-5 group hover:shadow-md transition-all animate-in slide-in-from-bottom-2 duration-300">
                   
                   <div className="flex items-start justify-between gap-4">
-                    <h2 className="text-[13px] font-black text-[#1a2b3c] uppercase tracking-[0.12em] leading-tight">
+                    <h2 className="text-[13px] font-black text-[#1a2b3c] uppercase tracking-[0.12em] leading-tight flex-1">
                       {result.title}
                     </h2>
                     <div className="flex flex-col items-end gap-1 shrink-0">
@@ -132,7 +117,7 @@ export function AnalysisPane() {
                   <div className="bg-primary/5 border border-primary/10 rounded-xl p-5 space-y-4">
                     <div className="flex items-center justify-between">
                       <p className="text-[9px] font-bold text-primary/70 uppercase tracking-widest">
-                        Direct Answer
+                        Result
                       </p>
                       <div className="flex items-center gap-2">
                         {editingId === result.id ? (
@@ -173,7 +158,7 @@ export function AnalysisPane() {
                                 onClick={() => startEditing(result)}
                               >
                                 <Edit3 className="w-3 h-3" />
-                                Edit Answer
+                                Admin Edit
                               </Button>
                             )}
                           </>
@@ -184,23 +169,23 @@ export function AnalysisPane() {
                       <Input 
                         value={editValue}
                         onChange={(e) => setEditValue(e.target.value)}
-                        className="text-3xl font-black text-[#1a2b3c] tracking-tight bg-white border-primary/20 h-14"
+                        className="text-2xl font-black text-[#1a2b3c] tracking-tight bg-white border-primary/20 h-14"
                         autoFocus
                       />
                     ) : (
-                      <div className="text-3xl font-black text-[#1a2b3c] tracking-tight">{result.shortAnswer}</div>
+                      <div className="text-2xl font-black text-[#1a2b3c] tracking-tight">{result.shortAnswer}</div>
                     )}
                   </div>
 
                   <div className="space-y-2">
-                    <p className="text-[9px] font-bold text-muted-foreground uppercase tracking-widest">Explanation</p>
+                    <p className="text-[9px] font-bold text-muted-foreground uppercase tracking-widest">Analysis Details</p>
                     <p className="text-[13px] text-[#2d3748] leading-relaxed font-medium">
                       {result.explanation}
                     </p>
                   </div>
 
                   <div className="space-y-3 pt-4 border-t border-border/20">
-                    <p className="text-[9px] font-bold text-muted-foreground uppercase tracking-widest">Sources</p>
+                    <p className="text-[9px] font-bold text-muted-foreground uppercase tracking-widest">Verified Sources</p>
                     <div className="flex flex-wrap gap-2">
                       {result.sources.map((source, idx) => (
                         <button 

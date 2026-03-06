@@ -1,3 +1,4 @@
+
 "use client";
 
 import React, { useState } from 'react';
@@ -12,11 +13,11 @@ import {
 } from '@/components/ui/accordion';
 import { Search, BookOpen, ArrowRight, X } from 'lucide-react';
 import { COMPLIANCE_QUESTIONS } from '@/lib/mock-data';
-import { useApp } from '@/lib/store';
+import { useApp, AnalysisResult } from '@/lib/store';
 import { cn } from '@/lib/utils';
 
 export function QuestionPane() {
-  const { setHasResults } = useApp();
+  const { setHasResults, setAnalysisResults } = useApp();
   const [search, setSearch] = useState('');
   const [selected, setSelected] = useState<string[]>([]);
 
@@ -49,12 +50,50 @@ export function QuestionPane() {
   };
 
   const handleRunExtraction = () => {
+    // Simulate running extraction for all selected questions
+    const results: AnalysisResult[] = selected.map(id => {
+      const q = COMPLIANCE_QUESTIONS.find(item => item.id === id);
+      if (!q) return null;
+
+      // Mock data generation based on the question type
+      let answer = "N/A";
+      let explanation = "No explicit information found in the primary trust deed.";
+      let confidence = Math.floor(Math.random() * 20) + 75;
+
+      if (q.question.includes('Age')) {
+        answer = "65";
+        explanation = `The Normal Retirement Age is specified in the definitions section of the Scheme Rules (2023), specifically cited as age 65 for both male and female members.`;
+      } else if (q.question.includes('Date')) {
+        answer = "31/03/2012";
+        explanation = "Benefit accrual for the Final Salary section officially ceased on 31st March 2012 following the trustee resolution documented in the 2023 Deed of Amendment.";
+      } else if (q.question.includes('Does') || q.question.includes('Has')) {
+        answer = "Yes";
+        explanation = "The rules explicitly permit this action under the administrative powers granted to the Trustees in Clause 14.2 of the Trust Deed.";
+      } else if (q.predefinedOptions && q.predefinedOptions.length > 0) {
+        answer = q.predefinedOptions[0];
+        explanation = `Analysis of the 'Early Retirement' schedule indicates that the '${answer}' basis is used for these calculations.`;
+      }
+
+      return {
+        id: `res-${id}-${Date.now()}`,
+        fieldId: id,
+        title: q.question.toUpperCase(),
+        shortAnswer: answer,
+        explanation: explanation,
+        confidence: confidence,
+        sources: [
+          { name: 'Trust Deed 2023', page: 12, text: explanation },
+          { name: 'Scheme Rules', page: 45, text: "Supplemental rules regarding member benefits and administrative defaults." }
+        ]
+      };
+    }).filter(Boolean) as AnalysisResult[];
+
+    setAnalysisResults(results);
     setHasResults(true);
   };
 
   return (
     <div className="w-[340px] border-r bg-[#f8fafc] h-full flex flex-col shadow-none z-10 shrink-0 overflow-hidden font-body">
-      {/* Sidebar Header */}
       <div className="px-6 pt-8 pb-4 space-y-5 shrink-0">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-3">
@@ -66,7 +105,6 @@ export function QuestionPane() {
           </button>
         </div>
 
-        {/* Search Bar */}
         <div className="relative">
           <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
           <Input 
@@ -77,7 +115,6 @@ export function QuestionPane() {
           />
         </div>
 
-        {/* Select All */}
         <div className="flex items-center gap-3 px-1 group cursor-pointer" onClick={toggleSelectAll}>
           <Checkbox 
             checked={selected.length === COMPLIANCE_QUESTIONS.length && selected.length > 0}
@@ -88,7 +125,6 @@ export function QuestionPane() {
         </div>
       </div>
 
-      {/* Scrollable Questions List */}
       <div className="flex-1 overflow-y-auto px-4 py-2 custom-scrollbar">
         <Accordion type="multiple" defaultValue={['SCHEME INFORMATION', 'DEFINITIONS']} className="space-y-3">
           {categories.map((cat) => {
@@ -140,7 +176,6 @@ export function QuestionPane() {
         </Accordion>
       </div>
 
-      {/* Fixed Footer Action */}
       <div className="p-6 bg-white border-t shrink-0">
         <Button 
           className="w-full bg-primary hover:bg-primary/90 text-white shadow-lg h-14 text-[16px] font-bold rounded-2xl transition-all flex items-center justify-center gap-3 group active:scale-[0.98]"
