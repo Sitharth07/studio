@@ -4,7 +4,6 @@ import React, { useState } from 'react';
 import { Input } from '@/components/ui/input';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Button } from '@/components/ui/button';
-import { ScrollArea } from '@/components/ui/scroll-area';
 import { 
   Accordion, 
   AccordionContent, 
@@ -60,7 +59,7 @@ export function QuestionPane() {
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-3">
             <BookOpen className="w-6 h-6 text-[#34d399]" />
-            <h2 className="text-[20px] font-bold text-[#0f172a]">Compliance Questions</h2>
+            <h2 className="text-[20px] font-bold text-[#0f172a]">Pension Scheme Checks</h2>
           </div>
           <button className="text-slate-400 hover:text-slate-600 transition-colors">
             <X className="w-5 h-5" />
@@ -71,7 +70,7 @@ export function QuestionPane() {
         <div className="relative">
           <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-5 w-5 text-slate-400" />
           <Input 
-            placeholder="Search questions..." 
+            placeholder="Search checks..." 
             className="pl-12 bg-white border-slate-200 h-12 text-[15px] rounded-xl focus-visible:ring-1 focus-visible:ring-[#34d399]/20 placeholder:text-slate-400" 
             value={search}
             onChange={(e) => setSearch(e.target.value)}
@@ -85,7 +84,7 @@ export function QuestionPane() {
             onCheckedChange={toggleSelectAll}
             className="rounded-md border-slate-300 h-6 w-6 data-[state=checked]:bg-[#34d399] data-[state=checked]:border-[#34d399]"
           />
-          <span className="text-[15px] font-medium text-[#334155]">Select All Questions</span>
+          <span className="text-[15px] font-medium text-[#334155]">Select All Checks</span>
         </div>
       </div>
 
@@ -110,12 +109,12 @@ export function QuestionPane() {
                       onCheckedChange={() => toggleCategory(cat)}
                       className="rounded-md border-slate-300 h-6 w-6 data-[state=checked]:bg-[#34d399] data-[state=checked]:border-[#34d399]"
                     />
-                    <AccordionTrigger className="flex-1 hover:no-underline py-4 text-[16px] font-bold text-[#0f172a] justify-between gap-3 ml-3 text-left">
+                    <AccordionTrigger className="flex-1 hover:no-underline py-4 text-[16px] font-semibold text-[#0f172a] justify-between gap-3 ml-3 text-left">
                       <span className="capitalize">{cat.toLowerCase()}</span>
                     </AccordionTrigger>
                   </div>
                   <AccordionContent className="pb-4 pt-1 px-4 bg-transparent">
-                    <div className="space-y-5 pl-10">
+                    <div className="space-y-6 pl-10">
                       {catQuestions.map((q) => (
                         <div key={q.id} className="flex items-start gap-4 group">
                           <Checkbox 
@@ -126,7 +125,7 @@ export function QuestionPane() {
                           />
                           <label 
                             htmlFor={q.id} 
-                            className="text-[15px] leading-snug text-[#64748b] font-normal cursor-pointer group-hover:text-[#334155] transition-colors"
+                            className="text-[14px] leading-snug text-[#64748b] font-normal cursor-pointer group-hover:text-[#334155] transition-colors"
                           >
                             {q.question}
                           </label>
@@ -148,7 +147,7 @@ export function QuestionPane() {
           disabled={selected.length === 0}
           onClick={handleRunExtraction}
         >
-          <span>Run Compliance Check ({selected.length})</span>
+          <span>Run Pension Scheme Check ({selected.length})</span>
           <ArrowRight className="w-6 h-6 transition-transform group-hover:translate-x-1" />
         </Button>
       </div>

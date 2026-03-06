@@ -11,8 +11,11 @@ import {
   Edit3, 
   ArrowRight,
   FileText,
+  Copy,
+  Check
 } from 'lucide-react';
 import { useApp } from '@/lib/store';
+import { useToast } from '@/hooks/use-toast';
 
 interface AnalysisResult {
   id: string;
@@ -49,7 +52,9 @@ const MOCK_RESULTS: AnalysisResult[] = [
 
 export function AnalysisPane() {
   const { addTab, userRole, hasResults, setHasResults } = useApp();
+  const { toast } = useToast();
   const [customQuery, setCustomQuery] = useState('');
+  const [copiedId, setCopiedId] = useState<string | null>(null);
 
   const handleSourceClick = (docName: string, page: number, text: string) => {
     addTab({ docName, page, text });
@@ -59,6 +64,16 @@ export function AnalysisPane() {
     if (customQuery.trim()) {
       setHasResults(true);
     }
+  };
+
+  const handleCopy = (text: string, id: string) => {
+    navigator.clipboard.writeText(text);
+    setCopiedId(id);
+    toast({
+      title: "Copied",
+      description: "Direct answer copied to clipboard.",
+    });
+    setTimeout(() => setCopiedId(null), 2000);
   };
 
   return (
@@ -74,72 +89,82 @@ export function AnalysisPane() {
               </div>
               <h2 className="text-xl font-bold text-[#1a2b3c] mb-2 tracking-tight">Ready for Analysis</h2>
               <p className="text-muted-foreground text-xs font-medium max-w-sm leading-relaxed">
-                Select questions from the library on the left or type a custom query below to start extracting scheme insights.
+                Select checks from the library on the left or type a custom query below to start extracting scheme insights.
               </p>
             </div>
           ) : (
-            <div className="space-y-4 pb-10">
+            <div className="space-y-6 pb-10">
               {MOCK_RESULTS.map((result) => (
-                <Card key={result.id} className="border border-border/40 shadow-sm rounded-xl bg-white overflow-hidden p-5 space-y-3 group hover:shadow-md transition-all animate-in slide-in-from-bottom-2 duration-300">
+                <Card key={result.id} className="border border-border/40 shadow-sm rounded-xl bg-white overflow-hidden p-6 space-y-6 group hover:shadow-md transition-all animate-in slide-in-from-bottom-2 duration-300">
                   
-                  {/* 1. Question Title */}
-                  <h2 className="text-[10px] font-black text-[#1a2b3c] uppercase tracking-[0.12em] leading-none">
-                    {result.title}
-                  </h2>
+                  {/* 1. Header with Title and Confidence Score */}
+                  <div className="flex items-start justify-between gap-4">
+                    <h2 className="text-[14px] font-black text-[#1a2b3c] uppercase tracking-[0.12em] leading-tight">
+                      {result.title}
+                    </h2>
+                    <div className="flex flex-col items-end gap-1 shrink-0">
+                      <div className="flex items-center gap-2">
+                        <ShieldCheck className="w-3.5 h-3.5 text-primary" />
+                        <span className="text-[11px] font-bold text-[#1a2b3c] uppercase tracking-wider">Confidence Score: {result.confidence}%</span>
+                      </div>
+                      <Progress value={result.confidence} className="w-24 h-1.5 bg-primary/10" />
+                    </div>
+                  </div>
 
                   {/* 2. Direct Answer Section */}
-                  <div className="bg-primary/5 border border-primary/10 rounded-lg p-3 space-y-1">
-                    <p className="text-[8px] font-bold text-primary/70 uppercase tracking-widest">
-                      Direct Answer
-                    </p>
-                    <div className="text-2xl font-black text-[#1a2b3c] tracking-tight">{result.shortAnswer}</div>
+                  <div className="bg-primary/5 border border-primary/10 rounded-xl p-5 space-y-4">
+                    <div className="flex items-center justify-between">
+                      <p className="text-[10px] font-bold text-primary/70 uppercase tracking-widest">
+                        Direct Answer
+                      </p>
+                      <div className="flex items-center gap-2">
+                        <Button 
+                          variant="ghost" 
+                          size="sm" 
+                          className="h-8 px-3 rounded-lg text-[10px] font-bold gap-1.5 hover:bg-primary/10 transition-all"
+                          onClick={() => handleCopy(result.shortAnswer, result.id)}
+                        >
+                          {copiedId === result.id ? <Check className="w-3 h-3 text-primary" /> : <Copy className="w-3 h-3" />}
+                          {copiedId === result.id ? 'Copied' : 'Copy'}
+                        </Button>
+                        {userRole === 'admin' && (
+                          <Button 
+                            variant="outline" 
+                            size="sm" 
+                            className="h-8 px-3 rounded-lg text-[10px] font-bold gap-1.5 text-primary border-primary/20 hover:bg-primary/10 bg-white"
+                          >
+                            <Edit3 className="w-3 h-3" />
+                            Edit Answer
+                          </Button>
+                        )}
+                      </div>
+                    </div>
+                    <div className="text-4xl font-black text-[#1a2b3c] tracking-tight">{result.shortAnswer}</div>
                   </div>
 
                   {/* 3. Detailed Explanation */}
-                  <div className="space-y-1.5">
-                    <p className="text-[8px] font-bold text-muted-foreground uppercase tracking-widest">Explanation</p>
-                    <p className="text-[12px] text-[#2d3748] leading-relaxed font-medium">
+                  <div className="space-y-2">
+                    <p className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest">Explanation</p>
+                    <p className="text-[14px] text-[#2d3748] leading-relaxed font-medium">
                       {result.explanation}
                     </p>
                   </div>
 
                   {/* 4. Sources Section */}
-                  <div className="space-y-2 pt-2 border-t border-border/20">
-                    <p className="text-[8px] font-bold text-muted-foreground uppercase tracking-widest">Sources</p>
-                    <div className="flex flex-wrap gap-1.5">
+                  <div className="space-y-3 pt-4 border-t border-border/20">
+                    <p className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest">Sources</p>
+                    <div className="flex flex-wrap gap-2">
                       {result.sources.map((source, idx) => (
                         <button 
                           key={idx}
                           onClick={() => handleSourceClick(source.name, source.page, source.text)}
-                          className="flex items-center gap-1.5 px-2 py-1 rounded-md bg-white text-[#1a2b3c] text-[9px] font-bold hover:bg-muted/50 transition-all border border-border/60 shadow-sm"
+                          className="flex items-center gap-2 px-3 py-2 rounded-lg bg-white text-[#1a2b3c] text-[11px] font-bold hover:bg-muted/50 transition-all border border-border/60 shadow-sm"
                         >
-                          <FileText className="w-2.5 h-2.5 text-primary" />
+                          <FileText className="w-3 h-3 text-primary" />
                           {source.name} – P.{source.page}
                         </button>
                       ))}
                     </div>
-                  </div>
-
-                  {/* 5. Confidence Score & Admin Actions */}
-                  <div className="flex items-center justify-between gap-4 pt-2 border-t border-border/10">
-                    <div className="flex items-center gap-2.5">
-                      <div className="flex items-center gap-1.5">
-                        <ShieldCheck className="w-3 h-3 text-primary" />
-                        <span className="text-[9px] font-bold text-[#1a2b3c] uppercase tracking-wider">Confidence Score: {result.confidence}%</span>
-                      </div>
-                      <Progress value={result.confidence} className="w-16 h-1 bg-primary/10" />
-                    </div>
-
-                    {userRole === 'admin' && (
-                      <Button 
-                        variant="outline" 
-                        size="sm" 
-                        className="h-7 px-2 rounded-md text-[8px] font-bold gap-1.5 text-primary border-primary/20 hover:bg-primary/5"
-                      >
-                        <Edit3 className="w-2.5 h-2.5" />
-                        Edit Answer
-                      </Button>
-                    )}
                   </div>
                 </Card>
               ))}
