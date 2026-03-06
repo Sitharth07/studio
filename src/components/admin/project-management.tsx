@@ -1,3 +1,4 @@
+
 "use client";
 
 import React, { useState, useRef } from 'react';
@@ -47,9 +48,10 @@ import {
   Clock,
   FileUp,
   X,
-  Book
+  Book,
+  ShieldCheck
 } from 'lucide-react';
-import { useApp, Project, Document } from '@/lib/store';
+import { useApp, Project, Document, Client } from '@/lib/store';
 import { useToast } from '@/hooks/use-toast';
 import { cn } from '@/lib/utils';
 import { Checkbox } from '@/components/ui/checkbox';
@@ -78,6 +80,11 @@ export function ProjectManagement() {
   const [isClientModalOpen, setIsClientModalOpen] = useState(false);
   const [isProjectModalOpen, setIsProjectModalOpen] = useState(false);
   const [isUploadModalOpen, setIsUploadModalOpen] = useState(false);
+
+  // Access Management State
+  const [isAccessModalOpen, setIsAccessModalOpen] = useState(false);
+  const [accessClientId, setAccessClientId] = useState<string | null>(null);
+  const [accessSelectedProjectIds, setAccessSelectedProjectIds] = useState<string[]>([]);
 
   const selectedProject = projects.find(p => p.id === selectedProjectId);
   const projectDocs = documents.filter(d => d.projectId === selectedProjectId);
@@ -163,10 +170,62 @@ export function ProjectManagement() {
   const handleDeleteProject = (id: string) => {
     setProjects(prev => prev.filter(p => p.id !== id));
     setDocuments(prev => prev.filter(d => d.projectId !== id));
+    
+    // Update client counts
+    setClients(prev => prev.map(c => ({
+      ...c,
+      projectCount: projects.filter(p => p.id !== id && p.clientIds.includes(c.id)).length
+    })));
+
     toast({
       title: "Project Deleted",
       description: "The project and its documents have been removed.",
     });
+  };
+
+  const handleOpenAccessModal = (client: Client) => {
+    setAccessClientId(client.id);
+    const linkedProjects = projects.filter(p => p.clientIds.includes(client.id)).map(p => p.id);
+    setAccessSelectedProjectIds(linkedProjects);
+    setIsAccessModalOpen(true);
+  };
+
+  const handleSaveAccess = () => {
+    if (!accessClientId) return;
+
+    const updatedProjects = projects.map(p => {
+      const isSelected = accessSelectedProjectIds.includes(p.id);
+      const hasClient = p.clientIds.includes(accessClientId);
+
+      if (isSelected && !hasClient) {
+        return { ...p, clientIds: [...p.clientIds, accessClientId] };
+      } else if (!isSelected && hasClient) {
+        return { ...p, clientIds: p.clientIds.filter(id => id !== accessClientId) };
+      }
+      return p;
+    });
+
+    setProjects(updatedProjects);
+    
+    // Update client project counts
+    setClients(prev => prev.map(c => ({
+      ...c,
+      projectCount: updatedProjects.filter(p => p.clientIds.includes(c.id)).length
+    })));
+
+    setIsAccessModalOpen(false);
+    toast({
+      title: "Access Updated",
+      description: "Project associations have been successfully updated.",
+    });
+  };
+
+  const toggleProjectInAccess = (projectId: string) => {
+    setAccessSelectedProjectIds(prev => 
+      prev.includes(projectId) 
+        ? prev.filter(id => id !== projectId) 
+        : [...prev, projectId]
+    );
   };
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -547,10 +606,7 @@ export function ProjectManagement() {
                 <CardContent className="pt-0 pb-6 flex justify-end">
                   <Button 
                     className="border-primary text-primary bg-transparent hover:bg-primary/10 active:bg-primary/15 font-bold text-xs gap-2 rounded-xl transition-all border h-9 px-4 shadow-none"
-                    onClick={() => {
-                      setProjectSearch(client.name);
-                      setActiveTab('projects');
-                    }}
+                    onClick={() => handleOpenAccessModal(client)}
                   >
                     Add/Remove Projects
                     <ChevronRight className="w-4 h-4" />
@@ -650,6 +706,78 @@ export function ProjectManagement() {
           </Card>
         </TabsContent>
       </Tabs>
+
+      {/* Manage Project Access Modal */}
+      <Dialog open={isAccessModalOpen} onOpenChange={setIsAccessModalOpen}>
+        <DialogContent className="max-w-md">
+          <DialogHeader>
+            <div className="flex items-center gap-3 mb-2">
+              <div className="w-10 h-10 bg-primary/10 rounded-xl flex items-center justify-center">
+                <ShieldCheck className="w-6 h-6 text-primary" />
+              </div>
+              <div>
+                <DialogTitle className="text-xl font-bold">Manage Project Access</DialogTitle>
+                <p className="text-xs font-medium text-muted-foreground">
+                  Control project visibility for <span className="text-primary font-bold">{clients.find(c => c.id === accessClientId)?.name}</span>
+                </p>
+              </div>
+            </div>
+          </DialogHeader>
+          
+          <div className="py-6 space-y-4">
+            <Label className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground">Select Associated Projects</Label>
+            <ScrollArea className="h-[300px] rounded-2xl border bg-muted/20 p-4">
+              <div className="space-y-3">
+                {projects.map(project => (
+                  <div 
+                    key={project.id} 
+                    className={cn(
+                      "flex items-center justify-between p-3 rounded-xl border transition-all cursor-pointer",
+                      accessSelectedProjectIds.includes(project.id) 
+                        ? "bg-white border-primary/30 shadow-sm" 
+                        : "bg-transparent border-transparent hover:bg-white/50"
+                    )}
+                    onClick={() => toggleProjectInAccess(project.id)}
+                  >
+                    <div className="flex items-center gap-3">
+                      <div className={cn(
+                        "w-8 h-8 rounded-lg flex items-center justify-center transition-colors",
+                        accessSelectedProjectIds.includes(project.id) ? "bg-primary/10" : "bg-muted"
+                      )}>
+                        <Layers className={cn(
+                          "w-4 h-4",
+                          accessSelectedProjectIds.includes(project.id) ? "text-primary" : "text-muted-foreground"
+                        )} />
+                      </div>
+                      <span className="text-sm font-bold text-[#1a2b3c]">{project.name}</span>
+                    </div>
+                    <Checkbox 
+                      checked={accessSelectedProjectIds.includes(project.id)}
+                      onCheckedChange={() => toggleProjectInAccess(project.id)}
+                      className="rounded-full h-5 w-5 data-[state=checked]:bg-primary data-[state=checked]:border-primary"
+                    />
+                  </div>
+                ))}
+                {projects.length === 0 && (
+                  <div className="py-12 text-center text-muted-foreground text-xs">
+                    No projects available in the system.
+                  </div>
+                )}
+              </div>
+            </ScrollArea>
+          </div>
+
+          <DialogFooter className="gap-3">
+            <Button variant="ghost" className="rounded-xl font-bold" onClick={() => setIsAccessModalOpen(false)}>Cancel</Button>
+            <Button 
+              className="bg-[#1a2b3c] text-white rounded-xl px-8 hover:bg-primary transition-all font-bold" 
+              onClick={handleSaveAccess}
+            >
+              Save Changes
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }
