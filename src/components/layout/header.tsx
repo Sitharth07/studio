@@ -2,7 +2,7 @@
 
 import React from 'react';
 import { useApp } from '@/lib/store';
-import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
+import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
 import { Bell, Settings2, LayoutDashboard } from 'lucide-react';
 import {
@@ -112,9 +112,10 @@ export function Header() {
                 {userRole === 'admin' ? (isAdminConsoleOpen ? 'Administrator' : 'Admin Mode') : 'Scheme Analyst'}
               </p>
             </div>
-            <Avatar className="w-9 h-9 border border-border bg-muted">
-              <AvatarImage src={`https://picsum.photos/seed/${userRole === 'admin' ? 'sarah' : 'analyst'}/36/36`} />
-              <AvatarFallback className="font-bold text-xs">{userRole === 'admin' ? 'SM' : 'AN'}</AvatarFallback>
+            <Avatar className="w-9 h-9 border border-border bg-primary/10">
+              <AvatarFallback className="font-bold text-[10px] text-primary bg-transparent">
+                {userRole === 'admin' ? 'SM' : 'AN'}
+              </AvatarFallback>
             </Avatar>
           </div>
         </div>
