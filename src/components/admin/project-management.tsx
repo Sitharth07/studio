@@ -1,4 +1,3 @@
-
 "use client";
 
 import React, { useState, useRef } from 'react';
@@ -47,12 +46,20 @@ import {
   ChevronRight,
   Clock,
   FileUp,
-  X
+  X,
+  Book
 } from 'lucide-react';
 import { useApp, Project, Document } from '@/lib/store';
 import { useToast } from '@/hooks/use-toast';
 import { cn } from '@/lib/utils';
 import { Checkbox } from '@/components/ui/checkbox';
+import { ScrollArea } from '@/components/ui/scroll-area';
+
+interface PendingUpload {
+  id: string;
+  file: File;
+  tag: Document['tag'];
+}
 
 export function ProjectManagement() {
   const { toast } = useToast();
@@ -65,11 +72,9 @@ export function ProjectManagement() {
 
   const [newClient, setNewClient] = useState({ name: '', description: '' });
   const [newProject, setNewProject] = useState({ name: '', clientIds: [] as string[] });
-  const [newDocument, setNewDocument] = useState<{ name: string; tag: Document['tag']; file: File | null }>({ 
-    name: '', 
-    tag: 'Trust Deed',
-    file: null 
-  });
+  
+  // Pending uploads state
+  const [pendingUploads, setPendingUploads] = useState<PendingUpload[]>([]);
   
   const [isClientModalOpen, setIsClientModalOpen] = useState(false);
   const [isProjectModalOpen, setIsProjectModalOpen] = useState(false);
@@ -77,6 +82,7 @@ export function ProjectManagement() {
 
   const selectedProject = projects.find(p => p.id === selectedProjectId);
   const projectDocs = documents.filter(d => d.projectId === selectedProjectId);
+  const hasUnprocessedDocs = projectDocs.some(doc => doc.status === 'Uploaded');
 
   const filteredProjects = projects.filter(p => 
     p.name.toLowerCase().includes(projectSearch.toLowerCase())
@@ -86,23 +92,24 @@ export function ProjectManagement() {
     if (!selectedProjectId) return;
     setIsProcessing(true);
     
+    // Simulate processing
     setDocuments(prev => prev.map(d => 
-      d.projectId === selectedProjectId ? { ...d, status: 'Processing' } : d
+      (d.projectId === selectedProjectId && d.status === 'Uploaded') ? { ...d, status: 'Processing' } : d
     ));
 
     setTimeout(() => {
       setDocuments(prev => prev.map(d => 
-        d.projectId === selectedProjectId ? { ...d, status: 'Indexed' } : d
+        (d.projectId === selectedProjectId && d.status === 'Processing') ? { ...d, status: 'Indexed' } : d
       ));
       
       setTimeout(() => {
         setDocuments(prev => prev.map(d => 
-          d.projectId === selectedProjectId ? { ...d, status: 'Ready' } : d
+          (d.projectId === selectedProjectId && d.status === 'Indexed') ? { ...d, status: 'Ready' } : d
         ));
         setIsProcessing(false);
         toast({
-          title: "Knowledge Base Built",
-          description: "All documents have been successfully indexed.",
+          title: "Knowledge Base Updated",
+          description: "All new documents have been successfully indexed.",
         });
       }, 2000);
     }, 2000);
@@ -151,32 +158,46 @@ export function ProjectManagement() {
   };
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    if (e.target.files && e.target.files[0]) {
-      const file = e.target.files[0];
-      setNewDocument(prev => ({ ...prev, file, name: file.name }));
+    if (e.target.files && e.target.files.length > 0) {
+      const files = Array.from(e.target.files);
+      const newUploads: PendingUpload[] = files.map(file => ({
+        id: Math.random().toString(36).substr(2, 9),
+        file,
+        tag: 'Trust Deed'
+      }));
+      setPendingUploads(prev => [...prev, ...newUploads]);
+      // Clear input so same file can be selected again if needed
+      if (fileInputRef.current) fileInputRef.current.value = '';
     }
   };
 
-  const handleUploadDocument = () => {
-    if (!newDocument.name || !selectedProjectId) return;
+  const handleRemovePending = (id: string) => {
+    setPendingUploads(prev => prev.filter(u => u.id !== id));
+  };
+
+  const handleUpdateTag = (id: string, tag: Document['tag']) => {
+    setPendingUploads(prev => prev.map(u => u.id === id ? { ...u, tag } : u));
+  };
+
+  const handleUploadDocuments = () => {
+    if (pendingUploads.length === 0 || !selectedProjectId) return;
     
-    const id = `d${documents.length + 1}`;
-    const doc: Document = {
-      id,
+    const newDocs: Document[] = pendingUploads.map((u, index) => ({
+      id: `d${documents.length + index + 1}`,
       projectId: selectedProjectId,
-      name: newDocument.name,
-      tag: newDocument.tag,
+      name: u.file.name,
+      tag: u.tag,
       status: 'Uploaded',
       pages: Math.floor(Math.random() * 100) + 10,
       uploadTime: new Date().toISOString().replace('T', ' ').substring(0, 16)
-    };
+    }));
 
-    setDocuments(prev => [...prev, doc]);
-    setNewDocument({ name: '', tag: 'Trust Deed', file: null });
+    setDocuments(prev => [...prev, ...newDocs]);
+    setPendingUploads([]);
     setIsUploadModalOpen(false);
     toast({
-      title: "Document Uploaded",
-      description: `${doc.name} has been added to the project.`,
+      title: "Documents Uploaded",
+      description: `${newDocs.length} files added to the project for processing.`,
     });
   };
 
@@ -219,14 +240,17 @@ export function ProjectManagement() {
             </div>
           </div>
           <div className="flex items-center gap-3">
-            <Dialog open={isUploadModalOpen} onOpenChange={setIsUploadModalOpen}>
+            <Dialog open={isUploadModalOpen} onOpenChange={(open) => {
+              setIsUploadModalOpen(open);
+              if (!open) setPendingUploads([]);
+            }}>
               <DialogTrigger asChild>
                 <Button className="rounded-full h-12 px-6 font-bold border-primary text-primary bg-transparent hover:bg-primary/10 active:bg-primary/15 shadow-none gap-2 transition-all border">
                   <UploadCloud className="w-5 h-5" />
                   Add Documents
                 </Button>
               </DialogTrigger>
-              <DialogContent className="max-w-md">
+              <DialogContent className="max-w-2xl">
                 <DialogHeader>
                   <DialogTitle className="text-xl font-bold">Local File Upload</DialogTitle>
                 </DialogHeader>
@@ -235,7 +259,7 @@ export function ProjectManagement() {
                     onClick={() => fileInputRef.current?.click()}
                     className={cn(
                       "border-2 border-dashed rounded-2xl p-8 flex flex-col items-center justify-center gap-4 cursor-pointer transition-all hover:bg-muted/50",
-                      newDocument.file ? "border-primary bg-primary/5" : "border-muted-foreground/20"
+                      pendingUploads.length > 0 ? "border-primary bg-primary/5" : "border-muted-foreground/20"
                     )}
                   >
                     <input 
@@ -244,69 +268,80 @@ export function ProjectManagement() {
                       ref={fileInputRef} 
                       onChange={handleFileChange}
                       accept=".pdf,.doc,.docx"
+                      multiple
                     />
-                    {newDocument.file ? (
-                      <>
-                        <div className="w-12 h-12 bg-primary/10 rounded-xl flex items-center justify-center">
-                          <FileText className="w-6 h-6 text-primary" />
-                        </div>
-                        <div className="text-center">
-                          <p className="text-sm font-bold text-[#1a2b3c]">{newDocument.file.name}</p>
-                          <p className="text-xs text-muted-foreground">{(newDocument.file.size / 1024 / 1024).toFixed(2)} MB</p>
-                        </div>
-                      </>
-                    ) : (
-                      <>
-                        <div className="w-12 h-12 bg-muted rounded-xl flex items-center justify-center">
-                          <FileUp className="w-6 h-6 text-muted-foreground" />
-                        </div>
-                        <div className="text-center">
-                          <p className="text-sm font-bold text-[#1a2b3c]">Select local file</p>
-                          <p className="text-[10px] text-muted-foreground uppercase font-bold tracking-widest mt-1">PDF or Word Documents</p>
-                        </div>
-                      </>
-                    )}
+                    <div className="w-12 h-12 bg-muted rounded-xl flex items-center justify-center">
+                      <FileUp className="w-6 h-6 text-muted-foreground" />
+                    </div>
+                    <div className="text-center">
+                      <p className="text-sm font-bold text-[#1a2b3c]">Select local files</p>
+                      <p className="text-[10px] text-muted-foreground uppercase font-bold tracking-widest mt-1">PDF or Word Documents</p>
+                    </div>
                   </div>
 
-                  <div className="space-y-2">
-                    <Label className="text-xs font-bold uppercase tracking-widest text-muted-foreground">Mandatory Document Tag</Label>
-                    <Select value={newDocument.tag} onValueChange={(v: any) => setNewDocument({ ...newDocument, tag: v })}>
-                      <SelectTrigger className="h-11 rounded-xl border-muted-foreground/20">
-                        <SelectValue placeholder="Select type..." />
-                      </SelectTrigger>
-                      <SelectContent>
-                        <SelectItem value="Trust Deed">Trust Deed</SelectItem>
-                        <SelectItem value="Factor Manual">Factor Manual</SelectItem>
-                        <SelectItem value="BBS">BBS</SelectItem>
-                        <SelectItem value="Scheme Proforma">Scheme Proforma</SelectItem>
-                        <SelectItem value="ASI">ASI</SelectItem>
-                        <SelectItem value="SKD">SKD</SelectItem>
-                      </SelectContent>
-                    </Select>
-                  </div>
+                  {pendingUploads.length > 0 && (
+                    <ScrollArea className="max-h-[300px] rounded-xl border p-4 bg-white/50">
+                      <div className="space-y-4">
+                        {pendingUploads.map((u) => (
+                          <div key={u.id} className="flex items-center gap-4 p-3 bg-white rounded-xl border border-border/50 group">
+                            <div className="w-10 h-10 bg-primary/10 rounded-lg flex items-center justify-center shrink-0">
+                              <FileText className="w-5 h-5 text-primary" />
+                            </div>
+                            <div className="flex-1 min-w-0">
+                              <p className="text-xs font-bold text-[#1a2b3c] truncate">{u.file.name}</p>
+                              <p className="text-[10px] text-muted-foreground">{(u.file.size / 1024 / 1024).toFixed(2)} MB</p>
+                            </div>
+                            <div className="w-[180px]">
+                              <Select value={u.tag} onValueChange={(v: any) => handleUpdateTag(u.id, v)}>
+                                <SelectTrigger className="h-9 text-[11px] rounded-lg border-muted-foreground/20">
+                                  <SelectValue placeholder="Tag..." />
+                                </SelectTrigger>
+                                <SelectContent>
+                                  <SelectItem value="Trust Deed">Trust Deed</SelectItem>
+                                  <SelectItem value="Factor Manual">Factor Manual</SelectItem>
+                                  <SelectItem value="BBS">BBS</SelectItem>
+                                  <SelectItem value="Scheme Proforma">Scheme Proforma</SelectItem>
+                                  <SelectItem value="ASI">ASI</SelectItem>
+                                  <SelectItem value="SKD">SKD</SelectItem>
+                                </SelectContent>
+                              </Select>
+                            </div>
+                            <Button 
+                              variant="ghost" 
+                              size="icon" 
+                              className="h-8 w-8 text-muted-foreground hover:text-destructive opacity-0 group-hover:opacity-100 transition-opacity"
+                              onClick={() => handleRemovePending(u.id)}
+                            >
+                              <Trash2 className="w-4 h-4" />
+                            </Button>
+                          </div>
+                        ))}
+                      </div>
+                    </ScrollArea>
+                  )}
                 </div>
                 <DialogFooter>
                   <Button variant="ghost" className="rounded-xl" onClick={() => setIsUploadModalOpen(false)}>Cancel</Button>
                   <Button 
                     className="bg-primary text-white rounded-xl px-8 hover:bg-primary/90 transition-colors active:scale-95" 
-                    onClick={handleUploadDocument}
-                    disabled={!newDocument.file}
+                    onClick={handleUploadDocuments}
+                    disabled={pendingUploads.length === 0}
                   >
-                    Process File
+                    Upload
                   </Button>
                 </DialogFooter>
               </DialogContent>
             </Dialog>
 
             <Button 
-              className="bg-primary hover:bg-primary/90 rounded-full h-12 px-8 font-bold shadow-lg gap-2 text-white transition-all active:scale-[0.98]"
+              className="bg-primary hover:bg-primary/90 rounded-full h-12 px-8 font-bold shadow-lg gap-2 text-white transition-all active:scale-[0.98] disabled:opacity-50 disabled:grayscale disabled:cursor-not-allowed"
               onClick={handleBuildKB}
-              disabled={isProcessing}
+              disabled={isProcessing || !hasUnprocessedDocs}
             >
               {isProcessing ? (
                 <Loader2 className="w-5 h-5 animate-spin" />
               ) : (
-                <Database className="w-5 h-5" />
+                <Book className="w-5 h-5" />
               )}
               Build Knowledge Base
             </Button>
