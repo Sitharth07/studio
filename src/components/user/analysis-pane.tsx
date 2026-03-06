@@ -10,7 +10,6 @@ import {
   ShieldCheck, 
   Edit3, 
   ArrowRight,
-  History,
   FileText,
 } from 'lucide-react';
 import { useApp } from '@/lib/store';
@@ -33,7 +32,7 @@ export function AnalysisPane() {
     <div className="flex-1 flex flex-col h-full bg-[#f4f7f9] relative overflow-hidden">
       {/* Scrollable Conversation History */}
       <div className="flex-1 overflow-y-auto custom-scrollbar">
-        <div className="max-w-4xl mx-auto space-y-8 px-10 py-10">
+        <div className="max-w-4xl mx-auto space-y-6 px-10 py-8">
           
           {!hasResults ? (
             <div className="flex flex-col items-center justify-center py-20 text-center animate-in fade-in duration-700 h-full min-h-[400px]">
@@ -46,68 +45,68 @@ export function AnalysisPane() {
               </p>
             </div>
           ) : (
-            <div className="space-y-8 pb-10">
+            <div className="space-y-6 pb-10">
               {/* Analysis Result Card */}
-              <Card className="border border-border/40 shadow-sm rounded-3xl bg-white overflow-hidden p-8 space-y-6 group hover:shadow-md transition-all animate-in slide-in-from-bottom-4 duration-500">
+              <Card className="border border-border/40 shadow-sm rounded-2xl bg-white overflow-hidden p-6 space-y-4 group hover:shadow-md transition-all animate-in slide-in-from-bottom-4 duration-500">
                 
                 {/* 1. Question Title */}
-                <h2 className="text-[12px] font-black text-primary uppercase tracking-[0.15em] leading-none">
+                <h2 className="text-[11px] font-black text-primary uppercase tracking-[0.15em] leading-none">
                   Normal Retirement Age
                 </h2>
 
                 {/* 2. Direct Answer Section */}
-                <div className="bg-primary/5 border border-primary/10 rounded-2xl p-6 space-y-2">
-                  <p className="text-[10px] font-bold text-primary/70 uppercase tracking-widest">
+                <div className="bg-primary/5 border border-primary/10 rounded-xl p-4 space-y-1">
+                  <p className="text-[9px] font-bold text-primary/70 uppercase tracking-widest">
                     Direct Answer
                   </p>
-                  <div className="text-4xl font-black text-[#1a2b3c] tracking-tight">65</div>
+                  <div className="text-3xl font-black text-[#1a2b3c] tracking-tight">65</div>
                 </div>
 
                 {/* 3. Detailed Explanation */}
-                <div className="space-y-3">
-                  <p className="text-[14px] text-[#2d3748] leading-relaxed font-medium">
-                    The Normal Retirement Age for members of the scheme is generally defined as age 65, specifically stated as the last day of the month in which the member attains this age. However, it is noted that some members may have a Normal Retirement Age of 60, depending on their category. This is referenced in the scheme documents, particularly in chunk_296 and chunk_007.
+                <div className="space-y-2">
+                  <p className="text-[13px] text-[#2d3748] leading-relaxed font-medium">
+                    The Normal Retirement Age for members of the scheme is generally defined as age 65, specifically stated as the last day of the month in which the member attains this age. This is specified in the context of the pension scheme's rules, indicating that retirement benefits are typically calculated based on this age milestone.
                   </p>
                 </div>
 
                 {/* 4. Sources Section */}
-                <div className="space-y-3 pt-4 border-t border-border/30">
-                  <p className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest">Sources</p>
+                <div className="space-y-2 pt-3 border-t border-border/30">
+                  <p className="text-[9px] font-bold text-muted-foreground uppercase tracking-widest">Sources</p>
                   <div className="flex flex-wrap gap-2">
                     <button 
                       onClick={() => handleSourceClick('Trust Deed 2023', 12, 'Clause 14.2: Final Salary Definition... benefits are calculated based on the final 3 years of pensionable service.')}
-                      className="flex items-center gap-2 px-4 py-2 rounded-full bg-white text-[#1a2b3c] text-[11px] font-bold hover:bg-muted/50 transition-all border border-border/80 shadow-sm"
+                      className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-white text-[#1a2b3c] text-[10px] font-bold hover:bg-muted/50 transition-all border border-border/80 shadow-sm"
                     >
-                      <FileText className="w-3.5 h-3.5 text-primary" />
+                      <FileText className="w-3 h-3 text-primary" />
                       Trust Deed – Section 4.2
                     </button>
                     <button 
                       onClick={() => handleSourceClick('Scheme Rules Document', 18, 'Page 18: Standard retirement ages defined. The Normal Retirement Age for a member is age 65.')}
-                      className="flex items-center gap-2 px-4 py-2 rounded-full bg-white text-[#1a2b3c] text-[11px] font-bold hover:bg-muted/50 transition-all border border-border/80 shadow-sm"
+                      className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-white text-[#1a2b3c] text-[10px] font-bold hover:bg-muted/50 transition-all border border-border/80 shadow-sm"
                     >
-                      <FileText className="w-3.5 h-3.5 text-primary" />
+                      <FileText className="w-3 h-3 text-primary" />
                       Scheme Rules Document – Page 18
                     </button>
                   </div>
                 </div>
 
                 {/* 5. Confidence Score & Admin Actions */}
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pt-4 border-t border-border/10">
-                  <div className="flex items-center gap-4">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pt-3 border-t border-border/10">
+                  <div className="flex items-center gap-3">
                     <div className="flex items-center gap-2">
-                      <ShieldCheck className="w-4 h-4 text-primary" />
-                      <span className="text-[11px] font-bold text-[#1a2b3c] uppercase tracking-wider">Confidence Score: 92%</span>
+                      <ShieldCheck className="w-3.5 h-3.5 text-primary" />
+                      <span className="text-[10px] font-bold text-[#1a2b3c] uppercase tracking-wider">Confidence Score: 92%</span>
                     </div>
-                    <Progress value={92} className="w-24 h-1.5 bg-primary/10" />
+                    <Progress value={92} className="w-20 h-1 bg-primary/10" />
                   </div>
 
                   {userRole === 'admin' && (
                     <Button 
                       variant="outline" 
                       size="sm" 
-                      className="h-9 px-4 rounded-xl text-[10px] font-bold gap-2 text-primary border-primary/20 hover:bg-primary/5 ml-auto"
+                      className="h-8 px-3 rounded-lg text-[9px] font-bold gap-2 text-primary border-primary/20 hover:bg-primary/5 ml-auto"
                     >
-                      <Edit3 className="w-3.5 h-3.5" />
+                      <Edit3 className="w-3 h-3" />
                       Edit Answer
                     </Button>
                   )}

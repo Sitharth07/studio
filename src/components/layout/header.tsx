@@ -47,7 +47,7 @@ export function Header() {
           <div className="flex items-center gap-3">
             <div className="h-6 w-px bg-border mx-2" />
             <div className="flex items-center gap-2">
-              <span className="text-[11px] font-bold text-muted-foreground uppercase tracking-widest hidden md:inline">Scheme:</span>
+              <span className="text-[11px] font-bold text-muted-foreground uppercase tracking-widest hidden md:inline">Project:</span>
               <Select 
                 value={selectedProject?.id} 
                 onValueChange={(id) => {
