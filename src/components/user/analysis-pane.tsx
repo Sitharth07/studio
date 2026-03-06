@@ -66,7 +66,7 @@ export function AnalysisPane() {
             </div>
           ) : (
             <>
-              {/* Answer Card 1: Standard Response */}
+              {/* Answer Card 1: Normal Retirement Age with specific structure */}
               <Card className="border-none shadow-sm rounded-3xl bg-white overflow-hidden p-0 group hover:shadow-md transition-all animate-in slide-in-from-bottom-4 duration-500">
                 <div className="px-8 py-6 space-y-6">
                   <div className="flex items-center justify-between">
@@ -89,13 +89,21 @@ export function AnalysisPane() {
                     </div>
                   </div>
 
-                  <div className="p-6 bg-muted/20 rounded-2xl border border-border/50">
-                    <p className="text-[15px] text-[#2d3748] leading-relaxed font-medium">
-                      The Normal Retirement Age is defined as <span className="text-primary font-bold">65</span> for all members after the 2023 amendment.
-                    </p>
+                  <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
+                    <div className="md:col-span-1 p-5 bg-primary/5 rounded-2xl border border-primary/10 flex flex-col justify-center items-center">
+                      <p className="text-[10px] font-bold text-primary uppercase tracking-widest mb-1">Short Answer</p>
+                      <p className="text-4xl font-black text-[#1a2b3c]">65</p>
+                    </div>
+                    <div className="md:col-span-3 p-6 bg-muted/20 rounded-2xl border border-border/50">
+                      <p className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest mb-2">Descriptive Answer</p>
+                      <p className="text-[14px] text-[#2d3748] leading-relaxed font-medium">
+                        The Normal Retirement Age for a member is defined as the last day of the month in which the member attains age 65. This is specified in the context of the pension scheme's rules, indicating that retirement benefits are typically calculated based on this age milestone.
+                      </p>
+                    </div>
                   </div>
 
                   <div className="flex items-center gap-2 pt-2">
+                    <p className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest mr-2">Sources:</p>
                     <button 
                       onClick={handleCitationClick}
                       className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-primary/5 text-primary text-[10px] font-bold hover:bg-primary/10 transition-colors border border-primary/20"
