@@ -47,7 +47,7 @@ export function QuestionSidebar({ onRunCheck }: QuestionSidebarProps) {
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2 font-bold text-[#1a2b3c] text-sm">
             <ListFilter className="w-4 h-4 text-primary" />
-            <span>Compliance Questions</span>
+            <span>Pension Scheme Checks</span>
           </div>
           <Button variant="ghost" size="icon" className="h-6 w-6 text-muted-foreground">
             <X className="w-4 h-4" />
@@ -56,8 +56,8 @@ export function QuestionSidebar({ onRunCheck }: QuestionSidebarProps) {
         <div className="relative">
           <Search className="absolute left-3 top-2.5 h-4 w-4 text-muted-foreground" />
           <Input 
-            placeholder="Search questions..." 
-            className="pl-9 bg-muted/20 border-none h-10 text-xs rounded-lg" 
+            placeholder="Search checks..." 
+            className="pl-9 bg-muted/20 border-none h-10 text-xs rounded-lg focus-visible:ring-primary/20" 
             value={search}
             onChange={(e) => setSearch(e.target.value)}
           />
@@ -65,9 +65,10 @@ export function QuestionSidebar({ onRunCheck }: QuestionSidebarProps) {
         <div className="flex items-center gap-2 group cursor-pointer" onClick={toggleSelectAll}>
           <Checkbox 
             checked={selected.length === COMPLIANCE_QUESTIONS.length && selected.length > 0}
+            onCheckedChange={toggleSelectAll}
             className="rounded border-muted-foreground/30 h-5 w-5 data-[state=checked]:bg-primary data-[state=checked]:border-primary"
           />
-          <span className="text-xs font-semibold text-[#1a2b3c]">Select All Questions</span>
+          <span className="text-xs font-semibold text-[#1a2b3c]">Select All Checks</span>
         </div>
       </div>
 
@@ -117,7 +118,7 @@ export function QuestionSidebar({ onRunCheck }: QuestionSidebarProps) {
           disabled={selected.length === 0}
           onClick={() => onRunCheck(selected.length)}
         >
-          <span>Run Compliance Check ({selected.length})</span>
+          <span>Run Pension Scheme Check ({selected.length})</span>
           <ArrowRight className="w-4 h-4" />
         </Button>
       </div>

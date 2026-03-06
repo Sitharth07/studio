@@ -58,7 +58,7 @@ export function QuestionPane() {
       <div className="px-6 pt-8 pb-4 space-y-5 shrink-0">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <BookOpen className="w-5 h-5 text-[#34d399]" />
+            <BookOpen className="w-5 h-5 text-primary" />
             <h2 className="text-[20px] font-bold text-[#0f172a] tracking-tight">Pension Scheme Checks</h2>
           </div>
           <button className="text-slate-400 hover:text-slate-600 transition-colors">
@@ -71,7 +71,7 @@ export function QuestionPane() {
           <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
           <Input 
             placeholder="Search checks..." 
-            className="pl-11 bg-white border-slate-200 h-10 text-[14px] rounded-xl focus-visible:ring-1 focus-visible:ring-[#34d399]/20 placeholder:text-slate-400 font-normal" 
+            className="pl-11 bg-white border-slate-200 h-10 text-[14px] rounded-xl focus-visible:ring-1 focus-visible:ring-primary/20 placeholder:text-slate-400 font-normal" 
             value={search}
             onChange={(e) => setSearch(e.target.value)}
           />
@@ -82,7 +82,7 @@ export function QuestionPane() {
           <Checkbox 
             checked={selected.length === COMPLIANCE_QUESTIONS.length && selected.length > 0}
             onCheckedChange={toggleSelectAll}
-            className="rounded border-slate-300 h-5 w-5 data-[state=checked]:bg-[#34d399] data-[state=checked]:border-[#34d399]"
+            className="rounded border-slate-300 h-5 w-5 data-[state=checked]:bg-primary data-[state=checked]:border-primary"
           />
           <span className="text-[14px] font-medium text-[#334155]">Select All Checks</span>
         </div>
@@ -107,7 +107,7 @@ export function QuestionPane() {
                     <Checkbox 
                       checked={isCatSelected}
                       onCheckedChange={() => toggleCategory(cat)}
-                      className="rounded border-slate-300 h-4 w-4 data-[state=checked]:bg-[#34d399] data-[state=checked]:border-[#34d399]"
+                      className="rounded border-slate-300 h-4 w-4 data-[state=checked]:bg-primary data-[state=checked]:border-primary"
                     />
                     <AccordionTrigger className="flex-1 hover:no-underline py-3 text-[14px] font-semibold text-[#0f172a] justify-between gap-2 ml-3 text-left">
                       <span className="capitalize">{cat.toLowerCase()}</span>
@@ -121,7 +121,7 @@ export function QuestionPane() {
                             id={q.id} 
                             checked={selected.includes(q.id)}
                             onCheckedChange={() => toggleQuestion(q.id)}
-                            className="mt-0.5 rounded border-slate-300 h-4 w-4 data-[state=checked]:bg-[#34d399] data-[state=checked]:border-[#34d399]"
+                            className="mt-0.5 rounded border-slate-300 h-4 w-4 data-[state=checked]:bg-primary data-[state=checked]:border-primary"
                           />
                           <label 
                             htmlFor={q.id} 
@@ -143,7 +143,7 @@ export function QuestionPane() {
       {/* Fixed Footer Action */}
       <div className="p-6 bg-white border-t shrink-0">
         <Button 
-          className="w-full bg-gradient-to-r from-[#6ee7b7] to-[#34d399] hover:opacity-95 text-white shadow-lg h-14 text-[16px] font-bold rounded-2xl transition-all flex items-center justify-center gap-3 group active:scale-[0.98]"
+          className="w-full bg-primary hover:bg-primary/90 text-white shadow-lg h-14 text-[16px] font-bold rounded-2xl transition-all flex items-center justify-center gap-3 group active:scale-[0.98]"
           disabled={selected.length === 0}
           onClick={handleRunExtraction}
         >
