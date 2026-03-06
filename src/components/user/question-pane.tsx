@@ -150,21 +150,23 @@ export function QuestionPane() {
             
             return (
               <AccordionItem key={cat} value={cat} className="border-b border-slate-100 last:border-0">
-                <div className="flex items-center px-6 h-[48px] hover:bg-slate-50 transition-colors">
-                  <Checkbox 
-                    checked={isCatSelected}
-                    onCheckedChange={() => toggleCategory(cat)}
-                    className="rounded border-slate-300 h-5 w-5 data-[state=checked]:bg-primary data-[state=checked]:border-primary"
-                    onClick={(e) => e.stopPropagation()}
-                  />
-                  <AccordionTrigger className="flex-1 hover:no-underline py-0 h-full text-[14px] font-bold text-slate-900 justify-between ml-3 group">
-                    <span className="uppercase tracking-tight text-left">{cat}</span>
-                  </AccordionTrigger>
+                <div className="flex items-center px-6 h-[48px] hover:bg-slate-50 transition-colors group/row">
+                  <div className="flex items-center gap-3 flex-1 h-full">
+                    <Checkbox 
+                      checked={isCatSelected}
+                      onCheckedChange={() => toggleCategory(cat)}
+                      className="rounded border-slate-300 h-5 w-5 data-[state=checked]:bg-primary data-[state=checked]:border-primary shrink-0"
+                      onClick={(e) => e.stopPropagation()}
+                    />
+                    <AccordionTrigger className="flex-1 hover:no-underline py-0 h-full text-[14px] font-bold text-slate-900 group">
+                      <span className="uppercase tracking-tight text-left flex-1">{cat}</span>
+                    </AccordionTrigger>
+                  </div>
                 </div>
                 <AccordionContent className="pb-4 pt-1 px-6 bg-slate-50/30">
-                  <div className="space-y-4 pt-2 border-l border-slate-200 ml-8.5">
+                  <div className="space-y-4 pt-2 border-l border-slate-200 ml-[10px]">
                     {catQuestions.map((q) => (
-                      <div key={q.id} className="flex items-start gap-3 group ml-8">
+                      <div key={q.id} className="flex items-start gap-3 group ml-6">
                         <Checkbox 
                           id={q.id} 
                           checked={selected.includes(q.id)}
@@ -194,7 +196,7 @@ export function QuestionPane() {
           disabled={selected.length === 0}
           onClick={handleRunExtraction}
         >
-          <span>Run CCW Check ({selected.length})</span>
+          <span>Get CCW Answers ({selected.length})</span>
           <ArrowRight className="w-5 h-5 transition-transform group-hover:translate-x-1" />
         </Button>
       </div>
