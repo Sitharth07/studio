@@ -41,15 +41,12 @@
   * {
     @apply border-border;
   }
+  html, body {
+    @apply h-full overflow-hidden;
+  }
   body {
     @apply bg-background text-foreground font-body antialiased;
   }
-}
-
-.transition-all {
-  transition-property: all;
-  transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
-  transition-duration: 300ms;
 }
 
 .custom-scrollbar::-webkit-scrollbar {

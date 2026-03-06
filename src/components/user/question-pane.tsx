@@ -56,7 +56,7 @@ export function QuestionPane() {
   return (
     <div className="w-[340px] border-r bg-[#f8fafc] h-full flex flex-col shadow-none z-10 shrink-0 overflow-hidden font-body">
       {/* Sidebar Header */}
-      <div className="px-6 pt-8 pb-4 space-y-6">
+      <div className="px-6 pt-8 pb-4 space-y-6 shrink-0">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-3">
             <BookOpen className="w-6 h-6 text-[#34d399]" />
@@ -90,7 +90,7 @@ export function QuestionPane() {
       </div>
 
       {/* Scrollable Questions List */}
-      <ScrollArea className="flex-1 px-4 py-2">
+      <div className="flex-1 overflow-y-auto px-4 py-2 custom-scrollbar">
         <Accordion type="multiple" defaultValue={['SCHEME INFORMATION', 'DEFINITIONS']} className="space-y-4">
           {categories.map((cat) => {
             const catQuestions = COMPLIANCE_QUESTIONS.filter(q => 
@@ -110,7 +110,7 @@ export function QuestionPane() {
                       onCheckedChange={() => toggleCategory(cat)}
                       className="rounded-md border-slate-300 h-6 w-6 data-[state=checked]:bg-[#34d399] data-[state=checked]:border-[#34d399]"
                     />
-                    <AccordionTrigger className="flex-1 hover:no-underline py-4 text-[16px] font-bold text-[#0f172a] justify-between gap-3 ml-3 text-left capitalize lowercase-first">
+                    <AccordionTrigger className="flex-1 hover:no-underline py-4 text-[16px] font-bold text-[#0f172a] justify-between gap-3 ml-3 text-left">
                       <span className="capitalize">{cat.toLowerCase()}</span>
                     </AccordionTrigger>
                   </div>
@@ -139,10 +139,10 @@ export function QuestionPane() {
             );
           })}
         </Accordion>
-      </ScrollArea>
+      </div>
 
       {/* Fixed Footer Action */}
-      <div className="p-6 bg-transparent">
+      <div className="p-6 bg-white border-t shrink-0">
         <Button 
           className="w-full bg-gradient-to-r from-[#6ee7b7] to-[#34d399] hover:opacity-90 text-white shadow-lg h-16 text-[18px] font-bold rounded-[20px] transition-all flex items-center justify-center gap-3 group active:scale-[0.98]"
           disabled={selected.length === 0}

@@ -10,7 +10,7 @@ export function UserWorkspace() {
   const { isPaneCOpen } = useApp();
 
   return (
-    <div className="flex h-full w-full overflow-hidden bg-[#f4f7f9] relative">
+    <div className="flex h-full w-full overflow-hidden bg-[#f4f7f9]">
       {/* Pane A: Selection (Left Sidebar Panel - Fixed & Independent Scroll) */}
       <QuestionPane />
 

@@ -1,4 +1,3 @@
-
 "use client";
 
 import React, { useState } from 'react';
@@ -6,7 +5,6 @@ import { Card } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { ScrollArea } from '@/components/ui/scroll-area';
 import { Progress } from '@/components/ui/progress';
 import { 
   ShieldCheck, 
@@ -33,8 +31,8 @@ export function AnalysisPane() {
 
   return (
     <div className="flex-1 flex flex-col h-full bg-[#f4f7f9] relative overflow-hidden">
-      {/* Independent Scrollable Conversation History */}
-      <ScrollArea className="flex-1">
+      {/* Scrollable Conversation History */}
+      <div className="flex-1 overflow-y-auto custom-scrollbar">
         <div className="max-w-4xl mx-auto space-y-8 px-10 py-10">
           
           {!hasResults ? (
@@ -127,10 +125,10 @@ export function AnalysisPane() {
             </div>
           )}
         </div>
-      </ScrollArea>
+      </div>
 
       {/* Permanently Fixed Chat Input Bar */}
-      <div className="p-8 bg-gradient-to-t from-[#f4f7f9] via-[#f4f7f9] to-transparent border-t border-border/50 shadow-[0_-4px_12px_-4px_rgba(0,0,0,0.05)] z-20">
+      <div className="shrink-0 p-8 bg-gradient-to-t from-[#f4f7f9] via-[#f4f7f9] to-transparent border-t border-border/50 shadow-[0_-4px_12px_-4px_rgba(0,0,0,0.05)] z-20">
         <div className="max-w-4xl mx-auto relative group">
           <Input 
             className="pl-8 pr-16 py-8 bg-white border-none shadow-2xl rounded-3xl text-sm placeholder:text-muted-foreground/50 transition-all focus-visible:ring-2 focus-visible:ring-primary/20 h-16"

@@ -1,4 +1,3 @@
-
 "use client";
 
 import React from 'react';
@@ -35,19 +34,21 @@ export default function Home() {
   }
 
   return (
-    <div className="min-h-screen bg-[#f4f7f9] flex">
+    <div className="h-screen w-full flex overflow-hidden bg-[#f4f7f9]">
       {/* Sidebar only visible in Admin Console */}
       {isAdminConsoleOpen && <NavSidebar />}
       
       <div className={cn(
-        "flex-1 flex flex-col min-h-screen transition-all duration-300",
+        "flex-1 flex flex-col h-full overflow-hidden transition-all duration-300",
         isAdminConsoleOpen ? "pl-[260px]" : "pl-0"
       )}>
         <Header />
         
         <main className="flex-1 overflow-hidden relative">
           {isAdminConsoleOpen ? (
-            <AdminViewSwitcher />
+            <div className="h-full overflow-y-auto custom-scrollbar">
+              <AdminViewSwitcher />
+            </div>
           ) : (
             <UserWorkspace />
           )}

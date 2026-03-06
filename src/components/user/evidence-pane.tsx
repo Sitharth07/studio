@@ -1,4 +1,3 @@
-
 "use client";
 
 import React from 'react';
@@ -7,7 +6,6 @@ import { FileText, X, ChevronLeft, ChevronRight, Search, ZoomIn, ZoomOut } from 
 import { useApp } from '@/lib/store';
 import { Badge } from '@/components/ui/badge';
 import { cn } from '@/lib/utils';
-import { ScrollArea } from '@/components/ui/scroll-area';
 
 export function EvidencePane() {
   const { openTabs, activeTabId, setActiveTabId, removeTab, setIsPaneCOpen } = useApp();
@@ -15,14 +13,13 @@ export function EvidencePane() {
   const activeTab = openTabs.find(t => t.id === activeTabId);
 
   if (!activeTab && openTabs.length > 0) {
-    // Fallback if state gets slightly out of sync
     setActiveTabId(openTabs[0].id);
   }
 
   return (
-    <div className="w-[480px] bg-white border-l h-full flex flex-col shadow-2xl animate-in slide-in-from-right duration-300 z-30">
-      {/* Tab Row */}
-      <div className="bg-muted/30 border-b flex overflow-x-auto no-scrollbar">
+    <div className="w-[480px] bg-white border-l h-full flex flex-col shadow-2xl animate-in slide-in-from-right duration-300 z-30 overflow-hidden shrink-0">
+      {/* Tab Row - Fixed height */}
+      <div className="shrink-0 bg-muted/30 border-b flex overflow-x-auto no-scrollbar">
         {openTabs.map((tab) => (
           <div
             key={tab.id}
@@ -70,8 +67,8 @@ export function EvidencePane() {
 
       {activeTab ? (
         <>
-          {/* Active Tab Header Info */}
-          <div className="p-6 border-b flex items-center justify-between bg-white">
+          {/* Active Tab Header Info - Fixed height */}
+          <div className="shrink-0 p-6 border-b flex items-center justify-between bg-white">
             <div className="flex items-center gap-4">
               <div className="w-10 h-10 rounded-xl bg-primary/10 flex items-center justify-center">
                 <FileText className="w-5 h-5 text-primary" />
@@ -88,8 +85,8 @@ export function EvidencePane() {
             </div>
           </div>
 
-          {/* Document Controls */}
-          <div className="bg-muted/30 px-6 py-2 border-b flex items-center justify-between">
+          {/* Document Controls - Fixed height */}
+          <div className="shrink-0 bg-muted/30 px-6 py-2 border-b flex items-center justify-between">
             <div className="flex items-center gap-1">
               <Button variant="ghost" size="icon" className="h-7 w-7"><ChevronLeft className="w-3.5 h-3.5" /></Button>
               <span className="text-[10px] font-bold text-muted-foreground mx-2">{activeTab.page} / 142</span>
@@ -103,8 +100,8 @@ export function EvidencePane() {
             </div>
           </div>
 
-          {/* Document Content */}
-          <div className="flex-1 overflow-y-auto p-10 bg-[#f4f7f9] relative">
+          {/* Document Content - Scrollable */}
+          <div className="flex-1 overflow-y-auto p-10 bg-[#f4f7f9] custom-scrollbar">
             <div className="max-w-full mx-auto bg-white shadow-sm p-12 min-h-[800px] border relative">
               <div className="absolute top-0 left-0 bottom-0 w-1.5 bg-primary/10 ml-8" />
               
