@@ -26,20 +26,20 @@ export function NavSidebar() {
   ];
 
   return (
-    <div className="w-[260px] h-screen bg-[#1a2b3c] flex flex-col fixed left-0 top-0 z-40 text-white/70 shadow-xl border-r border-white/5">
+    <div className="w-[280px] h-screen bg-[#1a2b3c] flex flex-col fixed left-0 top-0 z-40 text-white/70 shadow-xl border-r border-white/5">
       {/* Brand Section */}
-      <div className="p-6 flex flex-col items-center mb-4">
+      <div className="p-8 flex flex-col items-center mb-4">
         <AptiaLogo className="bg-transparent p-0" />
       </div>
       
       {/* Navigation Section */}
-      <div className="flex-1 overflow-y-auto px-3 space-y-6">
-        <div className="space-y-1">
-          <p className="px-3 mb-2 text-[10px] font-bold text-white/30 uppercase tracking-[0.1em]">
+      <div className="flex-1 overflow-y-auto px-4 space-y-6">
+        <div className="space-y-2">
+          <p className="px-3 mb-3 text-[10px] font-bold text-white/30 uppercase tracking-[0.2em]">
             Management
           </p>
           
-          <nav className="space-y-0.5">
+          <nav className="space-y-1">
             {adminItems.map((item) => {
               const isActive = activeView === item.id;
               return (
@@ -47,19 +47,19 @@ export function NavSidebar() {
                   key={item.id}
                   onClick={() => setActiveView(item.id)}
                   className={cn(
-                    "w-full flex items-center gap-3 px-3 py-2 rounded-md text-[13px] font-medium transition-all relative group",
+                    "w-full flex items-center gap-4 px-4 py-3 rounded-lg text-[14px] font-semibold transition-all relative group",
                     isActive 
-                      ? "bg-white/10 text-white" 
+                      ? "bg-white/10 text-white shadow-sm" 
                       : "hover:bg-white/5 hover:text-white"
                   )}
                 >
                   {/* Active Indicator Bar */}
                   {isActive && (
-                    <div className="absolute left-0 top-1.5 bottom-1.5 w-0.5 bg-primary rounded-full" />
+                    <div className="absolute left-0 top-2 bottom-2 w-1 bg-primary rounded-full" />
                   )}
                   
                   <item.icon className={cn(
-                    "w-4 h-4 shrink-0 transition-colors",
+                    "w-4.5 h-4.5 shrink-0 transition-colors",
                     isActive ? "text-primary" : "text-white/40 group-hover:text-white/60"
                   )} />
                   
@@ -72,9 +72,9 @@ export function NavSidebar() {
       </div>
 
       {/* Footer Status */}
-      <div className="p-4 mt-auto">
-        <div className="bg-white/5 rounded-lg p-3 border border-white/5 text-[11px]">
-          <div className="flex items-center justify-between mb-1.5">
+      <div className="p-5 mt-auto">
+        <div className="bg-white/5 rounded-xl p-4 border border-white/5 text-[11px]">
+          <div className="flex items-center justify-between mb-2">
             <span className="text-white/30 font-medium">System Status</span>
             <div className="flex items-center gap-1.5">
               <div className="w-1.5 h-1.5 bg-emerald-500 rounded-full shadow-[0_0_8px_rgba(16,185,129,0.5)]" />

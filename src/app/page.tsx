@@ -40,7 +40,7 @@ export default function Home() {
       
       <div className={cn(
         "flex-1 flex flex-col h-full overflow-hidden transition-all duration-300",
-        isAdminConsoleOpen ? "pl-[260px]" : "pl-0"
+        isAdminConsoleOpen ? "pl-[280px]" : "pl-0"
       )}>
         <Header />
         
