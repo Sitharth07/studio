@@ -22,11 +22,11 @@ import {
   SelectTrigger, 
   SelectValue 
 } from '@/components/ui/select';
-import { AUDIT_LOGS, AuditLog } from '@/lib/mock-data';
+import { AUDIT_LOGS } from '@/lib/mock-data';
 import { useApp } from '@/lib/store';
 import { cn } from '@/lib/utils';
 
-export function AuditTrail() {
+export function ActivityLog() {
   const { projects, selectedProject } = useApp();
   const [activeProjectId, setActiveProjectId] = useState<string>(selectedProject?.id || '1');
   const [search, setSearch] = useState('');
@@ -65,7 +65,7 @@ export function AuditTrail() {
           <div className="space-y-1">
             <h1 className="text-2xl font-bold text-[#1a2b3c] flex items-center gap-3">
               <ShieldCheck className="w-7 h-7 text-primary" />
-              Audit Trail
+              Activity Log
             </h1>
             <p className="text-sm text-muted-foreground font-medium">Full traceability for AI extractions and administrative overrides.</p>
           </div>
@@ -90,7 +90,7 @@ export function AuditTrail() {
             </div>
             <Button variant="outline" className="rounded-xl font-bold border-primary text-primary bg-transparent h-10 px-6 shadow-none gap-2 transition-all hover:bg-primary/5 border text-xs">
               <Download className="w-3.5 h-3.5" />
-              Export Trail
+              Export Log
             </Button>
           </div>
         </div>
@@ -101,7 +101,7 @@ export function AuditTrail() {
               <div className="relative flex-1 max-w-md">
                 <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-muted-foreground" />
                 <Input 
-                  placeholder="Search logs by user, field, or answer..." 
+                  placeholder="Search activity by user, field, or result..." 
                   value={search}
                   onChange={(e) => setSearch(e.target.value)}
                   className="pl-10 bg-muted/30 border-none rounded-xl h-10 text-xs focus:ring-primary/20" 
@@ -126,10 +126,9 @@ export function AuditTrail() {
                   <TableHead className="w-[40px] px-8"></TableHead>
                   <TableHead className="font-bold text-[10px] uppercase tracking-widest py-5">Timestamp</TableHead>
                   <TableHead className="font-bold text-[10px] uppercase tracking-widest">User</TableHead>
-                  <TableHead className="font-bold text-[10px] uppercase tracking-widest">Action Type</TableHead>
                   <TableHead className="font-bold text-[10px] uppercase tracking-widest">Field or Question</TableHead>
-                  <TableHead className="font-bold text-[10px] uppercase tracking-widest">Result</TableHead>
-                  <TableHead className="font-bold text-[10px] uppercase tracking-widest text-primary">Admin Edit</TableHead>
+                  <TableHead className="font-bold text-[10px] uppercase tracking-widest">AI Result</TableHead>
+                  <TableHead className="font-bold text-[10px] uppercase tracking-widest text-primary">Human Edit</TableHead>
                   <TableHead className="font-bold text-[10px] uppercase tracking-widest">Confidence</TableHead>
                   <TableHead className="px-8 font-bold text-[10px] uppercase tracking-widest text-right">Source</TableHead>
                 </TableRow>
@@ -137,8 +136,8 @@ export function AuditTrail() {
               <TableBody>
                 {filteredLogs.length === 0 ? (
                   <TableRow>
-                    <TableCell colSpan={9} className="py-20 text-center text-muted-foreground text-sm font-medium">
-                      No audit events found for the selected criteria.
+                    <TableCell colSpan={8} className="py-20 text-center text-muted-foreground text-sm font-medium">
+                      No activity events found for the selected criteria.
                     </TableCell>
                   </TableRow>
                 ) : (
@@ -159,14 +158,6 @@ export function AuditTrail() {
                         </TableCell>
                         <TableCell className="font-bold text-[13px] text-[#1a2b3c] whitespace-nowrap">
                           {log.user}
-                        </TableCell>
-                        <TableCell>
-                          <Badge variant="secondary" className={cn(
-                            "text-[9px] font-bold uppercase tracking-widest border-none px-2 py-0.5",
-                            log.actionType === 'Admin Override' ? "bg-primary/10 text-primary" : "bg-muted text-muted-foreground"
-                          )}>
-                            {log.actionType}
-                          </Badge>
                         </TableCell>
                         <TableCell className="text-[12px] font-semibold text-[#1a2b3c]">
                           {log.questionAsked}
@@ -192,7 +183,7 @@ export function AuditTrail() {
                       </TableRow>
                       {expandedId === log.id && (
                         <TableRow className="bg-muted/5 border-b-border/30">
-                          <TableCell colSpan={9} className="px-8 py-6">
+                          <TableCell colSpan={8} className="px-8 py-6">
                             <div className="grid grid-cols-1 md:grid-cols-3 gap-8 p-6 bg-white rounded-2xl border shadow-sm">
                               <div className="space-y-4">
                                 <p className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest flex items-center gap-2">

@@ -15,7 +15,7 @@ import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '@/com
 import { Terminal, Search, Loader2, AlertCircle, CheckCircle2, Filter, History, Clock, Hash } from 'lucide-react';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
-import { SYSTEM_LOGS, SystemLog } from '@/lib/mock-data';
+import { SYSTEM_LOGS } from '@/lib/mock-data';
 import { cn } from '@/lib/utils';
 
 export function SystemLogs() {
@@ -24,8 +24,7 @@ export function SystemLogs() {
 
   const filteredLogs = SYSTEM_LOGS.filter(log => 
     log.service.toLowerCase().includes(search.toLowerCase()) ||
-    log.message.toLowerCase().includes(search.toLowerCase()) ||
-    log.traceId.toLowerCase().includes(search.toLowerCase())
+    log.message.toLowerCase().includes(search.toLowerCase())
   );
 
   const renderStatus = (status: string) => {
@@ -87,7 +86,7 @@ export function SystemLogs() {
               <div className="relative flex-1 max-w-md">
                 <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-muted-foreground" />
                 <Input 
-                  placeholder="Filter by service, trace ID, or message..." 
+                  placeholder="Filter by service or message..." 
                   value={search}
                   onChange={(e) => setSearch(e.target.value)}
                   className="pl-10 bg-muted/30 border-none rounded-xl h-10 text-xs focus:ring-primary/20" 
@@ -114,7 +113,6 @@ export function SystemLogs() {
                   <TableHead className="font-bold text-[10px] uppercase tracking-widest">Event Type</TableHead>
                   <TableHead className="font-bold text-[10px] uppercase tracking-widest">Status</TableHead>
                   <TableHead className="font-bold text-[10px] uppercase tracking-widest">Message</TableHead>
-                  <TableHead className="font-bold text-[10px] uppercase tracking-widest">Trace ID</TableHead>
                   <TableHead className="px-8 font-bold text-[10px] uppercase tracking-widest text-right">Latency</TableHead>
                 </TableRow>
               </TableHeader>
@@ -141,11 +139,8 @@ export function SystemLogs() {
                       <TableCell>
                         {renderStatus(log.status)}
                       </TableCell>
-                      <TableCell className="text-[12px] text-muted-foreground font-medium max-w-[300px] truncate">
+                      <TableCell className="text-[12px] text-muted-foreground font-medium max-w-[400px] truncate">
                         {log.message}
-                      </TableCell>
-                      <TableCell className="text-[11px] font-mono text-muted-foreground/60">
-                        {log.traceId}
                       </TableCell>
                       <TableCell className="px-8 text-right font-mono text-[11px] text-muted-foreground">
                         {log.latency}
@@ -153,7 +148,7 @@ export function SystemLogs() {
                     </TableRow>
                     {expandedId === log.id && (
                       <TableRow className="bg-muted/5 border-b-border/30">
-                        <TableCell colSpan={7} className="px-8 py-4">
+                        <TableCell colSpan={6} className="px-8 py-4">
                           <div className="grid grid-cols-1 md:grid-cols-2 gap-6 p-6 bg-[#0f172a] rounded-2xl border-none shadow-xl text-slate-300">
                             <div className="space-y-4">
                               <p className="text-[10px] font-bold text-slate-500 uppercase tracking-widest flex items-center gap-2">
@@ -191,8 +186,8 @@ export function SystemLogs() {
                                   <div className="space-y-1 text-slate-500">
                                     <p>[10:00:01] INFO: Initializing extraction sequence...</p>
                                     <p>[10:00:02] INFO: Context windows loaded (PROJ-{log.projectId})</p>
-                                    <p>[10:00:03] INFO: Successful inference. Returning MediaPart.</p>
-                                    <p>[10:00:04] COMPLETED: Transaction closed {log.traceId}</p>
+                                    <p>[10:00:03] INFO: Successful inference. Returning results.</p>
+                                    <p>[10:00:04] COMPLETED: Transaction closed.</p>
                                   </div>
                                 )}
                               </div>

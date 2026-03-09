@@ -24,7 +24,7 @@ export function NavSidebar() {
   const adminItems: NavItem[] = [
     { id: 'projects', name: 'Projects & Clients', icon: FolderKanban },
     { id: 'tuning', name: 'CCW Fields', icon: Settings2 },
-    { id: 'audit', name: 'Audit Trail', icon: ShieldCheck },
+    { id: 'activity', name: 'Activity Log', icon: ShieldCheck },
     { id: 'system', name: 'System Logs', icon: Terminal },
   ];
 
