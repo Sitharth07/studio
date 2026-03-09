@@ -11,35 +11,52 @@ import {
   TableRow 
 } from '@/components/ui/table';
 import { Badge } from '@/components/ui/badge';
-import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '@/components/ui/card';
-import { ShieldCheck, Search, Download, Filter, Briefcase, ChevronDown, ChevronRight, FileText, History, Cpu } from 'lucide-react';
+import { Card, CardHeader, CardContent } from '@/components/ui/card';
+import { 
+  ShieldCheck, 
+  Search, 
+  Download, 
+  Briefcase, 
+  ChevronDown, 
+  ChevronRight, 
+  FileText, 
+  History, 
+  Cpu,
+  Check,
+  Layers
+} from 'lucide-react';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { 
-  Select, 
-  SelectContent, 
-  SelectItem, 
-  SelectTrigger, 
-  SelectValue 
-} from '@/components/ui/select';
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from '@/components/ui/popover';
+import { ScrollArea } from '@/components/ui/scroll-area';
 import { AUDIT_LOGS } from '@/lib/mock-data';
-import { useApp } from '@/lib/store';
+import { useApp, Project } from '@/lib/store';
 import { cn } from '@/lib/utils';
 
 export function ActivityLog() {
-  const { projects, selectedProject } = useApp();
-  const [activeProjectId, setActiveProjectId] = useState<string>(selectedProject?.id || '1');
+  const { projects, selectedProject, setSelectedProject } = useApp();
+  const [activeProject, setActiveProject] = useState<Project | null>(selectedProject || projects[0]);
   const [search, setSearch] = useState('');
+  const [projectSearch, setProjectSearch] = useState('');
   const [expandedId, setExpandedId] = useState<string | null>(null);
+  const [isProjectPickerOpen, setIsProjectPickerOpen] = useState(false);
 
   const filteredLogs = AUDIT_LOGS.filter(log => {
-    const matchesProject = log.projectId === activeProjectId;
+    const matchesProject = log.projectId === activeProject?.id;
     const matchesSearch = 
       log.user.toLowerCase().includes(search.toLowerCase()) ||
       log.questionAsked.toLowerCase().includes(search.toLowerCase()) ||
       log.aiAnswer.toLowerCase().includes(search.toLowerCase());
     return matchesProject && matchesSearch;
   });
+
+  const filteredProjects = projects.filter(p => 
+    p.name.toLowerCase().includes(projectSearch.toLowerCase())
+  );
 
   const renderConfidence = (confidence: string) => {
     switch (confidence) {
@@ -70,23 +87,63 @@ export function ActivityLog() {
             <p className="text-sm text-muted-foreground font-medium">Full traceability for AI extractions and administrative overrides.</p>
           </div>
           <div className="flex items-center gap-3">
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-3">
               <span className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest">Project:</span>
-              <Select value={activeProjectId} onValueChange={setActiveProjectId}>
-                <SelectTrigger className="h-10 rounded-xl min-w-[220px] bg-white border shadow-sm text-xs font-bold">
-                  <div className="flex items-center gap-2">
-                    <Briefcase className="w-3.5 h-3.5 text-primary" />
-                    <SelectValue placeholder="Select Project" />
+              
+              <Popover open={isProjectPickerOpen} onOpenChange={setIsProjectPickerOpen}>
+                <PopoverTrigger asChild>
+                  <Button variant="outline" className="h-10 rounded-xl min-w-[240px] bg-white border shadow-sm text-xs font-bold justify-between px-4 hover:bg-white active:scale-[0.98] transition-all">
+                    <div className="flex items-center gap-2.5">
+                      <Briefcase className="w-3.5 h-3.5 text-primary" />
+                      <span className="truncate">{activeProject?.name || "Select Project"}</span>
+                    </div>
+                    <ChevronDown className={cn("w-3.5 h-3.5 text-muted-foreground transition-transform", isProjectPickerOpen && "rotate-180")} />
+                  </Button>
+                </PopoverTrigger>
+                <PopoverContent className="w-[320px] p-0 border-none shadow-2xl rounded-2xl overflow-hidden" align="end">
+                  <div className="p-3 border-b bg-slate-50/50">
+                    <div className="relative">
+                      <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
+                      <Input 
+                        placeholder="Search projects..." 
+                        value={projectSearch}
+                        onChange={(e) => setProjectSearch(e.target.value)}
+                        className="pl-9 h-10 bg-white border-slate-200 text-[13px] rounded-xl focus:ring-primary/20"
+                      />
+                    </div>
                   </div>
-                </SelectTrigger>
-                <SelectContent className="rounded-xl">
-                  {projects.map((p) => (
-                    <SelectItem key={p.id} value={p.id} className="text-xs font-bold">
-                      {p.name}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
+                  <ScrollArea className="h-[280px] p-2">
+                    <div className="space-y-1">
+                      {filteredProjects.map((project) => (
+                        <div
+                          key={project.id}
+                          onClick={() => {
+                            setActiveProject(project);
+                            setIsProjectPickerOpen(false);
+                          }}
+                          className={cn(
+                            "w-full flex items-center justify-between px-3 py-2.5 rounded-lg text-left transition-all cursor-pointer group",
+                            activeProject?.id === project.id 
+                              ? "bg-primary/10 text-primary font-bold" 
+                              : "hover:bg-slate-50 text-slate-600"
+                          )}
+                        >
+                          <div className="flex items-center gap-3 truncate">
+                            <div className={cn(
+                              "w-8 h-8 rounded-lg flex items-center justify-center shrink-0 border",
+                              activeProject?.id === project.id ? "bg-white border-primary/20" : "bg-white border-slate-100"
+                            )}>
+                              <Layers className={cn("w-4 h-4", activeProject?.id === project.id ? "text-primary" : "text-slate-400")} />
+                            </div>
+                            <span className="text-[13px] truncate">{project.name}</span>
+                          </div>
+                          {activeProject?.id === project.id && <Check className="w-4 h-4 shrink-0" />}
+                        </div>
+                      ))}
+                    </div>
+                  </ScrollArea>
+                </PopoverContent>
+              </Popover>
             </div>
             <Button variant="outline" className="rounded-xl font-bold border-primary text-primary bg-transparent h-10 px-6 shadow-none gap-2 transition-all hover:bg-primary/5 border text-xs">
               <Download className="w-3.5 h-3.5" />
@@ -108,11 +165,6 @@ export function ActivityLog() {
                 />
               </div>
               <div className="flex items-center gap-3">
-                <Button variant="ghost" size="sm" className="font-bold text-[10px] gap-2 rounded-xl uppercase tracking-widest">
-                  <Filter className="w-3 h-3" />
-                  Filter
-                </Button>
-                <div className="h-6 w-px bg-border" />
                 <p className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest">
                   {filteredLogs.length} Events Logged
                 </p>

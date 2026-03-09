@@ -1,3 +1,4 @@
+
 "use client";
 
 import React, { useState } from 'react';
@@ -10,7 +11,7 @@ import {
   TableRow 
 } from '@/components/ui/table';
 import { Badge } from '@/components/ui/badge';
-import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '@/components/ui/card';
+import { Card, CardHeader, CardContent } from '@/components/ui/card';
 import { Terminal, Search, Loader2, AlertCircle, CheckCircle2, Clock, Hash } from 'lucide-react';
 import { Input } from '@/components/ui/input';
 import { SYSTEM_LOGS } from '@/lib/mock-data';
@@ -87,7 +88,7 @@ export function SystemLogs() {
               </div>
               <div>
                 <p className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest">
-                  Showing 500 Entries
+                  Showing {filteredLogs.length} Entries
                 </p>
               </div>
             </div>
