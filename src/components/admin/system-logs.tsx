@@ -1,4 +1,3 @@
-
 "use client";
 
 import React, { useState } from 'react';
@@ -12,9 +11,8 @@ import {
 } from '@/components/ui/table';
 import { Badge } from '@/components/ui/badge';
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '@/components/ui/card';
-import { Terminal, Search, Loader2, AlertCircle, CheckCircle2, Filter, History, Clock, Hash } from 'lucide-react';
+import { Terminal, Search, Loader2, AlertCircle, CheckCircle2, Clock, Hash } from 'lucide-react';
 import { Input } from '@/components/ui/input';
-import { Button } from '@/components/ui/button';
 import { SYSTEM_LOGS } from '@/lib/mock-data';
 import { cn } from '@/lib/utils';
 
@@ -68,11 +66,6 @@ export function SystemLogs() {
             <p className="text-sm text-muted-foreground font-medium">Real-time technical activity across ingestion, indexing, and AI services.</p>
           </div>
           <div className="flex items-center gap-3">
-            <Button variant="outline" className="rounded-xl font-bold border-muted-foreground/20 text-[#1a2b3c] bg-white h-10 px-6 shadow-sm gap-2 transition-all hover:bg-muted/10 border text-xs">
-              <History className="w-3.5 h-3.5" />
-              Clear Buffer
-            </Button>
-            <div className="h-6 w-px bg-border" />
             <div className="flex items-center gap-2">
               <div className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
               <span className="text-[10px] font-bold text-emerald-600 uppercase tracking-widest">Live Feed Active</span>
@@ -92,12 +85,7 @@ export function SystemLogs() {
                   className="pl-10 bg-muted/30 border-none rounded-xl h-10 text-xs focus:ring-primary/20" 
                 />
               </div>
-              <div className="flex items-center gap-3">
-                <Button variant="ghost" size="sm" className="font-bold text-[10px] gap-2 rounded-xl uppercase tracking-widest">
-                  <Filter className="w-3 h-3" />
-                  Filter Level
-                </Button>
-                <div className="h-6 w-px bg-border" />
+              <div>
                 <p className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest">
                   Showing 500 Entries
                 </p>
