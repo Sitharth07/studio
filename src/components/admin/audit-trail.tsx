@@ -12,7 +12,7 @@ import {
 } from '@/components/ui/table';
 import { Badge } from '@/components/ui/badge';
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '@/components/ui/card';
-import { ShieldCheck, Search, Download, Filter, Briefcase } from 'lucide-react';
+import { ShieldCheck, Search, Download, Filter, Briefcase, ChevronDown, ChevronRight, FileText, History, Cpu } from 'lucide-react';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { 
@@ -22,16 +22,18 @@ import {
   SelectTrigger, 
   SelectValue 
 } from '@/components/ui/select';
-import { AUDIT_LOGS } from '@/lib/mock-data';
+import { AUDIT_LOGS, AuditLog } from '@/lib/mock-data';
 import { useApp } from '@/lib/store';
+import { cn } from '@/lib/utils';
 
 export function AuditTrail() {
-  const { projects } = useApp();
-  const [selectedProjectId, setSelectedProjectId] = useState<string>('1');
+  const { projects, selectedProject } = useApp();
+  const [activeProjectId, setActiveProjectId] = useState<string>(selectedProject?.id || '1');
   const [search, setSearch] = useState('');
+  const [expandedId, setExpandedId] = useState<string | null>(null);
 
   const filteredLogs = AUDIT_LOGS.filter(log => {
-    const matchesProject = log.projectId === selectedProjectId;
+    const matchesProject = log.projectId === activeProjectId;
     const matchesSearch = 
       log.user.toLowerCase().includes(search.toLowerCase()) ||
       log.questionAsked.toLowerCase().includes(search.toLowerCase()) ||
@@ -52,38 +54,42 @@ export function AuditTrail() {
     }
   };
 
+  const toggleExpand = (id: string) => {
+    setExpandedId(expandedId === id ? null : id);
+  };
+
   return (
-    <div className="p-10 bg-[#f4f7f9] min-h-[calc(100vh-64px)] w-full space-y-8 animate-in fade-in duration-300">
+    <div className="p-10 bg-[#f4f7f9] min-h-[calc(100vh-64px)] w-full space-y-8 animate-in fade-in duration-300 font-body">
       <div className="max-w-7xl mx-auto space-y-8">
         <div className="flex items-center justify-between">
           <div className="space-y-1">
-            <h1 className="text-3xl font-bold text-[#1a2b3c] flex items-center gap-3">
-              <ShieldCheck className="w-8 h-8 text-primary" />
+            <h1 className="text-2xl font-bold text-[#1a2b3c] flex items-center gap-3">
+              <ShieldCheck className="w-7 h-7 text-primary" />
               Audit Trail
             </h1>
-            <p className="text-muted-foreground font-medium">Full traceability for compliance extractions and admin overrides.</p>
+            <p className="text-sm text-muted-foreground font-medium">Full traceability for AI extractions and administrative overrides.</p>
           </div>
-          <div className="flex items-center gap-4">
+          <div className="flex items-center gap-3">
             <div className="flex items-center gap-2">
-              <span className="text-[11px] font-bold text-muted-foreground uppercase tracking-widest">Project:</span>
-              <Select value={selectedProjectId} onValueChange={setSelectedProjectId}>
-                <SelectTrigger className="h-11 rounded-xl min-w-[220px] bg-white border-none shadow-sm focus:ring-primary/20">
+              <span className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest">Project:</span>
+              <Select value={activeProjectId} onValueChange={setActiveProjectId}>
+                <SelectTrigger className="h-10 rounded-xl min-w-[220px] bg-white border shadow-sm text-xs font-bold">
                   <div className="flex items-center gap-2">
-                    <Briefcase className="w-4 h-4 text-primary" />
+                    <Briefcase className="w-3.5 h-3.5 text-primary" />
                     <SelectValue placeholder="Select Project" />
                   </div>
                 </SelectTrigger>
                 <SelectContent className="rounded-xl">
                   {projects.map((p) => (
-                    <SelectItem key={p.id} value={p.id} className="text-sm font-medium">
+                    <SelectItem key={p.id} value={p.id} className="text-xs font-bold">
                       {p.name}
                     </SelectItem>
                   ))}
                 </SelectContent>
               </Select>
             </div>
-            <Button className="rounded-full font-bold border-primary text-primary bg-transparent h-11 px-6 shadow-none gap-2 transition-all hover:bg-primary/10 active:bg-primary/15 border">
-              <Download className="w-4 h-4" />
+            <Button variant="outline" className="rounded-xl font-bold border-primary text-primary bg-transparent h-10 px-6 shadow-none gap-2 transition-all hover:bg-primary/5 border text-xs">
+              <Download className="w-3.5 h-3.5" />
               Export Trail
             </Button>
           </div>
@@ -93,21 +99,21 @@ export function AuditTrail() {
           <CardHeader className="border-b px-8 py-6">
             <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
               <div className="relative flex-1 max-w-md">
-                <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+                <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-muted-foreground" />
                 <Input 
-                  placeholder="Search logs..." 
+                  placeholder="Search logs by user, field, or answer..." 
                   value={search}
                   onChange={(e) => setSearch(e.target.value)}
-                  className="pl-11 bg-muted/30 border-none rounded-xl h-11 focus:ring-primary/20" 
+                  className="pl-10 bg-muted/30 border-none rounded-xl h-10 text-xs focus:ring-primary/20" 
                 />
               </div>
               <div className="flex items-center gap-3">
-                <Button variant="ghost" size="sm" className="font-bold text-xs gap-2 rounded-xl">
-                  <Filter className="w-3.5 h-3.5" />
+                <Button variant="ghost" size="sm" className="font-bold text-[10px] gap-2 rounded-xl uppercase tracking-widest">
+                  <Filter className="w-3 h-3" />
                   Filter
                 </Button>
                 <div className="h-6 w-px bg-border" />
-                <p className="text-xs font-bold text-muted-foreground uppercase tracking-widest">
+                <p className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest">
                   {filteredLogs.length} Events Logged
                 </p>
               </div>
@@ -115,64 +121,138 @@ export function AuditTrail() {
           </CardHeader>
           <CardContent className="p-0">
             <Table>
-              <TableHeader className="bg-muted/10">
+              <TableHeader className="bg-muted/5">
                 <TableRow className="hover:bg-transparent">
-                  <TableHead className="px-8 font-bold text-[10px] uppercase tracking-widest py-6">Timestamp</TableHead>
+                  <TableHead className="w-[40px] px-8"></TableHead>
+                  <TableHead className="font-bold text-[10px] uppercase tracking-widest py-5">Timestamp</TableHead>
                   <TableHead className="font-bold text-[10px] uppercase tracking-widest">User</TableHead>
-                  <TableHead className="font-bold text-[10px] uppercase tracking-widest">Action</TableHead>
+                  <TableHead className="font-bold text-[10px] uppercase tracking-widest">Action Type</TableHead>
                   <TableHead className="font-bold text-[10px] uppercase tracking-widest">Field or Question</TableHead>
-                  <TableHead className="font-bold text-[10px] uppercase tracking-widest">AI Result</TableHead>
-                  <TableHead className="font-bold text-[10px] uppercase tracking-widest">Confidence Score</TableHead>
-                  <TableHead className="font-bold text-[10px] uppercase tracking-widest text-primary">Human Edit</TableHead>
-                  <TableHead className="px-8 font-bold text-[10px] uppercase tracking-widest text-right">Source Document</TableHead>
+                  <TableHead className="font-bold text-[10px] uppercase tracking-widest">Result</TableHead>
+                  <TableHead className="font-bold text-[10px] uppercase tracking-widest text-primary">Admin Edit</TableHead>
+                  <TableHead className="font-bold text-[10px] uppercase tracking-widest">Confidence</TableHead>
+                  <TableHead className="px-8 font-bold text-[10px] uppercase tracking-widest text-right">Source</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
                 {filteredLogs.length === 0 ? (
                   <TableRow>
-                    <TableCell colSpan={8} className="py-20 text-center text-muted-foreground font-medium">
+                    <TableCell colSpan={9} className="py-20 text-center text-muted-foreground text-sm font-medium">
                       No audit events found for the selected criteria.
                     </TableCell>
                   </TableRow>
                 ) : (
                   filteredLogs.map((log) => (
-                    <TableRow key={log.id} className="hover:bg-muted/5 transition-colors border-b-border/30">
-                      <TableCell className="px-8 py-5 text-[11px] font-medium text-muted-foreground whitespace-nowrap">
-                        {log.timestamp}
-                      </TableCell>
-                      <TableCell className="font-bold text-[13px] text-[#1a2b3c] whitespace-nowrap">
-                        {log.user}
-                      </TableCell>
-                      <TableCell>
-                        <Badge variant="secondary" className="text-[9px] font-bold uppercase tracking-widest bg-muted/50 border-none px-2">
-                          {log.actionType}
-                        </Badge>
-                      </TableCell>
-                      <TableCell className="text-[12px] font-semibold text-[#1a2b3c]">
-                        {log.questionAsked}
-                      </TableCell>
-                      <TableCell className="text-[12px] text-muted-foreground italic font-serif">
-                        "{log.aiAnswer}"
-                      </TableCell>
-                      <TableCell>
-                        {renderConfidence(log.confidence)}
-                      </TableCell>
-                      <TableCell>
-                        {log.humanEdit ? (
-                          <div className="flex items-center gap-2">
-                            <span className="text-[10px] font-bold text-red-400/40 line-through">{log.aiAnswer}</span>
-                            <span className="text-[12px] font-bold text-primary">{log.humanEdit}</span>
-                          </div>
-                        ) : (
-                          <span className="text-[11px] text-muted-foreground/30">—</span>
+                    <React.Fragment key={log.id}>
+                      <TableRow 
+                        className={cn(
+                          "hover:bg-muted/5 cursor-pointer transition-colors border-b-border/30",
+                          expandedId === log.id && "bg-muted/5"
                         )}
-                      </TableCell>
-                      <TableCell className="px-8 text-right">
-                        <Badge className="bg-primary/5 text-primary hover:bg-primary/5 border-none text-[9px] font-bold italic">
-                          {log.sourceCited}
-                        </Badge>
-                      </TableCell>
-                    </TableRow>
+                        onClick={() => toggleExpand(log.id)}
+                      >
+                        <TableCell className="px-8">
+                          {expandedId === log.id ? <ChevronDown className="w-3.5 h-3.5 text-muted-foreground" /> : <ChevronRight className="w-3.5 h-3.5 text-muted-foreground" />}
+                        </TableCell>
+                        <TableCell className="py-4 text-[11px] font-medium text-muted-foreground whitespace-nowrap">
+                          {log.timestamp}
+                        </TableCell>
+                        <TableCell className="font-bold text-[13px] text-[#1a2b3c] whitespace-nowrap">
+                          {log.user}
+                        </TableCell>
+                        <TableCell>
+                          <Badge variant="secondary" className={cn(
+                            "text-[9px] font-bold uppercase tracking-widest border-none px-2 py-0.5",
+                            log.actionType === 'Admin Override' ? "bg-primary/10 text-primary" : "bg-muted text-muted-foreground"
+                          )}>
+                            {log.actionType}
+                          </Badge>
+                        </TableCell>
+                        <TableCell className="text-[12px] font-semibold text-[#1a2b3c]">
+                          {log.questionAsked}
+                        </TableCell>
+                        <TableCell className="text-[12px] text-muted-foreground italic">
+                          "{log.aiAnswer}"
+                        </TableCell>
+                        <TableCell>
+                          {log.humanEdit ? (
+                            <span className="text-[12px] font-bold text-primary">{log.humanEdit}</span>
+                          ) : (
+                            <span className="text-[11px] text-muted-foreground/30">—</span>
+                          )}
+                        </TableCell>
+                        <TableCell>
+                          {renderConfidence(log.confidence)}
+                        </TableCell>
+                        <TableCell className="px-8 text-right">
+                          <Badge className="bg-primary/5 text-primary hover:bg-primary/5 border-none text-[9px] font-bold italic">
+                            {log.sourceCited}
+                          </Badge>
+                        </TableCell>
+                      </TableRow>
+                      {expandedId === log.id && (
+                        <TableRow className="bg-muted/5 border-b-border/30">
+                          <TableCell colSpan={9} className="px-8 py-6">
+                            <div className="grid grid-cols-1 md:grid-cols-3 gap-8 p-6 bg-white rounded-2xl border shadow-sm">
+                              <div className="space-y-4">
+                                <p className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest flex items-center gap-2">
+                                  <History className="w-3.5 h-3.5" />
+                                  Change History
+                                </p>
+                                <div className="space-y-3">
+                                  <div className="space-y-1">
+                                    <p className="text-[9px] font-bold text-muted-foreground uppercase">Original AI Result</p>
+                                    <p className="text-sm font-medium text-muted-foreground italic">"{log.aiAnswer}"</p>
+                                  </div>
+                                  {log.humanEdit && (
+                                    <div className="space-y-1">
+                                      <p className="text-[9px] font-bold text-primary uppercase">Modified Value</p>
+                                      <p className="text-sm font-bold text-[#1a2b3c]">{log.humanEdit}</p>
+                                    </div>
+                                  )}
+                                </div>
+                              </div>
+                              <div className="space-y-4">
+                                <p className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest flex items-center gap-2">
+                                  <Cpu className="w-3.5 h-3.5" />
+                                  Model Insights
+                                </p>
+                                <div className="space-y-3">
+                                  <div className="space-y-1">
+                                    <p className="text-[9px] font-bold text-muted-foreground uppercase">Model Version</p>
+                                    <p className="text-sm font-bold text-[#1a2b3c]">{log.modelVersion}</p>
+                                  </div>
+                                  <div className="space-y-1">
+                                    <p className="text-[9px] font-bold text-muted-foreground uppercase">Confidence Explanation</p>
+                                    <p className="text-[12px] text-muted-foreground leading-relaxed">
+                                      The model identified this field with {log.confidence} confidence based on textual proximity to definitions in the primary trust deed.
+                                    </p>
+                                  </div>
+                                </div>
+                              </div>
+                              <div className="space-y-4">
+                                <p className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest flex items-center gap-2">
+                                  <FileText className="w-3.5 h-3.5" />
+                                  Source Context
+                                </p>
+                                <div className="space-y-3">
+                                  <div className="space-y-1">
+                                    <p className="text-[9px] font-bold text-muted-foreground uppercase">Reference</p>
+                                    <p className="text-sm font-bold text-primary italic underline decoration-primary/30 cursor-pointer">{log.sourceCited}</p>
+                                  </div>
+                                  {log.notes && (
+                                    <div className="space-y-1">
+                                      <p className="text-[9px] font-bold text-muted-foreground uppercase">Administrator Notes</p>
+                                      <p className="text-[12px] text-muted-foreground italic">"{log.notes}"</p>
+                                    </div>
+                                  )}
+                                </div>
+                              </div>
+                            </div>
+                          </TableCell>
+                        </TableRow>
+                      )}
+                    </React.Fragment>
                   ))
                 )}
               </TableBody>
