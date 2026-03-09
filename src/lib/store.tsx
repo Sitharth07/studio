@@ -26,6 +26,7 @@ export interface Project {
   name: string;
   lastBuild: string;
   totalTokens: string;
+  isPinned?: boolean;
 }
 
 export interface Document {
@@ -70,6 +71,7 @@ interface AppState {
   setClients: React.Dispatch<React.SetStateAction<Client[]>>;
   projects: Project[];
   setProjects: React.Dispatch<React.SetStateAction<Project[]>>;
+  toggleProjectPin: (id: string) => void;
   documents: Document[];
   setDocuments: React.Dispatch<React.SetStateAction<Document[]>>;
   isPaneCOpen: boolean;
@@ -104,12 +106,27 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
   ]);
 
   const [projects, setProjects] = useState<Project[]>([
-    { id: '1', clientIds: ['c2'], name: 'Global Pension Plan', lastBuild: '2h ago', totalTokens: '142k' },
+    { id: '1', clientIds: ['c2'], name: 'Global Pension Plan', lastBuild: '2h ago', totalTokens: '142k', isPinned: true },
     { id: '2', clientIds: ['c1'], name: 'Local Retirement Trust', lastBuild: '1d ago', totalTokens: '88k' },
     { id: '3', clientIds: ['c1'], name: 'Master Trust 2024', lastBuild: 'Never', totalTokens: '0' },
   ]);
 
   const [selectedProject, setSelectedProject] = useState<Project | null>(projects[0]);
+
+  const toggleProjectPin = (id: string) => {
+    setProjects(prev => {
+      const pinnedCount = prev.filter(p => p.isPinned).length;
+      return prev.map(p => {
+        if (p.id === id) {
+          const newPinnedState = !p.isPinned;
+          // Limit to 5 pinned projects
+          if (newPinnedState && pinnedCount >= 5) return p;
+          return { ...p, isPinned: newPinnedState };
+        }
+        return p;
+      });
+    });
+  };
 
   const [documents, setDocuments] = useState<Document[]>([
     { id: 'd1', projectId: '1', name: 'Trust Deed 2023.pdf', tag: 'Trust Deed', status: 'Ready', pages: 142, uploadTime: '2024-05-20 10:00' },
@@ -161,6 +178,7 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
       selectedProject, setSelectedProject, 
       clients, setClients,
       projects, setProjects,
+      toggleProjectPin,
       documents, setDocuments,
       isPaneCOpen, setIsPaneCOpen,
       openTabs, addTab, removeTab,
