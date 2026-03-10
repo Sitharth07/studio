@@ -4,24 +4,32 @@ This is a Next.js-based enterprise prototype for pension scheme compliance analy
 
 ## Getting Started
 
-To run this project locally after downloading:
+Follow these steps to get the project running on your local machine:
 
-1.  **Extract the Files**: Unzip the project folder to your local machine.
-2.  **Install Dependencies**:
-    ```bash
-    npm install
-    ```
-3.  **Environment Setup**:
-    Create a `.env` file in the root directory and add your Gemini API Key:
-    ```env
-    GOOGLE_GENAI_API_KEY=your_api_key_here
-    ```
-4.  **Launch Development Server**:
-    ```bash
-    npm run dev
-    ```
-5.  **Access the Application**:
-    Open [http://localhost:9002](http://localhost:9002) (or the port specified in your terminal) to view the app.
+### 1. Extract the Files
+After downloading the ZIP from Firebase Studio:
+*   **Windows**: Right-click the ZIP and select **"Extract All..."**.
+*   **macOS**: Double-click the ZIP file.
+*   **Linux**: Run `unzip <filename>.zip`.
+
+### 2. Install Dependencies
+Navigate into the extracted folder in your terminal and run:
+```bash
+npm install
+```
+
+### 3. Environment Setup
+Create a file named `.env` in the root directory and add your Google Gemini API Key:
+```env
+GOOGLE_GENAI_API_KEY=your_api_key_here
+```
+
+### 4. Launch Development Server
+Start the local server:
+```bash
+npm run dev
+```
+Open [http://localhost:9002](http://localhost:9002) in your browser.
 
 ## Key Features
 - **Intelligent Workspace**: Hierarchical CCW field selection with AI-powered extraction.
@@ -32,8 +40,8 @@ To run this project locally after downloading:
 - **Admin Console**: Full management of Clients, Projects, and Ingestion pipelines.
 
 ## Credentials for Prototype
-- **Admin Access**: Use `admin` / `admin`
-- **User Access**: Use `user` / `user`
+*   **Admin Access**: Use `admin` / `admin`
+*   **User Access**: Use `user` / `user`
 
 ## Tech Stack
 - **Framework**: Next.js 15 (App Router)
