@@ -9,7 +9,6 @@ import { ProjectManagement } from '@/components/admin/project-management';
 import { PromptTuning } from '@/components/admin-mode/prompt-tuning';
 import { ActivityLog } from '@/components/admin/audit-trail';
 import { SystemLogs } from '@/components/admin/system-logs';
-import { LoginScreen } from '@/components/auth/login-screen';
 import { useApp } from '@/lib/store';
 import { cn } from '@/lib/utils';
 
@@ -31,11 +30,7 @@ export function AdminViewSwitcher() {
 }
 
 export default function Home() {
-  const { isAuthenticated, isAdminConsoleOpen } = useApp();
-
-  if (!isAuthenticated) {
-    return <LoginScreen />;
-  }
+  const { isAdminConsoleOpen } = useApp();
 
   return (
     <div className="h-screen w-full flex overflow-hidden bg-[#f4f7f9]">

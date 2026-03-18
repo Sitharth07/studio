@@ -90,8 +90,10 @@ interface AppState {
 const AppContext = createContext<AppState | undefined>(undefined);
 
 export const AppProvider = ({ children }: { children: ReactNode }) => {
-  const [isAuthenticated, setIsAuthenticated] = useState(false);
-  const [userRole, setUserRole] = useState<UserRole>(null);
+  // Automatically authenticate as admin
+  const [isAuthenticated, setIsAuthenticated] = useState(true);
+  const [userRole, setUserRole] = useState<UserRole>('admin');
+  
   const [activeView, setActiveView] = useState('compliance' as AppView);
   const [isAdminConsoleOpen, setIsAdminConsoleOpen] = useState(false);
   const [isPaneCOpen, setIsPaneCOpen] = useState(false);
