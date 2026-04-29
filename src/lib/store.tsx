@@ -103,14 +103,13 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
   const [analysisResults, setAnalysisResults] = useState<AnalysisResult[]>([]);
   
   const [clients, setClients] = useState<Client[]>([
-    { id: 'c1', name: 'Aptia Corporate', description: 'Internal testing and benchmarking', projectCount: 2 },
-    { id: 'c2', name: 'Scheme A Holdings', description: 'Legacy DB schemes', projectCount: 1 },
+    { id: 'c1', name: 'Meggit Corporate', description: 'Internal testing and benchmarking', projectCount: 1 },
+    { id: 'c2', name: 'Kingfisher Holdings', description: 'Legacy DB schemes', projectCount: 1 },
   ]);
 
   const [projects, setProjects] = useState<Project[]>([
-    { id: '1', clientIds: ['c2'], name: 'Global Pension Plan', lastBuild: '2h ago', totalTokens: '142k', isPinned: true },
-    { id: '2', clientIds: ['c1'], name: 'Local Retirement Trust', lastBuild: '1d ago', totalTokens: '88k' },
-    { id: '3', clientIds: ['c1'], name: 'Master Trust 2024', lastBuild: 'Never', totalTokens: '0' },
+    { id: '1', clientIds: ['c1'], name: 'Meggit', lastBuild: '2h ago', totalTokens: '142k', isPinned: true },
+    { id: '2', clientIds: ['c2'], name: 'Kingfisher', lastBuild: '1d ago', totalTokens: '88k' },
   ]);
 
   const [selectedProject, setSelectedProject] = useState<Project | null>(projects[0]);
@@ -131,9 +130,8 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
   };
 
   const [documents, setDocuments] = useState<Document[]>([
-    { id: 'd1', projectId: '1', name: 'Trust Deed 2023.pdf', tag: 'Trust Deed', status: 'Ready', pages: 142, uploadTime: '2024-05-20 10:00' },
-    { id: 'd2', projectId: '1', name: 'Early Retirement Factors.pdf', tag: 'Factor Manual', status: 'Ready', pages: 24, uploadTime: '2024-05-20 11:30' },
-    { id: 'd3', projectId: '2', name: 'BBS Rules.pdf', tag: 'BBS', status: 'Uploaded', pages: 12, uploadTime: '2024-05-21 09:00' },
+    { id: 'd1', projectId: '1', name: 'Meggit Trust Deed 2023.pdf', tag: 'Trust Deed', status: 'Ready', pages: 142, uploadTime: '2024-05-20 10:00' },
+    { id: 'd2', projectId: '2', name: 'Kingfisher Rules.pdf', tag: 'BBS', status: 'Ready', pages: 24, uploadTime: '2024-05-20 11:30' },
   ]);
 
   const addTab = (citation: Omit<Citation, 'id'>) => {
