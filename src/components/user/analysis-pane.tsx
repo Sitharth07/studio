@@ -8,7 +8,7 @@ import { Input } from '@/components/ui/input';
 import { 
   ShieldCheck, 
   ArrowRight,
-  FileText,
+  Eye,
   Table as TableIcon
 } from 'lucide-react';
 import { useApp, AnalysisResult } from '@/lib/store';
@@ -20,7 +20,12 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { Badge } from '@/components/ui/badge';
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger,
+} from "@/components/ui/tooltip";
 
 export function AnalysisPane() {
   const { addTab, hasResults, analysisResults, setHasResults, setAnalysisResults } = useApp();
@@ -94,8 +99,8 @@ export function AnalysisPane() {
                       <TableHead className="h-12 text-[10px] font-black uppercase tracking-widest text-slate-500 text-center border-l">
                         Executive Section
                       </TableHead>
-                      <TableHead className="w-[150px] h-12 text-[10px] font-black uppercase tracking-widest text-slate-500 text-right px-6 border-l">
-                        Evidence
+                      <TableHead className="w-[100px] h-12 text-[10px] font-black uppercase tracking-widest text-slate-500 text-right px-6 border-l">
+                        View
                       </TableHead>
                     </TableRow>
                   </TableHeader>
@@ -129,16 +134,23 @@ export function AnalysisPane() {
                         )}
 
                         <TableCell className="px-6 py-5 text-right border-l">
-                          <div className="flex flex-col items-end gap-1.5">
+                          <div className="flex justify-end items-center gap-1.5">
                             {result.sources.slice(0, 1).map((source, idx) => (
-                              <button 
-                                key={idx}
-                                onClick={() => handleSourceClick(source.name, source.page, source.text)}
-                                className="inline-flex items-center gap-1.5 px-2 py-1 rounded-md bg-primary/5 text-primary text-[9px] font-black hover:bg-primary/10 transition-all border border-primary/10 whitespace-nowrap"
-                              >
-                                <FileText className="w-2.5 h-2.5" />
-                                {source.name} (P.{source.page})
-                              </button>
+                              <TooltipProvider key={idx} delayDuration={300}>
+                                <Tooltip>
+                                  <TooltipTrigger asChild>
+                                    <button 
+                                      onClick={() => handleSourceClick(source.name, source.page, source.text)}
+                                      className="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-primary/5 text-primary hover:bg-primary hover:text-white transition-all border border-primary/10"
+                                    >
+                                      <Eye className="w-4 h-4" />
+                                    </button>
+                                  </TooltipTrigger>
+                                  <TooltipContent side="left">
+                                    <p className="text-[10px] font-bold">{source.name} (P.{source.page})</p>
+                                  </TooltipContent>
+                                </Tooltip>
+                              </TooltipProvider>
                             ))}
                           </div>
                         </TableCell>
