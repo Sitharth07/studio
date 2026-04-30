@@ -62,10 +62,10 @@ export function QuestionPane() {
       const q = COMPLIANCE_QUESTIONS.find(item => item.id === id);
       if (!q) return null;
 
-      // Consistent Phase 1 logic: Always provide sectional answers for a robust matrix demo
+      // Realistic Phase 1 logic for mixed text/numeric data
       let answer1990 = "65";
       let answerDunlop = "65";
-      let answerExec = "65";
+      let answerExec = "60";
 
       if (q.question.includes('Date')) {
         answer1990 = "31/03/2012";
@@ -79,6 +79,10 @@ export function QuestionPane() {
         answer1990 = q.predefinedOptions[0];
         answerDunlop = q.predefinedOptions[0];
         answerExec = q.predefinedOptions[0];
+      } else if (q.question.includes('Assumption')) {
+        answer1990 = "LPI 5%";
+        answerDunlop = "RPI";
+        answerExec = "Fixed 3%";
       } else if (q.question.includes('Minimum')) {
         answer1990 = "55";
         answerDunlop = "55";
@@ -95,7 +99,7 @@ export function QuestionPane() {
           { sectionName: "Dunlop Section", value: answerDunlop },
           { sectionName: "Executive Section", value: answerExec }
         ],
-        explanation: "", // Removed for Phase 1 UI simplification
+        explanation: "",
         confidence: 100,
         sources: [
           { name: 'Trust Deed 2023', page: 12, text: "Extracted sectional rule for " + q.question }
@@ -109,11 +113,9 @@ export function QuestionPane() {
 
   return (
     <div className="w-[340px] border-r bg-white h-full flex flex-col shadow-none z-10 shrink-0 overflow-hidden font-body">
-      {/* Selection Modules Accordion */}
       <div className="flex-1 overflow-y-auto custom-scrollbar">
         <Accordion type="single" collapsible defaultValue="ccw-fields" className="w-full">
           
-          {/* CCW FIELDS MODULE */}
           <AccordionItem value="ccw-fields" className="border-b border-slate-100">
             <AccordionTrigger className="px-5 py-3.5 hover:no-underline hover:bg-slate-50 transition-colors group">
               <div className="flex items-center gap-2.5">
@@ -122,7 +124,6 @@ export function QuestionPane() {
               </div>
             </AccordionTrigger>
             <AccordionContent className="pb-0">
-              {/* Nested CCW Search and Selection */}
               <div className="px-5 pt-2 pb-3 space-y-3">
                 <div className="relative">
                   <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-slate-400" />
@@ -144,7 +145,6 @@ export function QuestionPane() {
                 </div>
               </div>
 
-              {/* Sub-sections Accordion */}
               <Accordion type="multiple" className="space-y-0">
                 {categories.map((cat) => {
                   const catQuestions = COMPLIANCE_QUESTIONS.filter(q => 
@@ -196,7 +196,6 @@ export function QuestionPane() {
             </AccordionContent>
           </AccordionItem>
 
-          {/* FACTOR TAB POPULATION MODULE */}
           <AccordionItem value="factor-tab" className="border-b border-slate-100">
             <AccordionTrigger className="px-5 py-3.5 hover:no-underline hover:bg-slate-50 transition-colors group">
               <div className="flex items-center gap-2.5">
@@ -209,7 +208,6 @@ export function QuestionPane() {
             </AccordionContent>
           </AccordionItem>
 
-          {/* TRANCHES MODULE */}
           <AccordionItem value="tranches" className="border-b border-slate-100">
             <AccordionTrigger className="px-5 py-3.5 hover:no-underline hover:bg-slate-50 transition-colors group">
               <div className="flex items-center gap-2.5">
@@ -225,7 +223,6 @@ export function QuestionPane() {
         </Accordion>
       </div>
 
-      {/* Action Footer */}
       <div className="p-5 bg-white border-t shrink-0">
         <Button 
           className="w-full bg-primary hover:bg-primary/90 text-white shadow-lg h-12 text-[14px] font-bold rounded-xl transition-all flex items-center justify-center gap-2 group active:scale-[0.98]"

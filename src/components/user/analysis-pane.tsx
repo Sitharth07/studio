@@ -8,8 +8,7 @@ import { Input } from '@/components/ui/input';
 import { 
   ShieldCheck, 
   ArrowRight,
-  Eye,
-  Table as TableIcon
+  Eye
 } from 'lucide-react';
 import { useApp, AnalysisResult } from '@/lib/store';
 import {
@@ -43,9 +42,9 @@ export function AnalysisPane() {
         title: customQuery.toUpperCase(),
         shortAnswer: "N/A",
         sectionalAnswers: [
-          { sectionName: "1990 Section", value: "Pending" },
-          { sectionName: "Dunlop Section", value: "Pending" },
-          { sectionName: "Executive Section", value: "Pending" }
+          { sectionName: "1990 Section", value: "Review Required" },
+          { sectionName: "Dunlop Section", value: "Review Required" },
+          { sectionName: "Executive Section", value: "N/A" }
         ],
         explanation: "Custom query processing...",
         confidence: 100,
@@ -62,7 +61,7 @@ export function AnalysisPane() {
   return (
     <div className="flex-1 flex flex-col h-full bg-[#f4f7f9] relative overflow-hidden font-body">
       <div className="flex-1 overflow-y-auto custom-scrollbar">
-        <div className="max-w-[95%] mx-auto py-8">
+        <div className="max-w-[98%] mx-auto py-8">
           
           {!hasResults || analysisResults.length === 0 ? (
             <div className="flex flex-col items-center justify-center py-20 text-center animate-in fade-in duration-700 h-full min-h-[400px]">
@@ -76,58 +75,46 @@ export function AnalysisPane() {
             </div>
           ) : (
             <div className="space-y-6 pb-10">
-              <Card className="border border-border/40 shadow-xl rounded-2xl bg-white overflow-hidden">
+              <Card className="border border-border/40 shadow-sm rounded-2xl bg-white overflow-hidden">
                 <Table>
                   <TableHeader className="bg-slate-50/80">
                     <TableRow className="hover:bg-transparent border-b">
-                      <TableHead className="w-[30%] px-6 h-12 text-[10px] font-black uppercase tracking-widest text-slate-500">
+                      <TableHead className="w-[25%] px-6 h-12 text-[10px] font-black uppercase tracking-widest text-slate-500">
                         Compliance Field
                       </TableHead>
-                      <TableHead className="h-12 text-[10px] font-black uppercase tracking-widest text-slate-500 text-center border-l">
+                      <TableHead className="h-12 text-[10px] font-black uppercase tracking-widest text-slate-500 text-center border-l bg-slate-100/30">
                         1990 Section
                       </TableHead>
-                      <TableHead className="h-12 text-[10px] font-black uppercase tracking-widest text-slate-500 text-center border-l">
+                      <TableHead className="h-12 text-[10px] font-black uppercase tracking-widest text-slate-500 text-center border-l bg-slate-100/30">
                         Dunlop Section
                       </TableHead>
-                      <TableHead className="h-12 text-[10px] font-black uppercase tracking-widest text-slate-500 text-center border-l">
+                      <TableHead className="h-12 text-[10px] font-black uppercase tracking-widest text-slate-500 text-center border-l bg-slate-100/30">
                         Executive Section
                       </TableHead>
-                      <TableHead className="w-[100px] h-12 text-[10px] font-black uppercase tracking-widest text-slate-500 text-right px-6 border-l">
+                      <TableHead className="w-[80px] h-12 text-[10px] font-black uppercase tracking-widest text-slate-500 text-right px-6 border-l">
                         View
                       </TableHead>
                     </TableRow>
                   </TableHeader>
                   <TableBody>
                     {analysisResults.map((result) => (
-                      <TableRow key={result.id} className="hover:bg-slate-50/30 transition-colors group">
-                        <TableCell className="px-6 py-5">
-                          <span className="text-[11px] font-black text-[#1a2b3c] uppercase tracking-wider block">
+                      <TableRow key={result.id} className="hover:bg-slate-50/50 transition-colors group">
+                        <TableCell className="px-6 py-4">
+                          <span className="text-[11px] font-bold text-[#1a2b3c] uppercase tracking-tight block leading-snug">
                             {result.title}
                           </span>
                         </TableCell>
                         
-                        {/* Sectional Values */}
                         {(result.sectionalAnswers || []).map((sec, idx) => (
-                          <TableCell key={idx} className="text-center py-5 border-l">
-                            <span className="text-lg font-black text-[#1a2b3c] tracking-tight">
+                          <TableCell key={idx} className="text-center py-4 border-l">
+                            <span className="text-[13px] font-black text-[#1a2b3c] tracking-tight">
                               {sec.value}
                             </span>
                           </TableCell>
                         ))}
 
-                        {/* If no sectional answers, fill with general answer or dashes */}
-                        {(!result.sectionalAnswers || result.sectionalAnswers.length === 0) && (
-                          <>
-                            <TableCell className="text-center py-5 border-l">
-                              <span className="text-lg font-black text-[#1a2b3c] tracking-tight">{result.shortAnswer}</span>
-                            </TableCell>
-                            <TableCell className="text-center py-5 border-l">—</TableCell>
-                            <TableCell className="text-center py-5 border-l">—</TableCell>
-                          </>
-                        )}
-
-                        <TableCell className="px-6 py-5 text-right border-l">
-                          <div className="flex justify-end items-center gap-1.5">
+                        <TableCell className="px-6 py-4 text-right border-l">
+                          <div className="flex justify-end items-center">
                             {result.sources.slice(0, 1).map((source, idx) => (
                               <TooltipProvider key={idx} delayDuration={300}>
                                 <Tooltip>
