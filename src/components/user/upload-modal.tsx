@@ -20,7 +20,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
-import { UploadCloud, FileUp, X, CheckCircle2, Loader2, Plus } from 'lucide-react';
+import { UploadCloud, FileUp, X, CheckCircle2, Loader2 } from 'lucide-react';
 import { useApp, Project, Document } from '@/lib/store';
 import { useToast } from '@/hooks/use-toast';
 import { cn } from '@/lib/utils';
@@ -183,8 +183,8 @@ export function UploadModal() {
                 <SelectValue placeholder="Select tag..." />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="Primary">Primary (Core Analysis)</SelectItem>
-                <SelectItem value="Source">Source (Supporting Evidence)</SelectItem>
+                <SelectItem value="Primary">Primary</SelectItem>
+                <SelectItem value="Secondary">Secondary</SelectItem>
               </SelectContent>
             </Select>
           </div>
