@@ -62,45 +62,43 @@ export function QuestionPane() {
       const q = COMPLIANCE_QUESTIONS.find(item => item.id === id);
       if (!q) return null;
 
-      let answer = "N/A";
-      let explanation = "No explicit information found in the primary trust deed.";
-      let confidence = Math.floor(Math.random() * 20) + 75;
-      let sectionalAnswers = undefined;
+      // Consistent Phase 1 logic: Always provide sectional answers for a robust matrix demo
+      let answer1990 = "65";
+      let answerDunlop = "65";
+      let answerExec = "65";
 
-      // Special handling for Normal Retirement Age to show sectional grid
-      if (q.question.includes('Normal Retirement Age')) {
-        answer = "65"; // Default/Summarized
-        sectionalAnswers = [
-          { sectionName: "1990 Section", value: "65" },
-          { sectionName: "Dunlop Section", value: "65" },
-          { sectionName: "Executive Section", value: "65" }
-        ];
-        explanation = `The Normal Retirement Age is consistently defined across all scheme groups. Rules (2023) confirm age 65 as the standard for 1990, Dunlop, and Executive cohorts.`;
-      } else if (q.question.includes('Age')) {
-        answer = "65";
-        explanation = `The extracted age is specified in the definitions section of the Scheme Rules (2023).`;
-      } else if (q.question.includes('Date')) {
-        answer = "31/03/2012";
-        explanation = "Benefit accrual for the Final Salary section officially ceased on 31st March 2012 following the trustee resolution documented in the 2023 Deed of Amendment.";
-      } else if (q.question.includes('Does') || q.question.includes('Has')) {
-        answer = "Yes";
-        explanation = "The rules explicitly permit this action under the administrative powers granted to the Trustees in Clause 14.2 of the Trust Deed.";
+      if (q.question.includes('Date')) {
+        answer1990 = "31/03/2012";
+        answerDunlop = "31/12/2011";
+        answerExec = "N/A";
+      } else if (q.question.includes('Does') || q.question.includes('Has') || q.question.includes('Apply')) {
+        answer1990 = "Yes";
+        answerDunlop = "Yes";
+        answerExec = "No";
       } else if (q.predefinedOptions && q.predefinedOptions.length > 0) {
-        answer = q.predefinedOptions[0];
-        explanation = `Analysis indicates that the '${answer}' basis is used for these calculations.`;
+        answer1990 = q.predefinedOptions[0];
+        answerDunlop = q.predefinedOptions[0];
+        answerExec = q.predefinedOptions[0];
+      } else if (q.question.includes('Minimum')) {
+        answer1990 = "55";
+        answerDunlop = "55";
+        answerExec = "50";
       }
 
       return {
         id: `res-${id}-${Date.now()}`,
         fieldId: id,
         title: q.question.toUpperCase(),
-        shortAnswer: answer,
-        sectionalAnswers: sectionalAnswers,
-        explanation: explanation,
-        confidence: confidence,
+        shortAnswer: answer1990,
+        sectionalAnswers: [
+          { sectionName: "1990 Section", value: answer1990 },
+          { sectionName: "Dunlop Section", value: answerDunlop },
+          { sectionName: "Executive Section", value: answerExec }
+        ],
+        explanation: "", // Removed for Phase 1 UI simplification
+        confidence: 100,
         sources: [
-          { name: 'Trust Deed 2023', page: 12, text: explanation },
-          { name: 'Scheme Rules', page: 45, text: "Supplemental rules regarding member benefits and administrative defaults." }
+          { name: 'Trust Deed 2023', page: 12, text: "Extracted sectional rule for " + q.question }
         ]
       };
     }).filter(Boolean) as AnalysisResult[];
