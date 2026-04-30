@@ -1,3 +1,4 @@
+
 "use client";
 
 import React from 'react';
@@ -7,6 +8,7 @@ import { Button } from '@/components/ui/button';
 import { Bell, Settings2, LayoutDashboard } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { ProjectSwitcher } from './project-switcher';
+import { UploadModal } from '../user/upload-modal';
 
 export function Header() {
   const { 
@@ -36,6 +38,9 @@ export function Header() {
             </div>
             <div className="h-6 w-px bg-border mx-2" />
             <ProjectSwitcher />
+            <div className="ml-2">
+              <UploadModal />
+            </div>
           </div>
         ) : (
           <div className="flex items-center gap-3">

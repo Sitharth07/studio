@@ -33,7 +33,7 @@ export interface Document {
   id: string;
   projectId: string;
   name: string;
-  tag: 'Trust Deed' | 'Factor Manual' | 'BBS' | 'Scheme Proforma' | 'ASI' | 'SKD';
+  tag: string;
   status: 'Uploaded' | 'Processing' | 'Indexed' | 'Ready' | 'Error';
   pages: number;
   uploadTime: string;
