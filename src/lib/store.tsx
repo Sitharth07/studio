@@ -50,6 +50,14 @@ export interface Citation {
 export interface SectionalAnswer {
   sectionName: string;
   value: string;
+  // New: Link to specific document evidence
+  evidence?: {
+    [docId: string]: {
+      value: string;
+      page: number;
+      text: string;
+    }
+  }
 }
 
 export interface AnalysisResult {
@@ -92,6 +100,11 @@ interface AppState {
   setHasResults: (val: boolean) => void;
   analysisResults: AnalysisResult[];
   setAnalysisResults: React.Dispatch<React.SetStateAction<AnalysisResult[]>>;
+  // Comparison Modal State
+  comparisonModalOpen: boolean;
+  setComparisonModalOpen: (val: boolean) => void;
+  activeComparisonResult: AnalysisResult | null;
+  setActiveComparisonResult: (result: AnalysisResult | null) => void;
 }
 
 const AppContext = createContext<AppState | undefined>(undefined);
@@ -108,6 +121,10 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
   const [hasResults, setHasResults] = useState(false);
   const [analysisResults, setAnalysisResults] = useState<AnalysisResult[]>([]);
   
+  // Comparison State
+  const [comparisonModalOpen, setComparisonModalOpen] = useState(false);
+  const [activeComparisonResult, setActiveComparisonResult] = useState<AnalysisResult | null>(null);
+
   const [clients, setClients] = useState<Client[]>([
     { id: 'c1', name: 'Meggit Corporate', description: 'Internal testing and benchmarking', projectCount: 1 },
     { id: 'c2', name: 'Kingfisher Holdings', description: 'Legacy DB schemes', projectCount: 1 },
@@ -152,6 +169,7 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
   const [documents, setDocuments] = useState<Document[]>([
     { id: 'd1', projectId: '1', name: 'Meggit Trust Deed 2023.pdf', tag: 'Trust Deed', status: 'Ready', pages: 142, uploadTime: '2024-05-20 10:00' },
     { id: 'd2', projectId: '2', name: 'Kingfisher Rules.pdf', tag: 'BBS', status: 'Ready', pages: 24, uploadTime: '2024-05-20 11:30' },
+    { id: 'd3', projectId: '1', name: 'Meggit Appendix 2.pdf', tag: 'Trust Deed', status: 'Ready', pages: 12, uploadTime: '2024-05-21 09:00' },
   ]);
 
   const addTab = (citation: Omit<Citation, 'id'>) => {
@@ -204,7 +222,9 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
       openTabs, addTab, removeTab,
       activeTabId, setActiveTabId,
       hasResults, setHasResults,
-      analysisResults, setAnalysisResults
+      analysisResults, setAnalysisResults,
+      comparisonModalOpen, setComparisonModalOpen,
+      activeComparisonResult, setActiveComparisonResult
     }}>
       {children}
     </AppContext.Provider>

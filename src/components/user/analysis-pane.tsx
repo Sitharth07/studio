@@ -27,13 +27,22 @@ import {
 } from "@/components/ui/tooltip";
 
 export function AnalysisPane() {
-  const { addTab, hasResults, analysisResults, setHasResults, setAnalysisResults, selectedProject } = useApp();
+  const { 
+    hasResults, 
+    analysisResults, 
+    setHasResults, 
+    setAnalysisResults, 
+    selectedProject,
+    setComparisonModalOpen,
+    setActiveComparisonResult
+  } = useApp();
   const [customQuery, setCustomQuery] = useState('');
 
   const currentSections = selectedProject?.sections || ["1990 Section", "Dunlop Section", "Executive Section"];
 
-  const handleSourceClick = (docName: string, page: number, text: string) => {
-    addTab({ docName, page, text });
+  const handleViewClick = (result: AnalysisResult) => {
+    setActiveComparisonResult(result);
+    setComparisonModalOpen(true);
   };
 
   const handleRunCustomQuery = () => {
@@ -112,23 +121,21 @@ export function AnalysisPane() {
 
                         <TableCell className="px-6 py-4 text-right border-l">
                           <div className="flex justify-end items-center">
-                            {result.sources.slice(0, 1).map((source, idx) => (
-                              <TooltipProvider key={idx} delayDuration={300}>
-                                <Tooltip>
-                                  <TooltipTrigger asChild>
-                                    <button 
-                                      onClick={() => handleSourceClick(source.name, source.page, source.text)}
-                                      className="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-primary/5 text-primary hover:bg-primary hover:text-white transition-all border border-primary/10"
-                                    >
-                                      <Eye className="w-4 h-4" />
-                                    </button>
-                                  </TooltipTrigger>
-                                  <TooltipContent side="left">
-                                    <p className="text-[10px] font-bold">{source.name} (P.{source.page})</p>
-                                  </TooltipContent>
-                                </Tooltip>
-                              </TooltipProvider>
-                            ))}
+                            <TooltipProvider delayDuration={300}>
+                              <Tooltip>
+                                <TooltipTrigger asChild>
+                                  <button 
+                                    onClick={() => handleViewClick(result)}
+                                    className="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-primary/5 text-primary hover:bg-primary hover:text-white transition-all border border-primary/10"
+                                  >
+                                    <Eye className="w-4 h-4" />
+                                  </button>
+                                </TooltipTrigger>
+                                <TooltipContent side="left">
+                                  <p className="text-[10px] font-bold">Compare across documents</p>
+                                </TooltipContent>
+                              </Tooltip>
+                            </TooltipProvider>
                           </div>
                         </TableCell>
                       </TableRow>

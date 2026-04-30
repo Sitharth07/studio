@@ -9,6 +9,7 @@ import { ProjectManagement } from '@/components/admin/project-management';
 import { PromptTuning } from '@/components/admin-mode/prompt-tuning';
 import { ActivityLog } from '@/components/admin/audit-trail';
 import { SystemLogs } from '@/components/admin/system-logs';
+import { ComparisonModal } from '@/components/user/comparison-modal';
 import { useApp } from '@/lib/store';
 import { cn } from '@/lib/utils';
 
@@ -53,6 +54,9 @@ export default function Home() {
           )}
         </main>
       </div>
+
+      {/* Global Modals */}
+      <ComparisonModal />
     </div>
   );
 }

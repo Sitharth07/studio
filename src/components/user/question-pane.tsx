@@ -17,7 +17,7 @@ import { useApp, AnalysisResult, SectionalAnswer } from '@/lib/store';
 import { cn } from '@/lib/utils';
 
 export function QuestionPane() {
-  const { setHasResults, setAnalysisResults, selectedProject } = useApp();
+  const { setHasResults, setAnalysisResults, selectedProject, documents } = useApp();
   const [search, setSearch] = useState('');
   const [selected, setSelected] = useState<string[]>([]);
 
@@ -59,6 +59,8 @@ export function QuestionPane() {
   const handleRunExtraction = () => {
     if (!selectedProject) return;
 
+    const projectDocs = documents.filter(d => d.projectId === selectedProject.id);
+
     const results: AnalysisResult[] = selected.map(id => {
       const q = COMPLIANCE_QUESTIONS.find(item => item.id === id);
       if (!q) return null;
@@ -82,7 +84,17 @@ export function QuestionPane() {
         // Special handling for B&Q Legacy context
         if (section.includes('Legacy')) value = "N/A";
 
-        return { sectionName: section, value };
+        // Generate evidence for each document
+        const evidence: any = {};
+        projectDocs.forEach(doc => {
+          evidence[doc.id] = {
+            value: value,
+            page: Math.floor(Math.random() * 20) + 1,
+            text: `Relevant extract from ${doc.name} regarding ${q.question} for the ${section}. This rule confirms that members are subject to the ${value} requirement as stipulated in the ${doc.tag} revision.`
+          };
+        });
+
+        return { sectionName: section, value, evidence };
       });
 
       return {
@@ -93,9 +105,7 @@ export function QuestionPane() {
         sectionalAnswers,
         explanation: "",
         confidence: 100,
-        sources: [
-          { name: 'Primary Trust Deed', page: Math.floor(Math.random() * 50) + 1, text: "Extracted rule for " + q.question }
-        ]
+        sources: projectDocs.map(d => ({ name: d.name, page: 1, text: "Sample" }))
       };
     }).filter(Boolean) as AnalysisResult[];
 
