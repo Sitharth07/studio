@@ -76,13 +76,6 @@ export function AnalysisPane() {
             </div>
           ) : (
             <div className="space-y-6 pb-10">
-              <div className="flex items-center justify-between px-2 mb-2">
-                <h3 className="text-[11px] font-black text-muted-foreground uppercase tracking-[0.2em] flex items-center gap-2">
-                  <TableIcon className="w-3.5 h-3.5" />
-                  Sectional Extraction Matrix
-                </h3>
-              </div>
-
               <Card className="border border-border/40 shadow-xl rounded-2xl bg-white overflow-hidden">
                 <Table>
                   <TableHeader className="bg-slate-50/80">
