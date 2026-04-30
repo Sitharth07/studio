@@ -15,10 +15,19 @@ import {
   Copy,
   Check,
   Save,
-  X
+  X,
+  Table as TableIcon
 } from 'lucide-react';
 import { useApp, AnalysisResult } from '@/lib/store';
 import { useToast } from '@/hooks/use-toast';
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
 
 export function AnalysisPane() {
   const { addTab, userRole, hasResults, setHasResults, analysisResults, setAnalysisResults } = useApp();
@@ -34,7 +43,6 @@ export function AnalysisPane() {
 
   const handleRunCustomQuery = () => {
     if (customQuery.trim()) {
-      // Simulate a custom query result
       const newResult: AnalysisResult = {
         id: `custom-${Date.now()}`,
         fieldId: 'custom',
@@ -77,9 +85,9 @@ export function AnalysisPane() {
   };
 
   return (
-    <div className="flex-1 flex flex-col h-full bg-[#f4f7f9] relative overflow-hidden">
+    <div className="flex-1 flex flex-col h-full bg-[#f4f7f9] relative overflow-hidden font-body">
       <div className="flex-1 overflow-y-auto custom-scrollbar">
-        <div className="max-w-2xl mx-auto space-y-4 px-6 py-8">
+        <div className="max-w-3xl mx-auto space-y-4 px-6 py-8">
           
           {!hasResults || analysisResults.length === 0 ? (
             <div className="flex flex-col items-center justify-center py-20 text-center animate-in fade-in duration-700 h-full min-h-[400px]">
@@ -88,7 +96,7 @@ export function AnalysisPane() {
               </div>
               <h2 className="text-xl font-bold text-[#1a2b3c] mb-2 tracking-tight">Ready for Analysis</h2>
               <p className="text-muted-foreground text-xs font-medium max-w-sm leading-relaxed">
-                Select checks from the library on the left or type a custom query below to start extracting scheme insights.
+                Select fields from the library or type a custom query to start extracting scheme insights.
               </p>
             </div>
           ) : (
@@ -108,72 +116,86 @@ export function AnalysisPane() {
                     <div className="flex flex-col items-end gap-1 shrink-0">
                       <div className="flex items-center gap-2">
                         <ShieldCheck className="w-3.5 h-3.5 text-primary" />
-                        <span className="text-[10px] font-bold text-[#1a2b3c] uppercase tracking-wider">Confidence Score: {result.confidence}%</span>
+                        <span className="text-[10px] font-bold text-[#1a2b3c] uppercase tracking-wider">Confidence: {result.confidence}%</span>
                       </div>
                       <Progress value={result.confidence} className="w-20 h-1.5 bg-primary/10" />
                     </div>
                   </div>
 
-                  <div className="bg-primary/5 border border-primary/10 rounded-xl p-5 space-y-4">
-                    <div className="flex items-center justify-between">
-                      <p className="text-[9px] font-bold text-primary/70 uppercase tracking-widest">
-                        Result
+                  <div className="bg-slate-50 border border-slate-100 rounded-xl p-4 space-y-4">
+                    <div className="flex items-center justify-between px-1">
+                      <p className="text-[9px] font-bold text-muted-foreground uppercase tracking-widest flex items-center gap-2">
+                        <TableIcon className="w-3 h-3" />
+                        Extraction Results by Group
                       </p>
                       <div className="flex items-center gap-2">
-                        {editingId === result.id ? (
-                          <div className="flex items-center gap-1">
-                            <Button 
-                              variant="ghost" 
-                              size="sm" 
-                              className="h-7 w-7 p-0 rounded-lg text-emerald-600 hover:bg-emerald-50"
-                              onClick={() => saveEdit(result.id)}
-                            >
-                              <Save className="w-3.5 h-3.5" />
-                            </Button>
-                            <Button 
-                              variant="ghost" 
-                              size="sm" 
-                              className="h-7 w-7 p-0 rounded-lg text-rose-600 hover:bg-rose-50"
-                              onClick={() => setEditingId(null)}
-                            >
-                              <X className="w-3.5 h-3.5" />
-                            </Button>
-                          </div>
-                        ) : (
-                          <>
-                            <Button 
-                              variant="outline" 
-                              size="sm" 
-                              className="h-7 px-2.5 rounded-lg text-[10px] font-bold gap-1.5 border-primary text-primary bg-transparent hover:bg-primary/10 active:bg-primary/15 transition-all shadow-none"
-                              onClick={() => handleCopy(result.shortAnswer, result.id)}
-                            >
-                              {copiedId === result.id ? <Check className="w-3 h-3" /> : <Copy className="w-3 h-3" />}
-                              {copiedId === result.id ? 'Copied' : 'Copy'}
-                            </Button>
-                            {userRole === 'admin' && (
-                              <Button 
-                                variant="outline" 
-                                size="sm" 
-                                className="h-7 px-2.5 rounded-lg text-[10px] font-bold gap-1.5 border-primary text-primary bg-transparent hover:bg-primary/10 active:bg-primary/15 transition-all shadow-none"
-                                onClick={() => startEditing(result)}
-                              >
-                                <Edit3 className="w-3 h-3" />
-                                Admin Edit
-                              </Button>
-                            )}
-                          </>
+                        {userRole === 'admin' && !result.sectionalAnswers && (
+                          <Button 
+                            variant="ghost" 
+                            size="sm" 
+                            className="h-7 px-2.5 rounded-lg text-[10px] font-bold gap-1.5 text-primary hover:bg-primary/5 transition-all shadow-none"
+                            onClick={() => startEditing(result)}
+                          >
+                            <Edit3 className="w-3 h-3" />
+                            Admin Edit
+                          </Button>
                         )}
                       </div>
                     </div>
-                    {editingId === result.id ? (
-                      <Input 
-                        value={editValue}
-                        onChange={(e) => setEditValue(e.target.value)}
-                        className="text-2xl font-black text-[#1a2b3c] tracking-tight bg-white border-primary/20 h-14"
-                        autoFocus
-                      />
+
+                    {result.sectionalAnswers ? (
+                      <div className="rounded-lg border bg-white overflow-hidden shadow-sm">
+                        <Table>
+                          <TableHeader className="bg-slate-50">
+                            <TableRow className="hover:bg-transparent border-b">
+                              {result.sectionalAnswers.map((sec, i) => (
+                                <TableHead key={i} className="text-[10px] font-bold uppercase tracking-tight py-2 h-9 text-slate-500 border-r last:border-r-0">
+                                  {sec.sectionName}
+                                </TableHead>
+                              ))}
+                            </TableRow>
+                          </TableHeader>
+                          <TableBody>
+                            <TableRow className="hover:bg-transparent border-none">
+                              {result.sectionalAnswers.map((sec, i) => (
+                                <TableCell key={i} className="py-4 text-center border-r last:border-r-0">
+                                  <span className="text-xl font-black text-[#1a2b3c] tracking-tight">{sec.value}</span>
+                                </TableCell>
+                              ))}
+                            </TableRow>
+                          </TableBody>
+                        </Table>
+                      </div>
                     ) : (
-                      <div className="text-2xl font-black text-[#1a2b3c] tracking-tight">{result.shortAnswer}</div>
+                      <div className="p-4 bg-white rounded-lg border shadow-sm">
+                        {editingId === result.id ? (
+                          <div className="flex items-center gap-2">
+                            <Input 
+                              value={editValue}
+                              onChange={(e) => setEditValue(e.target.value)}
+                              className="text-2xl font-black text-[#1a2b3c] tracking-tight bg-white border-primary/20 h-14"
+                              autoFocus
+                            />
+                            <div className="flex flex-col gap-1">
+                              <Button variant="ghost" size="sm" className="h-7 w-7 p-0 rounded-lg text-emerald-600 hover:bg-emerald-50" onClick={() => saveEdit(result.id)}><Save className="w-3.5 h-3.5" /></Button>
+                              <Button variant="ghost" size="sm" className="h-7 w-7 p-0 rounded-lg text-rose-600 hover:bg-rose-50" onClick={() => setEditingId(null)}><X className="w-3.5 h-3.5" /></Button>
+                            </div>
+                          </div>
+                        ) : (
+                          <div className="flex items-center justify-between">
+                            <span className="text-2xl font-black text-[#1a2b3c] tracking-tight">{result.shortAnswer}</span>
+                            <Button 
+                              variant="ghost" 
+                              size="sm" 
+                              className="h-7 px-2.5 rounded-lg text-[10px] font-bold gap-1.5 text-primary hover:bg-primary/5 shadow-none"
+                              onClick={() => handleCopy(result.shortAnswer, result.id)}
+                            >
+                              {copiedId === result.id ? <Check className="w-3 h-3" /> : <Copy className="w-3 h-3" />}
+                              Copy
+                            </Button>
+                          </div>
+                        )}
+                      </div>
                     )}
                   </div>
 
@@ -207,7 +229,7 @@ export function AnalysisPane() {
       </div>
 
       <div className="shrink-0 p-6 bg-gradient-to-t from-[#f4f7f9] via-[#f4f7f9] to-transparent border-t border-border/50 shadow-[0_-4px_12px_-4px_rgba(0,0,0,0.05)] z-20">
-        <div className="max-w-2xl mx-auto relative group">
+        <div className="max-w-3xl mx-auto relative group">
           <Input 
             className="pl-6 pr-14 py-6 bg-white border-none shadow-xl rounded-2xl text-xs placeholder:text-muted-foreground/50 transition-all focus-visible:ring-2 focus-visible:ring-primary/20 h-14"
             placeholder={userRole === 'admin' ? "Admin: Query the scheme knowledge base..." : "Ask a custom compliance question..."}

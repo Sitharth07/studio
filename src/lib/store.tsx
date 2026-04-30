@@ -46,11 +46,17 @@ export interface Citation {
   text: string;
 }
 
+export interface SectionalAnswer {
+  sectionName: string;
+  value: string;
+}
+
 export interface AnalysisResult {
   id: string;
   fieldId: string;
   title: string;
   shortAnswer: string;
+  sectionalAnswers?: SectionalAnswer[];
   explanation: string;
   confidence: number;
   sources: { name: string; page: number; text: string }[];

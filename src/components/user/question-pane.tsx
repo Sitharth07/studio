@@ -65,10 +65,20 @@ export function QuestionPane() {
       let answer = "N/A";
       let explanation = "No explicit information found in the primary trust deed.";
       let confidence = Math.floor(Math.random() * 20) + 75;
+      let sectionalAnswers = undefined;
 
-      if (q.question.includes('Age')) {
+      // Special handling for Normal Retirement Age to show sectional grid
+      if (q.question.includes('Normal Retirement Age')) {
+        answer = "65"; // Default/Summarized
+        sectionalAnswers = [
+          { sectionName: "1990 Section", value: "65" },
+          { sectionName: "Dunlop Section", value: "65" },
+          { sectionName: "Executive Section", value: "65" }
+        ];
+        explanation = `The Normal Retirement Age is consistently defined across all scheme groups. Rules (2023) confirm age 65 as the standard for 1990, Dunlop, and Executive cohorts.`;
+      } else if (q.question.includes('Age')) {
         answer = "65";
-        explanation = `The Normal Retirement Age is specified in the definitions section of the Scheme Rules (2023), specifically cited as age 65 for both male and female members.`;
+        explanation = `The extracted age is specified in the definitions section of the Scheme Rules (2023).`;
       } else if (q.question.includes('Date')) {
         answer = "31/03/2012";
         explanation = "Benefit accrual for the Final Salary section officially ceased on 31st March 2012 following the trustee resolution documented in the 2023 Deed of Amendment.";
@@ -77,7 +87,7 @@ export function QuestionPane() {
         explanation = "The rules explicitly permit this action under the administrative powers granted to the Trustees in Clause 14.2 of the Trust Deed.";
       } else if (q.predefinedOptions && q.predefinedOptions.length > 0) {
         answer = q.predefinedOptions[0];
-        explanation = `Analysis of the 'Early Retirement' schedule indicates that the '${answer}' basis is used for these calculations.`;
+        explanation = `Analysis indicates that the '${answer}' basis is used for these calculations.`;
       }
 
       return {
@@ -85,6 +95,7 @@ export function QuestionPane() {
         fieldId: id,
         title: q.question.toUpperCase(),
         shortAnswer: answer,
+        sectionalAnswers: sectionalAnswers,
         explanation: explanation,
         confidence: confidence,
         sources: [
