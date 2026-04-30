@@ -13,15 +13,14 @@ import {
 } from '@/components/ui/accordion';
 import { Search, ArrowRight, Calculator, Layers, Target } from 'lucide-react';
 import { COMPLIANCE_QUESTIONS } from '@/lib/mock-data';
-import { useApp, AnalysisResult } from '@/lib/store';
+import { useApp, AnalysisResult, SectionalAnswer } from '@/lib/store';
 import { cn } from '@/lib/utils';
 
 export function QuestionPane() {
-  const { setHasResults, setAnalysisResults } = useApp();
+  const { setHasResults, setAnalysisResults, selectedProject } = useApp();
   const [search, setSearch] = useState('');
   const [selected, setSelected] = useState<string[]>([]);
 
-  // Professional enterprise category order
   const categories = [
     'SCHEME INFORMATION',
     'DEFINITIONS',
@@ -58,51 +57,44 @@ export function QuestionPane() {
   };
 
   const handleRunExtraction = () => {
+    if (!selectedProject) return;
+
     const results: AnalysisResult[] = selected.map(id => {
       const q = COMPLIANCE_QUESTIONS.find(item => item.id === id);
       if (!q) return null;
 
-      // Realistic Phase 1 logic for mixed text/numeric data
-      let answer1990 = "65";
-      let answerDunlop = "65";
-      let answerExec = "60";
+      const sectionalAnswers: SectionalAnswer[] = selectedProject.sections.map((section, idx) => {
+        let value = "65";
+        
+        // Context-aware simulation
+        if (q.question.includes('Date')) {
+          value = idx % 2 === 0 ? "31/03/2012" : "31/12/2011";
+        } else if (q.question.includes('Does') || q.question.includes('Has') || q.question.includes('Apply')) {
+          value = idx === 0 ? "Yes" : "No";
+        } else if (q.predefinedOptions && q.predefinedOptions.length > 0) {
+          value = q.predefinedOptions[0];
+        } else if (q.question.includes('Assumption')) {
+          value = idx === 0 ? "LPI 5%" : "RPI";
+        } else if (q.question.includes('Minimum')) {
+          value = idx === 0 ? "55" : "50";
+        }
 
-      if (q.question.includes('Date')) {
-        answer1990 = "31/03/2012";
-        answerDunlop = "31/12/2011";
-        answerExec = "N/A";
-      } else if (q.question.includes('Does') || q.question.includes('Has') || q.question.includes('Apply')) {
-        answer1990 = "Yes";
-        answerDunlop = "Yes";
-        answerExec = "No";
-      } else if (q.predefinedOptions && q.predefinedOptions.length > 0) {
-        answer1990 = q.predefinedOptions[0];
-        answerDunlop = q.predefinedOptions[0];
-        answerExec = q.predefinedOptions[0];
-      } else if (q.question.includes('Assumption')) {
-        answer1990 = "LPI 5%";
-        answerDunlop = "RPI";
-        answerExec = "Fixed 3%";
-      } else if (q.question.includes('Minimum')) {
-        answer1990 = "55";
-        answerDunlop = "55";
-        answerExec = "50";
-      }
+        // Special handling for B&Q Legacy context
+        if (section.includes('Legacy')) value = "N/A";
+
+        return { sectionName: section, value };
+      });
 
       return {
         id: `res-${id}-${Date.now()}`,
         fieldId: id,
         title: q.question.toUpperCase(),
-        shortAnswer: answer1990,
-        sectionalAnswers: [
-          { sectionName: "1990 Section", value: answer1990 },
-          { sectionName: "Dunlop Section", value: answerDunlop },
-          { sectionName: "Executive Section", value: answerExec }
-        ],
+        shortAnswer: sectionalAnswers[0].value,
+        sectionalAnswers,
         explanation: "",
         confidence: 100,
         sources: [
-          { name: 'Trust Deed 2023', page: 12, text: "Extracted sectional rule for " + q.question }
+          { name: 'Primary Trust Deed', page: Math.floor(Math.random() * 50) + 1, text: "Extracted rule for " + q.question }
         ]
       };
     }).filter(Boolean) as AnalysisResult[];

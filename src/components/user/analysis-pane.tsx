@@ -27,25 +27,26 @@ import {
 } from "@/components/ui/tooltip";
 
 export function AnalysisPane() {
-  const { addTab, hasResults, analysisResults, setHasResults, setAnalysisResults } = useApp();
+  const { addTab, hasResults, analysisResults, setHasResults, setAnalysisResults, selectedProject } = useApp();
   const [customQuery, setCustomQuery] = useState('');
+
+  const currentSections = selectedProject?.sections || ["1990 Section", "Dunlop Section", "Executive Section"];
 
   const handleSourceClick = (docName: string, page: number, text: string) => {
     addTab({ docName, page, text });
   };
 
   const handleRunCustomQuery = () => {
-    if (customQuery.trim()) {
+    if (customQuery.trim() && selectedProject) {
       const newResult: AnalysisResult = {
         id: `custom-${Date.now()}`,
         fieldId: 'custom',
         title: customQuery.toUpperCase(),
         shortAnswer: "N/A",
-        sectionalAnswers: [
-          { sectionName: "1990 Section", value: "Review Required" },
-          { sectionName: "Dunlop Section", value: "Review Required" },
-          { sectionName: "Executive Section", value: "N/A" }
-        ],
+        sectionalAnswers: currentSections.map(section => ({
+          sectionName: section,
+          value: "Review Required"
+        })),
         explanation: "Custom query processing...",
         confidence: 100,
         sources: [
@@ -79,18 +80,14 @@ export function AnalysisPane() {
                 <Table>
                   <TableHeader className="bg-slate-50/80">
                     <TableRow className="hover:bg-transparent border-b">
-                      <TableHead className="w-[25%] px-6 h-12 text-[10px] font-black uppercase tracking-widest text-slate-500">
+                      <TableHead className="w-[20%] px-6 h-12 text-[10px] font-black uppercase tracking-widest text-slate-500">
                         Compliance Field
                       </TableHead>
-                      <TableHead className="h-12 text-[10px] font-black uppercase tracking-widest text-slate-500 text-center border-l bg-slate-100/30">
-                        1990 Section
-                      </TableHead>
-                      <TableHead className="h-12 text-[10px] font-black uppercase tracking-widest text-slate-500 text-center border-l bg-slate-100/30">
-                        Dunlop Section
-                      </TableHead>
-                      <TableHead className="h-12 text-[10px] font-black uppercase tracking-widest text-slate-500 text-center border-l bg-slate-100/30">
-                        Executive Section
-                      </TableHead>
+                      {currentSections.map((section, idx) => (
+                        <TableHead key={idx} className="h-12 text-[10px] font-black uppercase tracking-widest text-slate-500 text-center border-l bg-slate-100/30 whitespace-nowrap px-4">
+                          {section}
+                        </TableHead>
+                      ))}
                       <TableHead className="w-[80px] h-12 text-[10px] font-black uppercase tracking-widest text-slate-500 text-right px-6 border-l">
                         View
                       </TableHead>

@@ -27,6 +27,7 @@ export interface Project {
   lastBuild: string;
   totalTokens: string;
   isPinned?: boolean;
+  sections: string[];
 }
 
 export interface Document {
@@ -96,7 +97,6 @@ interface AppState {
 const AppContext = createContext<AppState | undefined>(undefined);
 
 export const AppProvider = ({ children }: { children: ReactNode }) => {
-  // Automatically authenticate as admin
   const [isAuthenticated, setIsAuthenticated] = useState(true);
   const [userRole, setUserRole] = useState<UserRole>('admin');
   
@@ -114,8 +114,23 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
   ]);
 
   const [projects, setProjects] = useState<Project[]>([
-    { id: '1', clientIds: ['c1'], name: 'Meggit', lastBuild: '2h ago', totalTokens: '142k', isPinned: true },
-    { id: '2', clientIds: ['c2'], name: 'Kingfisher', lastBuild: '1d ago', totalTokens: '88k' },
+    { 
+      id: '1', 
+      clientIds: ['c1'], 
+      name: 'Meggit', 
+      lastBuild: '2h ago', 
+      totalTokens: '142k', 
+      isPinned: true,
+      sections: ["1990 Section", "Dunlop Section", "Executive Section"]
+    },
+    { 
+      id: '2', 
+      clientIds: ['c2'], 
+      name: 'Kingfisher', 
+      lastBuild: '1d ago', 
+      totalTokens: '88k',
+      sections: ["Standard", "Kendall", "B&Q Transfere", "B & Q Legacy"]
+    },
   ]);
 
   const [selectedProject, setSelectedProject] = useState<Project | null>(projects[0]);
@@ -126,7 +141,6 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
       return prev.map(p => {
         if (p.id === id) {
           const newPinnedState = !p.isPinned;
-          // Limit to 5 pinned projects
           if (newPinnedState && pinnedCount >= 5) return p;
           return { ...p, isPinned: newPinnedState };
         }
