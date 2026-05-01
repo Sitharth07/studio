@@ -50,7 +50,6 @@ export interface Citation {
 export interface SectionalAnswer {
   sectionName: string;
   value: string;
-  // New: Link to specific document evidence
   evidence?: {
     [docId: string]: {
       value: string;
@@ -167,9 +166,21 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
   };
 
   const [documents, setDocuments] = useState<Document[]>([
-    { id: 'd1', projectId: '1', name: 'Meggit Trust Deed 2023.pdf', tag: 'Trust Deed', status: 'Ready', pages: 142, uploadTime: '2024-05-20 10:00' },
-    { id: 'd2', projectId: '2', name: 'Kingfisher Rules.pdf', tag: 'BBS', status: 'Ready', pages: 24, uploadTime: '2024-05-20 11:30' },
-    { id: 'd3', projectId: '1', name: 'Meggit Appendix 2.pdf', tag: 'Trust Deed', status: 'Ready', pages: 12, uploadTime: '2024-05-21 09:00' },
+    // Meggit Documents
+    { id: 'd_m1', projectId: '1', name: 'MEG scheme Knowledge document', tag: 'Primary', status: 'Ready', pages: 45, uploadTime: '2024-05-20 10:00' },
+    { id: 'd_m2', projectId: '1', name: 'Meggitt scheme booklet', tag: 'Secondary', status: 'Ready', pages: 32, uploadTime: '2024-05-20 10:05' },
+    { id: 'd_m3', projectId: '1', name: 'MEG schedule of benifits', tag: 'Primary', status: 'Ready', pages: 12, uploadTime: '2024-05-20 10:10' },
+    { id: 'd_m4', projectId: '1', name: 'ExS_DJ_002   MPP ERF', tag: 'Secondary', status: 'Ready', pages: 8, uploadTime: '2024-05-20 10:15' },
+    { id: 'd_m5', projectId: '1', name: 'MEP Scheme knowledge document', tag: 'Primary', status: 'Ready', pages: 55, uploadTime: '2024-05-20 10:20' },
+    { id: 'd_m6', projectId: '1', name: '1990', tag: 'Primary', status: 'Ready', pages: 110, uploadTime: '2024-05-20 10:25' },
+    { id: 'd_m7', projectId: '1', name: 'Dunlop Section', tag: 'Primary', status: 'Ready', pages: 40, uploadTime: '2024-05-20 10:30' },
+    { id: 'd_m8', projectId: '1', name: 'Dunlop Section(002)', tag: 'Secondary', status: 'Ready', pages: 15, uploadTime: '2024-05-20 10:35' },
+    { id: 'd_m9', projectId: '1', name: 'Executive section', tag: 'Primary', status: 'Ready', pages: 25, uploadTime: '2024-05-20 10:40' },
+    
+    // Kingfisher Documents
+    { id: 'd_k1', projectId: '2', name: 'kingfisher_pension.pdf', tag: 'Primary', status: 'Ready', pages: 150, uploadTime: '2024-05-20 11:30' },
+    { id: 'd_k2', projectId: '2', name: 'factor manual', tag: 'Secondary', status: 'Ready', pages: 60, uploadTime: '2024-05-20 11:35' },
+    { id: 'd_k3', projectId: '2', name: 'kingfisher benefit specification', tag: 'Primary', status: 'Ready', pages: 45, uploadTime: '2024-05-20 11:40' },
   ]);
 
   const addTab = (citation: Omit<Citation, 'id'>) => {
