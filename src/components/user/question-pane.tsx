@@ -68,7 +68,6 @@ export function QuestionPane() {
       const sectionalAnswers: SectionalAnswer[] = selectedProject.sections.map((section, idx) => {
         let value = "65";
         
-        // Context-aware simulation
         if (q.question.includes('Date')) {
           value = idx % 2 === 0 ? "31/03/2012" : "31/12/2011";
         } else if (q.question.includes('Does') || q.question.includes('Has') || q.question.includes('Apply')) {
@@ -81,10 +80,8 @@ export function QuestionPane() {
           value = idx === 0 ? "55" : "50";
         }
 
-        // Special handling for B&Q Legacy context
         if (section.includes('Legacy')) value = "N/A";
 
-        // Generate evidence for each document
         const evidence: any = {};
         projectDocs.forEach(doc => {
           evidence[doc.id] = {

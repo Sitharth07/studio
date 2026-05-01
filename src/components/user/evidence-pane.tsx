@@ -21,7 +21,6 @@ export function EvidencePane() {
 
   return (
     <div className="w-[480px] bg-white border-l h-full flex flex-col shadow-2xl animate-in slide-in-from-right duration-300 z-30 overflow-hidden shrink-0">
-      {/* Tab Row - Fixed height with professional IDE styling */}
       <div className="shrink-0 bg-slate-50 border-b flex overflow-x-auto no-scrollbar">
         {openTabs.map((tab) => (
           <div
@@ -55,7 +54,6 @@ export function EvidencePane() {
             </button>
           </div>
         ))}
-        {/* Global Close */}
         <div className="flex-1 flex justify-end items-center px-4">
           <Button 
             variant="ghost" 
@@ -70,17 +68,22 @@ export function EvidencePane() {
 
       {activeTab ? (
         <>
-          {/* Active Tab Header Info */}
           <div className="shrink-0 p-6 border-b flex items-center justify-between bg-white">
             <div className="flex items-center gap-4">
-              <div className="w-10 h-10 rounded-xl bg-primary/10 flex items-center justify-center border border-primary/5">
-                <FileText className="w-5 h-5 text-primary" />
+              <div className={cn(
+                "w-10 h-10 rounded-xl flex items-center justify-center border",
+                activeTab.docTag === 'Primary' ? "bg-emerald-50 border-emerald-100" : "bg-indigo-50 border-indigo-100"
+              )}>
+                <FileText className={cn("w-5 h-5", activeTab.docTag === 'Primary' ? "text-emerald-600" : "text-indigo-600")} />
               </div>
               <div>
                 <p className="text-sm font-bold text-[#1a2b3c]">{activeTab.docName}</p>
                 <div className="flex items-center gap-2 mt-0.5">
-                  <Badge className="bg-primary/10 text-primary border-none text-[8px] font-bold uppercase tracking-widest px-1.5 py-0.5">
-                    PRIMARY SOURCE
+                  <Badge className={cn(
+                    "border-none text-[8px] font-bold uppercase tracking-widest px-1.5 py-0.5",
+                    activeTab.docTag === 'Primary' ? "bg-emerald-100 text-emerald-700" : "bg-indigo-100 text-indigo-700"
+                  )}>
+                    {activeTab.docTag === 'Primary' ? 'PRIMARY SOURCE' : 'SECONDARY SOURCE'}
                   </Badge>
                   <span className="text-[9px] text-muted-foreground font-bold uppercase tracking-widest">PAGE {activeTab.page}</span>
                 </div>
@@ -88,7 +91,6 @@ export function EvidencePane() {
             </div>
           </div>
 
-          {/* Document Controls */}
           <div className="shrink-0 bg-slate-50/50 px-6 py-2 border-b flex items-center justify-between">
             <div className="flex items-center gap-1">
               <Button variant="ghost" size="icon" className="h-7 w-7"><ChevronLeft className="w-3.5 h-3.5" /></Button>
@@ -103,10 +105,12 @@ export function EvidencePane() {
             </div>
           </div>
 
-          {/* Document Content */}
           <div className="flex-1 overflow-y-auto p-10 bg-[#f4f7f9] custom-scrollbar">
             <div className="max-w-full mx-auto bg-white shadow-sm p-12 min-h-[800px] border relative rounded-sm">
-              <div className="absolute top-0 left-0 bottom-0 w-1 bg-primary/10 ml-8" />
+              <div className={cn(
+                "absolute top-0 left-0 bottom-0 w-1 ml-8",
+                activeTab.docTag === 'Primary' ? "bg-emerald-500/10" : "bg-indigo-500/10"
+              )} />
               
               <div className="space-y-8 pl-6 text-[13px] text-[#2d3748] font-serif leading-[1.8]">
                 <p className="italic text-muted-foreground/60 text-xs">... [Previous sections of document omitted for analytical focus] ...</p>

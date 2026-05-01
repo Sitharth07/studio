@@ -8,7 +8,8 @@ import { Input } from '@/components/ui/input';
 import { 
   ShieldCheck, 
   ArrowRight,
-  Eye
+  Eye,
+  FileText
 } from 'lucide-react';
 import { useApp, AnalysisResult } from '@/lib/store';
 import {
@@ -34,7 +35,8 @@ export function AnalysisPane() {
     setAnalysisResults, 
     selectedProject,
     setComparisonModalOpen,
-    setActiveComparisonResult
+    setActiveComparisonResult,
+    addTab
   } = useApp();
   const [customQuery, setCustomQuery] = useState('');
 

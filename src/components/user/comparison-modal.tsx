@@ -45,7 +45,6 @@ export function ComparisonModal() {
 
   if (!activeComparisonResult || !selectedProject) return null;
 
-  // Documents belonging to the current project
   const projectDocs = documents.filter(d => d.projectId === selectedProject.id);
 
   const handleCellClick = (sectionName: string, docId: string) => {
@@ -96,8 +95,16 @@ export function ComparisonModal() {
                       <TableHead key={doc.id} className="text-center py-5 text-[10px] font-black uppercase tracking-widest text-slate-500 border-l px-4">
                         <div className="flex flex-col items-center gap-1">
                           <span className="truncate max-w-[120px]">{doc.name}</span>
-                          <Badge variant="outline" className="text-[8px] font-bold px-1.5 py-0 border-slate-200">
-                            {doc.tag}
+                          <Badge 
+                            variant="outline" 
+                            className={cn(
+                              "text-[8px] font-bold px-2 py-0 border",
+                              doc.tag === 'Primary' 
+                                ? "bg-emerald-50 text-emerald-700 border-emerald-200" 
+                                : "bg-indigo-50 text-indigo-700 border-indigo-200"
+                            )}
+                          >
+                            {doc.tag.toUpperCase()}
                           </Badge>
                         </div>
                       </TableHead>
@@ -152,7 +159,6 @@ export function ComparisonModal() {
                         })}
                       </TableRow>
 
-                      {/* Inline Expansion Area */}
                       {expandedRow === section.sectionName && (
                         <TableRow className="bg-white border-b-slate-100">
                           <TableCell colSpan={projectDocs.length + 1} className="p-0">
@@ -164,7 +170,14 @@ export function ComparisonModal() {
                                     <span className="text-[11px] font-bold text-[#1a2b3c] uppercase tracking-widest">
                                       {activeDoc?.name}
                                     </span>
-                                    <Badge className="bg-primary/10 text-primary border-none text-[9px] font-bold px-2 py-0.5">
+                                    <Badge 
+                                      className={cn(
+                                        "border-none text-[9px] font-bold px-2 py-0.5",
+                                        activeDoc?.tag === 'Primary' 
+                                          ? "bg-emerald-100 text-emerald-700" 
+                                          : "bg-indigo-100 text-indigo-700"
+                                      )}
+                                    >
                                       PAGE {activeEvidence?.page}
                                     </Badge>
                                   </div>

@@ -43,6 +43,7 @@ export interface Document {
 export interface Citation {
   id: string;
   docName: string;
+  docTag: string;
   page: number;
   text: string;
 }
@@ -191,7 +192,8 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
       updatedTabs[existingTabIndex] = {
         ...updatedTabs[existingTabIndex],
         page: citation.page,
-        text: citation.text
+        text: citation.text,
+        docTag: citation.docTag
       };
       setOpenTabs(updatedTabs);
       setActiveTabId(updatedTabs[existingTabIndex].id);
