@@ -125,7 +125,7 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
   const [activeComparisonResult, setActiveComparisonResult] = useState<AnalysisResult | null>(null);
 
   const [clients, setClients] = useState<Client[]>([
-    { id: 'c1', name: 'Meggit Corporate', description: 'Internal testing and benchmarking', projectCount: 1 },
+    { id: 'c1', name: 'Meggitt Corporate', description: 'Internal testing and benchmarking', projectCount: 1 },
     { id: 'c2', name: 'Kingfisher Holdings', description: 'Legacy DB schemes', projectCount: 1 },
   ]);
 
@@ -133,7 +133,7 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
     { 
       id: '1', 
       clientIds: ['c1'], 
-      name: 'Meggit', 
+      name: 'Meggitt', 
       lastBuild: '2h ago', 
       totalTokens: '142k', 
       isPinned: true,
@@ -166,7 +166,7 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
   };
 
   const [documents, setDocuments] = useState<Document[]>([
-    // Meggit Documents
+    // Meggitt Documents
     { id: 'd_m1', projectId: '1', name: 'MEG scheme Knowledge document', tag: 'Primary', status: 'Ready', pages: 45, uploadTime: '2024-05-20 10:00' },
     { id: 'd_m2', projectId: '1', name: 'Meggitt scheme booklet', tag: 'Secondary', status: 'Ready', pages: 32, uploadTime: '2024-05-20 10:05' },
     { id: 'd_m3', projectId: '1', name: 'MEG schedule of benifits', tag: 'Primary', status: 'Ready', pages: 12, uploadTime: '2024-05-20 10:10' },
