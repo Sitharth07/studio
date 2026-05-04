@@ -171,20 +171,20 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
 
   const [documents, setDocuments] = useState<Document[]>([
     // Meggitt Documents (Project ID '1')
-    { id: 'd_m1', projectId: '1', name: 'MEG scheme Knowledge document', tag: 'Primary', fileType: 'Excel', status: 'Ready', pages: 45, uploadTime: '2024-05-20 10:00' },
-    { id: 'd_m2', projectId: '1', name: 'Meggitt scheme booklet', tag: 'Primary', fileType: 'PDF', status: 'Ready', pages: 32, uploadTime: '2024-05-20 10:05' },
-    { id: 'd_m3', projectId: '1', name: 'MEG schedule of benifits', tag: 'Primary', fileType: 'PDF', status: 'Ready', pages: 12, uploadTime: '2024-05-20 10:10' },
-    { id: 'd_m4', projectId: '1', name: 'ExS_DJ_002 MPP ERF', tag: 'Primary', fileType: 'PDF', status: 'Ready', pages: 8, uploadTime: '2024-05-20 10:15' },
-    { id: 'd_m5', projectId: '1', name: 'MEP Scheme knowledge document', tag: 'Primary', fileType: 'Excel', status: 'Ready', pages: 55, uploadTime: '2024-05-20 10:20' },
-    { id: 'd_m6', projectId: '1', name: '1990', tag: 'Secondary', fileType: 'PDF', status: 'Ready', pages: 110, uploadTime: '2024-05-20 10:25' },
-    { id: 'd_m7', projectId: '1', name: 'Dunlop Section', tag: 'Secondary', fileType: 'PDF', status: 'Ready', pages: 40, uploadTime: '2024-05-20 10:30' },
-    { id: 'd_m8', projectId: '1', name: 'Dunlop Section(002)', tag: 'Secondary', fileType: 'PDF', status: 'Ready', pages: 15, uploadTime: '2024-05-20 10:35' },
-    { id: 'd_m9', projectId: '1', name: 'Executive section', tag: 'Secondary', fileType: 'PDF', status: 'Ready', pages: 25, uploadTime: '2024-05-20 10:40' },
+    { id: 'd_m1', projectId: '1', name: 'MEG_Scheme Knowledge Document.xlsm', tag: 'Primary', fileType: 'Excel', status: 'Ready', pages: 45, uploadTime: '2024-05-20 10:00' },
+    { id: 'd_m2', projectId: '1', name: 'Meggitt Scheme Booklet.pdf', tag: 'Primary', fileType: 'PDF', status: 'Ready', pages: 32, uploadTime: '2024-05-20 10:05' },
+    { id: 'd_m3', projectId: '1', name: 'MEG_Schedule Of Benefits By Category.pdf', tag: 'Primary', fileType: 'PDF', status: 'Ready', pages: 12, uploadTime: '2024-05-20 10:10' },
+    { id: 'd_m4', projectId: '1', name: 'ExS_DJ_002 MPP-ERF-summary_years early_NL_Update KN review (005).pdf', tag: 'Primary', fileType: 'PDF', status: 'Ready', pages: 8, uploadTime: '2024-05-20 10:15' },
+    { id: 'd_m5', projectId: '1', name: 'MEP_Scheme Knowledge Document.xlsm', tag: 'Primary', fileType: 'Excel', status: 'Ready', pages: 55, uploadTime: '2024-05-20 10:20' },
+    { id: 'd_m6', projectId: '1', name: 'Scheme Details Form_Meggitt Pension Plan_1990 Section', tag: 'Secondary', fileType: 'PDF', status: 'Ready', pages: 110, uploadTime: '2024-05-20 10:25' },
+    { id: 'd_m7', projectId: '1', name: 'Scheme Details Form - Meggitt Pension Plan_Dunlop Section.docx', tag: 'Secondary', fileType: 'PDF', status: 'Ready', pages: 40, uploadTime: '2024-05-20 10:30' },
+    { id: 'd_m8', projectId: '1', name: 'Scheme Details Form - Meggitt Pension Plan_Dunlop Section (002).docx', tag: 'Secondary', fileType: 'PDF', status: 'Ready', pages: 15, uploadTime: '2024-05-20 10:35' },
+    { id: 'd_m9', projectId: '1', name: 'Scheme Details Form_Meggitt Pension Plan_Executive Section', tag: 'Secondary', fileType: 'PDF', status: 'Ready', pages: 25, uploadTime: '2024-05-20 10:40' },
     
     // Kingfisher Documents (Project ID '2')
-    { id: 'd_k1', projectId: '2', name: 'kingfisher_pension.pdf', tag: 'Secondary', fileType: 'PDF', status: 'Ready', pages: 150, uploadTime: '2024-05-20 11:30' },
-    { id: 'd_k2', projectId: '2', name: 'factor manual', tag: 'Primary', fileType: 'Excel', status: 'Ready', pages: 60, uploadTime: '2024-05-20 11:35' },
-    { id: 'd_k3', projectId: '2', name: 'kingfisher benefit specification', tag: 'Secondary', fileType: 'Text', status: 'Ready', pages: 45, uploadTime: '2024-05-20 11:40' },
+    { id: 'd_k1', projectId: '2', name: 'Kingfisher_pension.pdf', tag: 'Secondary', fileType: 'PDF', status: 'Ready', pages: 150, uploadTime: '2024-05-20 11:30' },
+    { id: 'd_k2', projectId: '2', name: 'Final 2025 factor manual for sharing with Aptia', tag: 'Primary', fileType: 'Excel', status: 'Ready', pages: 60, uploadTime: '2024-05-20 11:35' },
+    { id: 'd_k3', projectId: '2', name: 'Kingfisher Benefit Specification V6.0', tag: 'Secondary', fileType: 'Text', status: 'Ready', pages: 45, uploadTime: '2024-05-20 11:40' },
   ]);
 
   const addTab = (citation: Omit<Citation, 'id'>) => {

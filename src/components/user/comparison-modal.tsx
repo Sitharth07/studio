@@ -102,11 +102,13 @@ export function ComparisonModal() {
                       Category / Section
                     </TableHead>
                     {projectDocs.map(doc => (
-                      <TableHead key={doc.id} className="py-6 text-[10px] font-black uppercase tracking-widest text-slate-500 border-l px-6 min-w-[240px]">
+                      <TableHead key={doc.id} className="py-6 text-[10px] font-black uppercase tracking-widest text-slate-500 border-l px-6 min-w-[280px]">
                         <div className="flex flex-col items-center gap-2">
                           <div className="flex items-center gap-2 text-center justify-center leading-tight">
                             {getFileTypeIcon(doc.fileType)}
-                            <span className="whitespace-normal">{doc.name}</span>
+                            <span className="whitespace-normal overflow-wrap-anywhere break-words max-w-[240px] leading-relaxed">
+                              {doc.name}
+                            </span>
                           </div>
                           <div className="flex items-center gap-2 mt-1">
                             <Badge 
@@ -187,7 +189,7 @@ export function ComparisonModal() {
                                     <div className="p-2 bg-slate-100 rounded-lg">
                                       {getFileTypeIcon(activeDoc?.fileType || 'PDF')}
                                     </div>
-                                    <span className="text-[12px] font-bold text-[#1a2b3c] uppercase tracking-widest">
+                                    <span className="text-[12px] font-bold text-[#1a2b3c] uppercase tracking-widest truncate max-w-md">
                                       {activeDoc?.name}
                                     </span>
                                     <Badge 
