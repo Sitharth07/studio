@@ -19,17 +19,16 @@ import {
 import { Button } from '@/components/ui/button';
 import { 
   FileText, 
-  ChevronDown, 
-  ChevronUp, 
   Search, 
   ZoomIn, 
   ZoomOut, 
-  Eye 
+  Eye,
+  FileSpreadsheet,
+  File
 } from 'lucide-react';
-import { useApp, SectionalAnswer } from '@/lib/store';
+import { useApp, Document } from '@/lib/store';
 import { cn } from '@/lib/utils';
 import { Badge } from '@/components/ui/badge';
-import { ScrollArea } from '@/components/ui/scroll-area';
 
 export function ComparisonModal() {
   const { 
@@ -63,9 +62,20 @@ export function ComparisonModal() {
 
   const activeDoc = activeCell ? projectDocs.find(d => d.id === activeCell.docId) : null;
 
+  const getFileTypeIcon = (type: Document['fileType']) => {
+    switch (type) {
+      case 'Excel':
+        return <FileSpreadsheet className="w-3 h-3 text-emerald-600" />;
+      case 'Text':
+        return <File className="w-3 h-3 text-slate-500" />;
+      default:
+        return <FileText className="w-3 h-3 text-red-500" />;
+    }
+  };
+
   return (
     <Dialog open={comparisonModalOpen} onOpenChange={setComparisonModalOpen}>
-      <DialogContent className="max-w-[85vw] h-[85vh] p-0 overflow-hidden flex flex-col font-body">
+      <DialogContent className="max-w-[90vw] h-[85vh] p-0 overflow-hidden flex flex-col font-body">
         <DialogHeader className="px-8 py-6 border-b shrink-0 bg-white">
           <div className="flex items-center gap-3">
             <div className="w-10 h-10 rounded-xl bg-primary/10 flex items-center justify-center">
@@ -83,29 +93,37 @@ export function ComparisonModal() {
         </DialogHeader>
 
         <div className="flex-1 overflow-y-auto bg-[#f4f7f9] p-8 custom-scrollbar">
-          <div className="max-w-7xl mx-auto space-y-6">
+          <div className="max-w-[98%] mx-auto space-y-6">
             <Card className="bg-white border-none shadow-sm rounded-2xl overflow-hidden">
               <Table>
                 <TableHeader className="bg-slate-50/50">
                   <TableRow className="hover:bg-transparent border-b">
-                    <TableHead className="w-[200px] px-8 py-5 text-[10px] font-black uppercase tracking-widest text-slate-500">
+                    <TableHead className="w-[180px] px-8 py-5 text-[10px] font-black uppercase tracking-widest text-slate-500">
                       Category / Section
                     </TableHead>
                     {projectDocs.map(doc => (
                       <TableHead key={doc.id} className="text-center py-5 text-[10px] font-black uppercase tracking-widest text-slate-500 border-l px-4">
-                        <div className="flex flex-col items-center gap-1">
-                          <span className="truncate max-w-[120px]">{doc.name}</span>
-                          <Badge 
-                            variant="outline" 
-                            className={cn(
-                              "text-[8px] font-bold px-2 py-0 border",
-                              doc.tag === 'Primary' 
-                                ? "bg-emerald-50 text-emerald-700 border-emerald-200" 
-                                : "bg-indigo-50 text-indigo-700 border-indigo-200"
-                            )}
-                          >
-                            {doc.tag.toUpperCase()}
-                          </Badge>
+                        <div className="flex flex-col items-center gap-1.5">
+                          <div className="flex items-center gap-1.5">
+                            {getFileTypeIcon(doc.fileType)}
+                            <span className="truncate max-w-[150px]">{doc.name}</span>
+                          </div>
+                          <div className="flex items-center gap-1.5">
+                            <Badge 
+                              variant="outline" 
+                              className={cn(
+                                "text-[8px] font-bold px-1.5 py-0 border",
+                                doc.tag === 'Primary' 
+                                  ? "bg-emerald-50 text-emerald-700 border-emerald-200" 
+                                  : "bg-indigo-50 text-indigo-700 border-indigo-200"
+                              )}
+                            >
+                              {doc.tag.toUpperCase()}
+                            </Badge>
+                            <Badge variant="outline" className="text-[8px] font-bold px-1.5 py-0 bg-slate-100 text-slate-600 border-slate-200">
+                              {doc.fileType}
+                            </Badge>
+                          </div>
                         </div>
                       </TableHead>
                     ))}
@@ -132,7 +150,7 @@ export function ComparisonModal() {
                               key={doc.id} 
                               onClick={() => evidence && handleCellClick(section.sectionName, doc.id)}
                               className={cn(
-                                "text-center py-6 border-l transition-all cursor-pointer group relative",
+                                "text-center py-6 border-l transition-all cursor-pointer group relative min-w-[150px]",
                                 !evidence && "bg-slate-50/30 cursor-not-allowed opacity-30",
                                 isActive && "bg-primary/10 shadow-[inset_0_0_0_2px_hsl(var(--primary))]"
                               )}
@@ -166,7 +184,9 @@ export function ComparisonModal() {
                               <div className="p-8 space-y-4">
                                 <div className="flex items-center justify-between px-2">
                                   <div className="flex items-center gap-3">
-                                    <FileText className="w-4 h-4 text-primary" />
+                                    <div className="p-1.5 bg-slate-100 rounded-md">
+                                      {getFileTypeIcon(activeDoc?.fileType || 'PDF')}
+                                    </div>
                                     <span className="text-[11px] font-bold text-[#1a2b3c] uppercase tracking-widest">
                                       {activeDoc?.name}
                                     </span>
@@ -188,8 +208,11 @@ export function ComparisonModal() {
                                 </div>
 
                                 <div className="bg-[#f4f7f9] rounded-2xl border p-10 min-h-[400px] relative shadow-inner">
-                                  <div className="max-w-3xl mx-auto bg-white shadow-xl p-12 min-h-[500px] border relative rounded-sm font-serif">
-                                    <div className="absolute top-0 left-0 bottom-0 w-1 bg-primary/10 ml-8" />
+                                  <div className="max-w-4xl mx-auto bg-white shadow-xl p-12 min-h-[500px] border relative rounded-sm font-serif">
+                                    <div className={cn(
+                                      "absolute top-0 left-0 bottom-0 w-1 ml-8",
+                                      activeDoc?.tag === 'Primary' ? "bg-emerald-500/20" : "bg-indigo-500/20"
+                                    )} />
                                     <div className="space-y-8 pl-6 text-[14px] text-[#2d3748] leading-[1.8]">
                                       <p className="italic text-muted-foreground/40 text-xs">... [Previous rules and clauses omitted for focus] ...</p>
                                       
