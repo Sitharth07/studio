@@ -87,7 +87,7 @@ export function QuestionPane() {
           evidence[doc.id] = {
             value: value,
             page: Math.floor(Math.random() * 20) + 1,
-            text: `Relevant extract from ${doc.name} regarding ${q.question} for the ${section}. This rule confirms that members are subject to the ${value} requirement as stipulated in the ${doc.tag} revision.`
+            text: `Relevant extract from ${doc.name} regarding ${q.question} for the ${section}. This rule confirms that members are subject to the ${value} requirement as stipulated in the ${doc.tag} revision of the scheme documents.`
           };
         });
 
