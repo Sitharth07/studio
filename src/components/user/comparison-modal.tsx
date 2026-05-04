@@ -122,9 +122,6 @@ export function ComparisonModal() {
                             >
                               {doc.tag.toUpperCase()}
                             </Badge>
-                            <Badge variant="outline" className="text-[9px] font-bold px-2 py-0 bg-slate-100 text-slate-600 border-slate-200">
-                              {doc.fileType}
-                            </Badge>
                           </div>
                         </div>
                       </TableHead>
