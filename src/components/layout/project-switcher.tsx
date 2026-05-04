@@ -20,7 +20,14 @@ import {
 } from "@/components/ui/tooltip";
 
 export function ProjectSwitcher() {
-  const { projects, selectedProject, setSelectedProject, toggleProjectPin } = useApp();
+  const { 
+    projects, 
+    selectedProject, 
+    setSelectedProject, 
+    toggleProjectPin,
+    setHasResults,
+    setAnalysisResults
+  } = useApp();
   const [isOpen, setIsOpen] = useState(false);
   const [search, setSearch] = useState('');
 
@@ -34,6 +41,9 @@ export function ProjectSwitcher() {
 
   const handleSelect = (project: Project) => {
     setSelectedProject(project);
+    // Reset analysis results to ensure data consistency when switching between different scheme structures
+    setHasResults(false);
+    setAnalysisResults([]);
     setIsOpen(false);
   };
 

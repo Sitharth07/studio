@@ -146,7 +146,7 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
       name: 'Kingfisher', 
       lastBuild: '1d ago', 
       totalTokens: '88k',
-      sections: ["Standard", "Kendall", "B&Q Transfere", "B & Q Legacy"]
+      sections: ["Standard", "Kendall", "B&Q Transferee", "B&Q Legacy"]
     },
   ]);
 
